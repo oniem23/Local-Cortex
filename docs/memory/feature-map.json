@@ -74,15 +74,82 @@
         "backend/server.py"
       ],
       "dependencies": [
-        "frontend/js/app.js"
+        "frontend/js/app.js",
+        "react/src/features/chat/taskClient.ts",
+        "react/src/features/settings/SettingsDialog.tsx",
+        "react/src/features/settings/settingsDraft.ts",
+        "react/src/features/tools/AsrTool.tsx",
+        "react/src/features/tools/TtsTool.tsx",
+        "react/src/features/settings/modelOperations.ts",
+        "react/src/features/settings/SettingsDownloads.tsx",
+        "frontend/js/ollama_install.mjs",
+        "react/src/components/Select.tsx",
+        "react/src/components/Sidebar.tsx",
+        "react/src/features/chat/ChatComposer.tsx",
+        "react/src/features/tools/VoiceModelMenu.tsx",
+        "react/src/shared/popupPosition.ts",
+        "react/src/shared/menuKeyboard.ts",
+        "run_localcortex.py",
+        "scripts/react_runtime.py",
+        "react/vite.config.ts",
+        "react/sourceFingerprint.mjs",
+        "react/src/features/chat/ChatUsage.tsx",
+        "react/src/features/tools/VoiceRecorder.tsx",
+        "react/src/features/tools/RagTool.tsx",
+        "react/src/features/settings/AnalyticsSettings.tsx",
+        "react/src/shared/api.ts",
+        "backend/apps/asr/downloads.py",
+        "setup/internal/setup_whisper_cpp_macos.sh",
+        "react/src/shared/storage.ts",
+        "react/src/components/SidebarPanel.tsx",
+        "react/src/components/index.ts",
+        "react/src/components/WindowShell.tsx"
       ],
       "docs": [
         "docs/subsystems/ui.md",
-        "docs/memory/react-migration.md"
+        "docs/memory/react-migration.md",
+        "react/src/components/README.md"
       ],
       "tests": [
         "tests/backend/test_ui_document.py",
-        "tests/frontend/markdown_rendering.test.mjs"
+        "tests/backend/test_react_chat_route_contracts.py",
+        "tests/backend/test_react_tool_route_contracts.py",
+        "tests/backend/test_react_model_transfer_contracts.py",
+        "tests/backend/test_react_settings_contracts.py",
+        "tests/frontend/markdown_rendering.test.mjs",
+        "tests/frontend/react_chat_task_transport.test.mjs",
+        "tests/frontend/react_chat_scope.test.mjs",
+        "tests/frontend/react_chat_usage_scope.test.mjs",
+        "tests/frontend/react_thinking_refresh.test.mjs",
+        "tests/frontend/react_settings_inventory.test.mjs",
+        "tests/frontend/react_settings_operations.test.mjs",
+        "tests/frontend/react_settings_loading.test.mjs",
+        "tests/frontend/react_settings_draft.test.mjs",
+        "tests/frontend/react_analytics_scope.test.mjs",
+        "tests/frontend/react_embedding_offer.test.mjs",
+        "tests/frontend/react_select_keyboard.test.mjs",
+        "tests/frontend/react_dialog_keyboard.test.mjs",
+        "tests/frontend/react_file_drop.test.mjs",
+        "tests/frontend/react_typewriter.test.mjs",
+        "tests/frontend/react_asr_lifecycle.test.mjs",
+        "tests/frontend/react_attachments_policy.test.mjs",
+        "tests/frontend/react_rag_lifecycle.test.mjs",
+        "tests/frontend/react_tts_lifecycle.test.mjs",
+        "tests/frontend/react_voice_lifecycle.test.mjs",
+        "tests/frontend/react_context_export.test.mjs",
+        "tests/frontend/react_ocr_lifecycle.test.mjs",
+        "tests/frontend/react_model_transfer.test.mjs",
+        "tests/frontend/react_plugins_scope.test.mjs",
+        "tests/frontend/react_search_wait.test.mjs",
+        "tests/backend/test_react_model_inventory_contracts.py",
+        "tests/frontend/react_catalog_downloads.test.mjs",
+        "tests/frontend/react_popup_position.test.mjs",
+        "tests/backend/test_react_runtime.py",
+        "tests/backend/test_react_usage_contracts.py",
+        "tests/frontend/react_api_errors.test.mjs",
+        "tests/backend/test_whisper_setup_offline.py",
+        "tests/frontend/react_sidebar_panel.test.mjs",
+        "tests/frontend/react_window_shell.test.mjs"
       ]
     },
     {
@@ -169,14 +236,16 @@
       ],
       "dependencies": [
         "backend/apps/models/download_routes.py",
-        "backend/apps/model_transfer/inventory.py"
+        "backend/apps/model_transfer/inventory.py",
+        "react/src/features/settings/modelOperations.ts"
       ],
       "docs": [
         "docs/subsystems/providers.md"
       ],
       "tests": [
         "tests/backend/test_model_transfer_import.py",
-        "tests/backend/test_model_transfer_export.py"
+        "tests/backend/test_model_transfer_export.py",
+        "tests/backend/test_react_model_inventory_contracts.py"
       ]
     },
     {

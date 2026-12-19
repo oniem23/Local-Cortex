@@ -1,5 +1,486 @@
 # Web UI
 
+UI-библиотека (2026-12-19): public exports в react/src/components/index.ts,
+каталог, контракты и примеры — react/src/components/README.md. WindowShell
+подключён к Dialog (ASR/TTS) и SettingsDialog; SidebarPanel — к главному sidebar
+и ASR history. Feature composition не считается универсальным UI примитивом.
+ASR/TTS и настройки открываются на весь viewport (включая mobile); app header
+содержит только «Свернуть»/«Закрыть», Settings — только «Закрыть». Resize handle,
+drag и maximize actions не используются. WindowShell задаёт presentation,
+keyboard/focus и task lifecycle принадлежат вызывающим контроллерам. Обе app
+кнопки пока вызывают прежний onClose: workspace сохраняет visited mount/dock;
+это не отмена фоновой задачи и не отдельная семантика выгрузки приложения.
+ASR workflow-полоса удалена полностью по пользовательскому уточнению; режимы
+анализа и серверный pipeline сохранены. Старый useToolWindow.ts больше не
+импортируется рабочей оболочкой; legacy CSS не удалён из fallback.
+
+Общий SidebarPanel (2026-12-19): controlled shell используется основным
+sidebar и ASR history. Variant main сохраняет прежние layout/classes и
+выносит handle за inert aside; variant tool содержит title→search→actions→list
+и боковой handle вне скрываемого content. Collapsed content hidden+inert;
+handle имеет aria-controls/expanded и остаётся доступным клавиатуре.
+История ASR больше не имеет текстовой кнопки «Скрыть/Показать», desktop actions
+30px с короткими подписями, search над actions. Collapsed desktop width28px
+(вместо прежних110), mobile — полоса44px высотой. Сохраняются auto-open и
+collapse on successful selection; API/history данные не менялись.
+
+ASR Studio layout/history/modes (2026-12-19): логика сверена с dev
+asr-tool.js/asr-output.js/profile-preferences.js. История открывается при каждом
+показе Studio (это имеет приоритет над прежним collapsed preference), успешный
+выбор записи открывает Text и сворачивает историю. Запоздалый history GET не
+заменяет более новый выбор/редактирование. TTS history preference не меняется.
+Full analysis при выключенном gate нормализуется в smart_summary; mode selector
+блокируется во время операции. Summary → action summary/preset fast,
+smart summary → action smart_summary/preset balanced. Full по-прежнему требует
+настройки и подтверждения нагрузки.
+Расположение ASR определяется шириной окна через inline container, не всей
+страницы: от 800px — 3 панели с отдельной прокруткой, без общего
+скролла; ниже — последовательная раскладка с доступным общим скроллом. Compact
+desktop controls 36px, mobile44px. Полоса этапов workflow удалена.
+Неготовая модель блокирует mic в Studio и показывает объяснение подготовки.
+
+Предпочтения Studio (2026-12-19): React восстанавливает и сохраняет старые
+localStorage keys каталогов chat/asr/tts (*_library_open), раскрытия pipeline
+(localcortex_simple_asr_pipeline_settings_open), а также localcortex_simple_asr_history_collapsed,
+localcortex_simple_tts_history_collapsed ("1"/пустая строка) и
+localcortex_simple_asr_analysis_mode (summary/smart_summary/full). Неизвестный
+режим анализа нормализуется в smart_summary. Проверка готовности моделей и
+полного анализа продолжает действовать независимо от сохранённого режима.
+
+Карточки загрузок (2026-12-19): SettingsDownloads отображает одну карточку
+на source+model/voice, независимо от числа task IDs в inventory. Активная
+попытка имеет приоритет, иначе выбирается последняя по started_at/created_at.
+React key стабилен по source+target: retry обновляет существующий DOM-элемент,
+а cancel/retry используют данные выбранной текущей попытки. Это действует
+также в compact views и после восстановления inventory. Сырые задачи остаются
+в mergeDownloads для polling и guards; серверная история не удаляется и
+разные providers/tags/voices не объединяются.
+
+Диктовка (2026-12-19): перед отправкой аудио VoiceRecorder проверяет readiness
+выбранной модели через /whisper/models. Неготовая модель не получает upload;
+ошибки записи/распознавания передаются через onError в видимую ошибку чата,
+а не только title/screen-reader status. Completed с пустым text не считается
+успехом; нормальный result.text дописывается в draft. Failed — terminal state.
+ASR preparation с unknown percent показывается indeterminate; error task
+не показывает 100%, оставшихся от загрузки файлов.
+
+RAG/аналитика (2026-12-19): RAG actions имеют одинаковую высоту 44px,
+FilePicker не добавляет отдельную подпись, растягивающую flex row. Поиск и
+найденные фрагменты раскрываются через native details; длинные фрагменты
+форматируются shared safe Markdown helper и прокручиваются внутри 360px region.
+Analytics breakdowns — навигация «Модели / Инструменты / Даты / Профили /
+Все разделы» и одна область отчёта постоянной высоты: 420px desktop, 360px
+при ширине до 700px. Выбор раздела не сдвигает соседние блоки, таблицы
+с sticky headers и переносом названий прокручиваются внутри общей области.
+«Все разделы» показывает четыре таблицы по тем же фильтрам. Без дат запрос
+не ограничивает период, UI подписывает «За весь период»; частичные границы
+и UTC также отображаются явно. При смене фильтра старые totals
+очищаются до ответа. Browser timeout в shared API получает понятный русский
+текст, Settings metadata errors подписаны источником; это не устранение причины
+server timeout. Проверки/границы browser fixture — в карте миграции.
+
+React composer follow-up (2026-12-19): статистика контекста загружается при
+выборе чата и начале/окончании операции независимо от popup. Во время busy
+ChatUsage делает refresh раз в 5s без параллельных запросов; scope cleanup
+abort-ит старый fetch. Context — used/limit из provider metadata; input/output
+— накопленные counters, без знаменателя. Thinking — totals.thinking_tokens,
+только при capability в metadata выбранной модели. Данные не оцениваются
+локально, неизвестные counters остаются «Нет данных». State ChatUsage обновляет
+сам индикатор, без изменения состояния App при получении статистики.
+Dock содержит только ASR/TTS; RAG/OCR/Vision остаются диалогами. Popup ChatUsage — portal в body с visualViewport positioning и ограничением
+высоты, чтобы не обрезаться composer или краями мобильного окна. Compact
+диктовка: SVG mic, recording glow, transcribing spinner + stop-square.
+
+Запуск React (2026-12-17): `npm run dev` из корня запускает launcher
+`--react-dev`, backend и Vite с фактическим API-портом и совместным lifecycle.
+Для готовой сборки: `python3 run_localcortex.py --no-reload` (`npm start`).
+Launcher проверяет content hashes `react/dist/source-files.json` и автоматически
+пересобирает устаревший UI; ошибка сборки прекращает запуск. Совпадающая сборка
+не требует npm. Direct backend UI route в source checkout возвращает HTTP 503
+при missing/stale build; fallback остаётся явным `/ui/legacy.html`. React HTML
+имеет Cache-Control no-store. Изменения `dist` не нужны в режиме Vite/HMR.
+Повторная отправка чата до React rerender блокируется по operation ref.
+
+Селекты и меню React (2026-12-14): `Select` использует button-combobox и
+portal-listbox; скрытый native select сохраняет контракт controlled onChange.
+Стрелки/Home/End пропускают disabled options, Enter/Space подтверждают выбор,
+набор текста ищет по префиксу, Ctrl/Cmd-комбинации не меняют значение.
+Escape закрывает только popup; Tab закрывает его и продолжает обход формы.
+Обновление inventory сохраняет активную опцию по value, если она доступна.
+
+Меню действий композера, диктовки и диалога используют роли menu/menuitem,
+стрелки/Home/End, Escape с возвратом фокуса и Tab к соседнему контролу.
+Контекстное меню диалога и выбор модели диктовки доступны через Shift+F10.
+Меню закрываются при клике/переходе фокуса наружу и потере фокуса окна.
+Escape всплывающего меню не закрывает родительские Settings/sidebar; после
+закрытия мобильной sidebar фокус возвращается на её кнопку.
+Вкладки Settings поддерживают стрелки/Home/End и один tab stop; активный
+tabpanel связан с выбранной вкладкой.
+
+`shared/popupPosition.ts` ограничивает fixed popup по visualViewport,
+выбирает открытие вверх/вниз и доступную высоту со скроллом. Composer/Select
+пересчитывают позицию при resize/scroll; Select закрывается при уходе trigger
+из области видимости. Context/voice menu закрываются при внешнем scroll/resize.
+Длинные названия options переносятся, строки Select/composer/voice имеют
+минимальную высоту 44px. Проверки Chrome с синтетическим API, viewport и
+границы покрытия перечислены в карте миграции; реальные устройства и
+экранная клавиатура этим не подтверждены.
+
+Каталоги/загрузки React (2026-12-14): принятая задача остаётся в локальном
+списке до появления в server inventory. Poll работает при закрытых Settings,
+не перекрывает собственные запросы, повторяет временные ошибки с backoff;
+metadata requests имеют timeout 15s. Ошибка обновления видна и не превращает
+последний подтверждённый inventory в пустой список. Это относится также к
+HTTP 200 `/models` с `error=model_runtime_unavailable`. Потерянный ответ mutation
+вызывает перечитывание inventory, без автоматического повторения POST.
+
+Изменение установленного inventory уведомляет App: чат перечитывает LLM,
+ASR/TTS Studio получают inventoryRevision и обновляют свои списки, сохраняя
+редактируемый текст. Refresh голосов не отменяет текущую synthesis. Удалённая
+LLM заменяется доступной либо пустым выбором; пустой selectedModel передаётся
+в Settings, где save/delete недоступны. Custom Ollama model tag используется
+вместо digest, включая поиск Thinking metadata. Установленная Vision-only
+модель остаётся в Vision и не добавляется в обычный chat picker.
+
+Карточки различают наличие файлов и готовность runtime. Whisper с весами без
+готового runtime предлагает подготовку; неготовая модель отмечена в Settings
+и Studio, её нельзя выбрать из библиотеки или отправить manual transcription.
+Недоступный локальный голос нельзя выбрать из каталога. Повторные download,
+update, delete и retry блокируются для цели с активной загрузкой. Progress
+показан на вкладках LLM, Vision, ASR, TTS и в System: числовой процент только
+если сервер передал его/счётчики байтов; Piper без процента — indeterminate.
+
+Server cancel существует только для Ollama (`/models/pull/{task_id}/cancel`).
+Whisper prepare и Piper download не предоставляют cancel API: UI явно сообщает
+об этом, не посылает выдуманный endpoint и не выдаёт закрытие окна за отмену.
+Cancelled/error задачи допускают retry; запуск установки Ollama требует
+подтверждения. Ручной установщик использует общий `ollama_install.mjs`: из
+pull/run извлекается только model ref, run не выполняется, shell input
+отклоняется до HTTP. Ручной refresh Piper catalog передаёт force_refresh=true.
+
+Подтверждение: browser production build и actual HTTP routers с synthetic
+inventory/worker services, temporary SQLite. Проверены install/progress/cancel/
+retry/update/delete, background completion и reload, согласование picker и
+mounted Studio, ошибки/recovery и потерянный ответ POST. Настоящие модели не
+загружались и не удалялись; остановка реального worker/качество inference и
+mobile/dev HMR этим стендом не подтверждаются. Подробности — в карте миграции.
+
+Настройки ASR/TTS в React (2026-12-14): pipeline имеет отдельный SettingsDraft
+по профилю и открытию окна. Переход на другую вкладку и refresh после autosave
+сохраняют изменённые стадии и Thinking. Save/reset применяют возвращённый API
+snapshot только к исходному scope. Во время загрузки/после её ошибки stage
+controls, Thinking, save и reset заблокированы; неверные temperature/max tokens
+дают ошибку без записи. Без сохранённого pipeline override Thinking показывается
+как Off, как в actual ASR `_resolve_settings`; явно сохранённый Auto сохраняется.
+Boolean/legacy aliases приводятся к On/Off.
+
+TTS settings обновляют локальные голоса независимо от удалённого каталога:
+ошибка каталога видна, но не мешает выбрать локальный голос. Ошибка списка
+локальных голосов блокирует его stale selection и сохранение до refresh.
+Отсутствующий сохранённый voice_id виден как недоступный; TTS Studio не
+подменяет его другим голосом и блокирует generate. Кроме autosave есть
+«Сохранить параметры TTS» для повторной попытки после ошибки. Изменение голоса
+в Settings передаётся уже смонтированному TTS Studio через обновление профиля.
+Скорость профиля читается из строкового API значения как number для UI,
+а в preferences PATCH отправляется строкой; `/tts/process-speed` сохраняет
+числовой контракт. ASR Studio использует сохраняемые диапазоны beam 1–10,
+threads 0–32 и те же fallback defaults, что настройки (ru, beam 5, threads 4).
+
+Подтверждение: browser production build, два synthetic профиля/голоса,
+реальные profile/model-settings routes и временная SQLite. Проверены сохранение,
+переключение, reopen, pipeline reset/Thinking, ошибки/retry и поздний reset
+после смены профиля. Multipart ASR request использует сохранённые model,
+prompt_preset, beam и threads; TTS generate/process-speed — voice/provider/speed.
+Тестовые speech endpoints записывают запросы и возвращают synthetic completion:
+настоящие Whisper/Piper/Ollama, качество речи, длительная inference и загрузки
+не запускались. ASR diagnostics directory callback на стенде подменён; работа
+с файловой системой diagnostics не подтверждена. Дополнительные детали
+и границы проверок находятся в карте миграции.
+
+Черновики React SettingsDialog разделены на профильные поля (включая Vision,
+ASR/TTS и residency) и overrides выбранной LLM. SettingsDraft отмечает поля,
+которые пользователь изменил: refresh после автосохранения соседнего toggle
+обновляет только чистые поля. Успешное сохранение снимает отметки только с
+отправленных полей. Profile hydration не сбрасывает LLM overrides, а обычный
+refresh профилей не запускает повторную загрузку model settings. Save/reset
+модели применяет возвращённый API snapshot к соответствующему model scope.
+Сброс LLM не сбрасывает Vision или черновик описания/персоны профиля.
+
+При смене профиля, смене модели или повторном открытии соответствующий
+черновик начинается с сохранённых значений; закрытие не сохраняет правки
+автоматически. Повторное открытие незавершённого создания возвращает активный
+профиль. До свежей загрузки профилей текущего открытия редактирование
+блокируется; save/reset LLM требуют успешной загрузки текущей модели.
+Ошибки остаются видимыми, не очищают черновик и позволяют исправить/retry.
+
+Проверка 2026-12-14: браузер Chrome, production React build, два синтетических
+профиля и две модели; реальные FastAPI profile/model-settings routes и
+временная SQLite. Подтверждены autosave/draft isolation, сохранение единиц
+Vision (MB/megapixels), переключение, reset, reopen, ошибки валидации 422 и
+Thinking On/Auto с синхронизацией header. Остальные сервисы стенда — stubs,
+модели не запускались. Ошибки загрузки profiles/model settings и записи
+профиля дополнительно подменены через fetch в браузере: ошибка видна,
+соответствующие записи заблокированы, после восстановления/reopen/retry
+читаются сохранённые значения. Это не проверка полного server middleware,
+dev StrictMode, медиа, всех числовых границ или остальных разделов настроек.
+
+React SettingsDialog блокирует повторную операцию синхронным ref до первого
+await, не ожидая render состояния busy. Блокировка освобождается и при ошибке;
+завершение старой операции не показывает «Готово» в повторно открытом окне.
+Проверены actual coordinator и loading effects с отложенным mock HTTP:
+готовность scope появляется после успешной загрузки, ошибка оставляет scope
+неготовым, отменённый ответ другого профиля не заменяет текущие LLM/pipeline.
+Это проверки callback/effect, без React DOM, browser и настоящего API.
+
+Каталоги React настроек защищены от ответов не по порядку: profiles, models,
+ASR и TTS имеют независимые счётчики запросов; применяется только последний
+snapshot. Для TTS успешные части library/voices/downloads применяются независимо
+в рамках актуального refresh; ошибки оставшихся частей показываются явно.
+Обратный порядок ответов покрыт проверками actual callbacks с mock HTTP.
+
+React разрешает сохранить LLM/pipeline только после успешной загрузки
+настроек текущего scope. Ошибка загрузки оставляет сохранение недоступным;
+смена профиля/модели требует нового успешного ответа. Проверка scope есть
+и в обработчике сохранения. Для LLM и ASR pipeline browser failure scenarios
+подтверждены на описанных выше изолированных стендах.
+
+В React значения профильных настроек ASR, TTS и общих переключателей имеют
+явные defaults: отсутствующее значение при смене профиля не наследуется от
+ранее открытого профиля. Проверка преобразования выполнена на синтетических
+данных; браузерное переключение неполных профилей остаётся непроверенным.
+
+React использует общий `canSend` для composer и отправки из OCR/ASR:
+busy, отсутствие профиля/модели и image upload/error запрещают отправку.
+Общий send дополнительно проверяет uploads. Инструмент закрывается только
+после принятия запроса; повторное открытие защищено revision от позднего
+accepted callback. На synthetic browser стенде подтверждены upload gating,
+передача attachment_ids и сохранение повторно открытого OCR; настоящее
+хранение изображений и media engines не участвовали.
+
+Сохранение/сброс model settings из React SettingsDialog уведомляет App;
+revision передаётся в ThinkingControl через props. Контрол перечитывает
+overrides, обновляет выбранный режим и использует свежий snapshot при
+следующем toggle. Это устраняет рассинхронизацию шапки и откат других
+model overrides после сохранения полной формы. Browser mock и component
+regression проверяют Thinking и сохранность output_tokens; реальный
+Ollama worker не использовался.
+
+React настройки профилей различают edit/create, как legacy: selector
+«Создать новый профиль» открывает пустой черновик, не меняя активный профиль
+чата. До создания нужен непустой name; save/delete существующего профиля
+в create mode отсутствуют и запрещены обработчиком. Выбор существующего
+профиля возвращает его поля. Последний профиль удалить из UI нельзя.
+Создание и переключение проверены в synthetic browser smoke; реальная DB
+не участвовала, подробности и границы доказательств — в карте миграции.
+
+React ранний Stop до получения task id проверен в mock browser сценарии
+с задержкой task create 4 секунды: клиент отменяет полученную задачу scoped
+POST, не открывает позднюю session автоматически и сохраняет prompt.
+Серверный model worker этим сценарием не проверен.
+
+React ASR/TTS используют переносимую шапку с общей группой window actions;
+малый viewport автоматически разворачивает окно и скрывает ручной toggle.
+Select ограничены шириной поля. При открытии/смене инструмента scroll тела
+сбрасывается, редакторы посещённых инструментов сохраняются. На mock browser
+стенде 320×740 подтверждены доступность кнопок, отсутствие пересечения ASR
+Select, вставка ASR editor в composer и переход из прокрученного ASR в TTS
+с scrollTop=0. Media engines этим smoke не проверены.
+
+React header на мобильных viewport размещает selector модели под строкой
+заголовка и action buttons; thinking получает отдельную строку, если доступен.
+Это предотвращает перекрытие selector с RAG/theme/settings. На synthetic
+browser стенде проверены 320px/390px portrait, 844×390 landscape и 1200×900
+desktop; детали сборки и границы проверки — в карте миграции.
+
+В отдельном mock SSE browser сценарии первый поток принудительно закрыт после
+трёх событий, второй повторил события с начала. Два network GET подтверждены;
+итог содержит 12 строк без повторов и завершённый UI. Проверка не использует
+реальный model worker; промежуточный replay DOM не измерялся.
+
+Mock browser offline smoke подтвердил, что poll переживает краткий
+ERR_INTERNET_DISCONNECTED и после восстановления сети доводит ответ до конца
+без повторной line0. Отдельное SSE переподключение этим не доказано.
+
+На mock browser стенде проверены focus настроек, первый Tab, Escape открытого
+Select без закрытия настроек, второй Escape с возвратом focus к trigger.
+Reload активного чата восстановил prompt/Stop и завершился ответом без
+повторной line0 в итоговой карточке. Полный сценарий реального worker и
+сетевого reconnect остаётся pending.
+
+Browser smoke React 2026-12-13 на изолированном mock HTTP/SSE подтвердил
+отправку, видимый поток, scoped Stop и очистку UI при смене профиля во время
+генерации. Это не подтверждает настоящие workers и reconnect; детали среды
+и ограничения записаны в [карте миграции](../memory/react-migration.md).
+
+React Dialog и настройки используют общий `useDialogKeyboard`: начальный
+focus, возврат к прежнему подключённому элементу, Tab внутри modal и Escape
+только верхнего видимого dialog. Плавающие студии не ограничивают Tab.
+Проверено mock DOM/hook сценарием; реальный browser focus остаётся pending.
+
+React Select учитывает disabled fieldset при обработке клавиатуры и начинает
+ArrowUp с последнего enabled пункта при пустом выборе. Синтетически проверены
+также пропуск disabled options и Escape для dropdown; browser keyboard/focus
+остаётся pending (`tests/frontend/react_select_keyboard.test.mjs`).
+
+React предлагает настройку семантического поиска, когда composer пуст и нет
+других окон/операции чата. Отметка предложения использует legacy ключ
+`localcortex-semantic-setup:<profile>:<model>`. Установка требует подтверждения;
+после принятия install-запроса открывается RAG. Поведение проверено synthetic
+hook-тестами; реальная загрузка embedding и browser pending.
+
+React analytics игнорирует ответы отменённых загрузок при смене фильтра.
+Порядок ответов проверяет `tests/frontend/react_analytics_scope.test.mjs`
+с mock hooks/HTTP. Vision cache summary отменяется при смене вкладки/profile,
+а ASR pipeline не применяет отменённую загрузку; эти два пути пока проверены
+только по коду и сборкой.
+
+React usage popover игнорирует ответы отменённых запросов после смены сессии
+или закрытия окна. Обратный порядок ответов проверен синтетическим hook-тестом
+`tests/frontend/react_chat_usage_scope.test.mjs`; браузерная проверка pending.
+Загрузка overrides модели также проверяет abort перед изменением формы;
+для этого пути пока подтверждены только код и сборка.
+
+## React в текущей ветке миграции
+
+При наличии `react/dist/index.html` маршруты `/ui/`, `/ui/index.html` и
+`/ui/gui_html.html` отдают React-сборку; `/ui/legacy.html` открывает прежний
+интерфейс. В source checkout без актуальной сборки эти маршруты возвращают HTTP 503 с командами запуска; legacy доступен явно.
+Сборка React: `npm run react:build`. В изолированной проверке маршрутизатора
+подтверждены GET и HEAD для обоих вариантов, alias, redirect `/ui` и раздача
+синтетического asset. Это не подтверждает пользовательские сценарии React.
+Состояние миграции и границы проверок — в [карте](../memory/react-migration.md).
+React transport (`react/src/features/chat/taskClient.ts`) сохраняет SSE-соединение
+при нативном сетевом `error`, позволяя EventSource восстановиться; sequence
+отдельно фильтрует повторные delta и reasoning. Poll повторяет сетевые ошибки,
+HTTP 5xx и 429 до общего deadline. HTTP 4xx (кроме 429) и payload `error`
+завершают ожидание. Deadline и внешний abort закрывают SSE, таймеры и текущий
+poll-запрос. Это отмена клиентского наблюдения; серверную отмену выполняет
+`useChat` отдельным scoped POST `/cancel`.
+
+Семь синтетических unit-проверок actual React transport проходят командой
+`node --test tests/frontend/react_chat_task_transport.test.mjs`; HTTP helper и
+EventSource замоканы. Браузерный reconnect и server cancel этим не доказаны.
+
+«Новый чат» очищает локальный экран без POST `/sessions`: session создаётся
+backend при первом принятом prompt без session_id. Повторный клик очищает draft
+и вложения даже при уже пустом чате. Позднее принятие предыдущего запроса не
+открывает оставленную session. Асинхронное delete сессии проверяет текущий
+profile/session перед выбором следующего чата; удаление context дополнительно
+сверяет id текущего транскрипта. Результат task-bound загрузки сообщений применяется только пока
+наблюдается та же операция. Поздний ответ cancel не сбрасывает busy нового
+запроса. `react_chat_scope.test.mjs` проверяет эти пять сценариев на actual hook с
+заменой hooks/HTTP и отключёнными effects; это не browser/mount lifecycle test.
+
+В React восстановлено контекстное меню истории: правый клик открывает
+«Переименовать»; Escape возвращает фокус, клик снаружи, scroll/resize и смена
+scope закрывают меню. Его визуальное и keyboard-поведение пока не проверено.
+
+React chat drop принимает batch images либо один audio/video файл,
+отклоняет directories и смешанные наборы. MIME и расширения классифицируются
+в `features/chat/fileDrop.ts`, его синтетические unit-проверки проходят;
+браузерный DataTransfer/drop и downstream ASR ещё не подтверждены.
+
+React отображает streaming через отдельную адаптивную typewriter-очередь,
+сохраняя полный текст сообщения источником истины. При отмене/ошибке и
+prefers-reduced-motion очередь сбрасывается сразу; размонтирование очищает
+таймер. `MessageList` учитывает wheel/touch/keyboard intent: вверх отключает
+follow, вниз у края включает; End/jump возвращает вниз. ResizeObserver следует
+за изменением высоты typewriter только при pinned. Queue unit tests проходят,
+длинный streaming/scroll в браузере ещё не проверен.
+
+Синтетический `test_react_chat_route_contracts.py` проверяет actual FastAPI
+router с TestClient и mock storage/tasks: scope обязателен для poll/events/cancel,
+чужой profile/session получает 404, SSE reconnect повторяет sequence с offset 0,
+missing task меняет persisted message только при совпадении scope. Проверка
+реальных worker cancellation, БД и browser transport остаётся отдельной.
+
+Подтверждённый chat media drop передаётся в ASR `initialFile` и запускается
+автоматически. При отмене до ответа POST клиент сохраняет возможность получить
+task id и остановить поздно принятую задачу; upload может продолжаться до
+принятия. Runtime ASR/StrictMode и фактическая остановка worker ещё не проверены.
+
+Диктовка React освобождает поздний microphone stream после отмены ожидания
+разрешения и tracks при unmount. Позднее принятие транскрипции после Stop
+вызывает cancel без добавления текста к новому composer. Compact microphone
+позволяет остановить ожидание разрешения; загрузка до acceptance может ещё
+продолжаться. Три `react_voice_lifecycle.test.mjs` проверки используют только
+mock media/HTTP/hooks; реальное разрешение/запись/worker требуют browser check.
+
+Три `react_asr_lifecycle.test.mjs` сценария с actual TSX и mock hook effects
+проверяют single-start после имитации StrictMode probe и Stop до принятия task.
+Drop непосредственно в ASR принимает один media с подтверждением, отклоняет
+image/mixed и не даёт browser открыть файл вместо приложения. Эмуляция callbacks
+и lifecycle не заменяет браузерную проверку React/ASR.
+
+React image attachment policy принимает MIME image/jpg наряду с image/jpeg,
+PNG/WebP; count приводится к целому и ограничивается 1–10, невалидные byte
+limits используют legacy defaults. Четыре unit-сценария проверяют эту политику
+и поздний accepted upload после remove/profile change с mock hooks/HTTP;
+браузерный upload/delete требует отдельной проверки.
+
+React RAG context deletion очищает attached context индикатор только для того
+же transcript id; API требует активную session, без неё действие отключено.
+Chat/Vision export editors имеют разные React keys даже при одном source id.
+Эти callback corrections подтверждены кодом/сборкой, browser сценарии pending.
+
+Chat/Vision → RAG save прерывает клиентский запрос при unmount и не вызывает
+completion callback после смены source/profile/session. Это не отмена уже
+принятого сервером индексирования. Три mock component проверки подтверждают
+endpoint/scoped edited payload и stale completion guards; synthetic TestClient
+подтверждает обязательный session_id и передачу scope обоими API routes.
+Live export/index и browser lifecycle всё ещё требуют отдельной проверки.
+
+React OCR позволяет прекратить локальное ожидание и выбрать другое изображение;
+late response остановленного запроса не заменяет новый редактор. Серверный
+`/ocr/extract` не предоставляет task cancel, поэтому статус предупреждает о
+возможном продолжении обработки. Insert/send передают trimmed edited text.
+Два synthetic component tests подтверждают lifecycle/callbacks без OCR engine;
+browser upload и распознавание изображения ещё не проверены.
+
+React model-transfer preview показывает inventory model_id/family/size.
+Экспорт сохраняет id при сбое наблюдения; network/5xx/429 автоматически
+повторяются, close/reopen восстанавливает мониторинг. Cancel сначала прекращает
+локальное наблюдение, затем вызывает существующий server endpoint; ошибка
+cancel восстанавливает poll. Новый export/import заблокирован при активном
+экспорте. Поздний inspect после закрытия Settings удаляет staged upload без
+нового confirm; начатый apply import не объявляется отменённым.
+Четыре unit monitor tests и три isolated router contracts проходят, но Settings
+DOM/confirm/native download, valid bundle import и реальные модели не проверены.
+
+React Plugins/MCP ограничивает открытый action preview текущим profile/session.
+Смена scope очищает pending selection и старую busy state; request/operation
+revisions блокируют late action snapshots и completion старой операции.
+Stale confirm callback не отправляет privileged action в другом scope.
+Два synthetic component tests проходят; реальные token/403/MCP approval и
+исполнение tools требуют отдельной проверки на изолированном сервере.
+
+Refresh profiles/models и scoped session lists в React используют request
+revisions: поздний ответ старого refresh не перезаписывает новый inventory.
+Синтетические hook tests проверяют обратный порядок завершения запросов;
+браузерная гонка с реальным HTTP пока не подтверждена.
+
+В React RAG/TTS доступно «Прекратить ожидание»: это прекращение локального
+HTTP/poll, серверная индексация/генерация может продолжаться. API reindex/TTS
+generate не имеет cancel endpoint; отдельная отмена download использует реальный
+`/models/pull/{id}/cancel`. RAG «Обновить статус» возобновляет наблюдение;
+TTS «Обновить голоса и историю» получает поздние server results. Scope/revision
+и abort guards блокируют stale responses. Семь component unit-сценариев с
+mock hooks/HTTP/player проходят; browser/media/index runtime остаётся pending.
+
+Окно ожидания React knowledge-search принадлежит generation token конкретного
+поиска. Completion/cancel старого поиска не закрывает новое окно и не меняет
+новый draft; смена profile/session/new chat освобождает pending decision.
+Stop до получения id удаляет optimistic query и отменяет поздно принятую
+server task. Эти пути покрыты coordinator/mock-hook unit tests, browser/live
+knowledge-search подтверждения пока нет.
+
+RAG API reindex poll/profile status и обязательный session_id context delete
+подтверждены synthetic TestClient contracts. TTS generate/history также
+проверены с mock service; history endpoint текущего backend глобален и не
+принимает profile scope. Это существующий контракт, не browser/live synthesis.
+
+Описание ниже относится к legacy-интерфейсу.
+
 ## Активный frontend
 
 FastAPI отдаёт статические assets из `frontend/`.

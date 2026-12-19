@@ -1,0 +1,213 @@
+import { Select } from "../../components/Select";
+import { useEffect, useState } from "react";
+import { errorMessage, request } from "../../shared/api";
+interface UsageRow {
+  [key: string]: string | number | null;
+}
+interface Usage {
+  totals?: UsageRow;
+  by_model?: UsageRow[];
+  by_tool?: UsageRow[];
+  by_date?: UsageRow[];
+  by_profile?: UsageRow[];
+  tracked_since?: string;
+}
+interface AnalyticsSettingsProps {
+  profiles: { id: number; name: string }[];
+}
+const metrics: [string, string][] = [
+  ["requests", "Вызовы"],
+  ["input_tokens", "Входные токены"],
+  ["output_tokens", "Выходные токены"],
+  ["total_tokens", "Всего токенов"],
+  ["cached_tokens", "Кэш"],
+  ["thinking_tokens", "Thinking"],
+];
+export function AnalyticsSettings({ profiles }: AnalyticsSettingsProps) {
+  const [profile, setProfile] = useState("");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const [refresh, setRefresh] = useState(0);
+  const [usage, setUsage] = useState<Usage>({});
+  const [status, setStatus] = useState("");
+  const [view, setView] = useState("models");
+  useEffect(() => {
+    setUsage({});
+    if (from && to && from > to) {
+      setStatus("Начальная дата должна быть не позже конечной.");
+      return;
+    }
+    const controller = new AbortController();
+    const query = new URLSearchParams();
+    if (profile) query.set("profile_id", profile);
+    if (from) query.set("date_from", from);
+    if (to) query.set("date_to", to);
+    setStatus("Загрузка аналитики…");
+    void request<Usage>(`/analytics/usage?${query}`, { signal: controller.signal })
+      .then((data) => {
+        if (controller.signal.aborted) return;
+        setUsage(data);
+        setStatus(
+          data.tracked_since
+            ? `Учёт с ${new Date(data.tracked_since).toLocaleString("ru-RU")}.`
+            : "Аналитика обновлена.",
+        );
+      })
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted) setStatus(errorMessage(error));
+      });
+    return () => controller.abort();
+  }, [profile, from, to, refresh]);
+  const format = (value: string | number | null | undefined) =>
+    value == null
+      ? "Нет данных"
+      : typeof value === "number"
+        ? value.toLocaleString("ru-RU")
+        : value;
+  const groups = [
+    { id: "models", title: "Модели", rows: usage.by_model, key: "model" },
+    { id: "tools", title: "Инструменты", rows: usage.by_tool, key: "tool" },
+    { id: "dates", title: "Даты (UTC)", rows: usage.by_date, key: "date" },
+    { id: "profiles", title: "Профили", rows: usage.by_profile, key: "profile_name" },
+  ];
+  const dateLabel = (value: string) => value.split("-").reverse().join(".");
+  const period =
+    !from && !to
+      ? "За весь период"
+      : from && to
+        ? `С ${dateLabel(from)} по ${dateLabel(to)} (UTC)`
+        : from
+          ? `С ${dateLabel(from)} (UTC)`
+          : `По ${dateLabel(to)} (UTC)`;
+  return (
+    <section className="settings-group analytics">
+      <div className="settings-group__header">
+        <div>
+          <p className="eyebrow">Использование моделей</p>
+          <h4>Токены</h4>
+        </div>
+        <button className="button button--ghost" onClick={() => setRefresh((value) => value + 1)}>
+          Обновить
+        </button>
+      </div>
+      <div className="analytics-filters">
+        <label className="field">
+          <span className="field__label">Область</span>
+          <Select
+            className="field__control"
+            value={profile}
+            onChange={(event) => setProfile(event.target.value)}
+          >
+            <option value="">Всё приложение</option>
+            {profiles.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.name}
+              </option>
+            ))}
+          </Select>
+        </label>
+        <label className="field">
+          <span className="field__label">С даты</span>
+          <input
+            type="date"
+            className="field__control"
+            value={from}
+            onChange={(event) => setFrom(event.target.value)}
+          />
+        </label>
+        <label className="field">
+          <span className="field__label">По дату</span>
+          <input
+            type="date"
+            className="field__control"
+            value={to}
+            onChange={(event) => setTo(event.target.value)}
+          />
+        </label>
+      </div>
+      <p className="inline-status" role="status">
+        {status}
+      </p>
+      <div className="analytics-metrics">
+        {metrics.map(([key, title]) => (
+          <div className="analytics-metric" key={key}>
+            <span>{title}</span>
+            <strong>{format(usage.totals?.[key])}</strong>
+          </div>
+        ))}
+      </div>
+      <p className="subtle">
+        Показываются данные, сообщённые движком. Кэш входит во входные токены, thinking может
+        входить в выходные; они не прибавляются повторно.
+      </p>
+      <div className="analytics-report-heading">
+        <h4 id="analytics-report-title">Детализация</h4>
+        <span className="subtle">{period}</span>
+      </div>
+      <div className="analytics-explorer">
+        <nav className="analytics-view-nav" aria-label="Разделы аналитики">
+          {[...groups, { id: "all", title: "Все разделы", rows: undefined, key: "" }].map(
+            (group) => (
+              <button
+                type="button"
+                key={group.id}
+                className={`analytics-view-button${view === group.id ? " analytics-view-button--active" : ""}`}
+                aria-pressed={view === group.id}
+                aria-controls="analytics-report-panel"
+                onClick={() => setView(group.id)}
+              >
+                <span>{group.title}</span>
+                {group.rows && <span className="analytics-view-count">{group.rows.length}</span>}
+              </button>
+            ),
+          )}
+        </nav>
+        <div
+          className="analytics-report-panel"
+          id="analytics-report-panel"
+          role="region"
+          aria-label={
+            view === "all"
+              ? "Все разделы аналитики"
+              : groups.find((group) => group.id === view)?.title
+          }
+          tabIndex={0}
+          key={view}
+        >
+          {groups
+            .filter((group) => view === "all" || group.id === view)
+            .map((group) => (
+              <section className="analytics-breakdown" key={group.id}>
+                <div className="analytics-breakdown-heading">
+                  <h5>{group.title}</h5>
+                  <span className="subtle">Записей: {group.rows?.length ?? 0}</span>
+                </div>
+                {group.rows?.length ? (
+                  <table className="analytics-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Название</th>
+                        <th scope="col">Вызовы</th>
+                        <th scope="col">Токены</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {group.rows.map((row, index) => (
+                        <tr key={index}>
+                          <td>{format(row[group.key])}</td>
+                          <td>{format(row.requests)}</td>
+                          <td>{format(row.total_tokens)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                ) : (
+                  <p className="subtle analytics-empty">За выбранный период данных нет.</p>
+                )}
+              </section>
+            ))}
+        </div>
+      </div>
+    </section>
+  );
+}

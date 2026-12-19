@@ -19,6 +19,7 @@ ENABLE_METAL="${WHISPER_CPP_ENABLE_METAL:-1}"
 ENABLE_COREML="${WHISPER_CPP_ENABLE_COREML:-1}"
 DOWNLOAD_MODEL="${WHISPER_CPP_DOWNLOAD_MODEL:-1}"
 DOWNLOAD_VAD="${WHISPER_CPP_DOWNLOAD_VAD:-1}"
+UPDATE_SOURCE="${WHISPER_CPP_UPDATE_SOURCE:-0}"
 
 require_command() {
     if ! command -v "$1" >/dev/null 2>&1; then
@@ -41,8 +42,12 @@ fi
 mkdir -p "$WHISPER_CPP_DIR" "$BIN_DIR"
 
 if [ -d "$SOURCE_DIR/.git" ]; then
-    echo "[*] Updating whisper.cpp source..."
-    git -C "$SOURCE_DIR" pull --ff-only
+    if [ "$UPDATE_SOURCE" = "1" ]; then
+        echo "[*] Updating whisper.cpp source..."
+        git -C "$SOURCE_DIR" pull --ff-only
+    else
+        echo "[i] Building existing whisper.cpp checkout (set WHISPER_CPP_UPDATE_SOURCE=1 to update)."
+    fi
 else
     echo "[*] Cloning whisper.cpp..."
     git clone "$REPO_URL" "$SOURCE_DIR"
@@ -125,7 +130,7 @@ if [ "$DOWNLOAD_VAD" = "1" ]; then
 fi
 
 echo
-echo "[OK] whisper.cpp is ready."
+echo "[OK] whisper.cpp build completed. Model and VAD files are required for transcription."
 echo
 echo "Add/update these lines in .env:"
 echo "WHISPER_BACKEND=whisper_cpp"

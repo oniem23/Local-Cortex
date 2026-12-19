@@ -66,6 +66,14 @@ app.include_router(mcp.router)
 
 app.include_router(ui.router)
 
+# Mount generated assets before the legacy /ui directory. The directory is created
+# by npm run react:build and may not exist on a fresh checkout.
+app.mount(
+    "/ui/react",
+    StaticFiles(directory=config.UI_DIR.parent / "react" / "dist", check_dir=False),
+    name="react",
+)
+
 app.mount("/ui", StaticFiles(directory=config.UI_DIR, html=True), name="ui")
 
 
@@ -81,4 +89,4 @@ async def disable_ui_cache(request: Request, call_next):
 
 @app.get("/", include_in_schema=False)
 def root():
-    return RedirectResponse(url="/ui/gui_html.html")
+    return RedirectResponse(url="/ui/index.html")

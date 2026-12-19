@@ -1,0 +1,1085 @@
+import { SidebarPanel } from "../../components/SidebarPanel";
+import { readStored, writeStored, storageKeys } from "../../shared/storage";
+import { classifyDrop } from "../chat/fileDrop";
+import { FilePicker } from "../../components/FilePicker";
+import { Select } from "../../components/Select";
+import { useEffect, useRef, useState } from "react";
+import { request } from "../../shared/api";
+import { copyText } from "../../shared/clipboard";
+import { errorMessage, type TextToolProps, type ToolPreferences } from "./types";
+import { delay } from "./poll";
+import { VoiceRecorder } from "./VoiceRecorder";
+import { formatAsrStructured } from "./asrFormat";
+import { AsrHistory } from "./AsrHistory";
+import { HighlightedText } from "./HighlightedText";
+export interface ToolTranscript {
+  id: number;
+  name: string;
+  content: string;
+  session_id?: string;
+  summary?: string;
+  language?: string;
+  created_at?: string;
+  updated_at?: string;
+  labels?: { file_name?: string };
+}
+type Transcript = ToolTranscript;
+interface Task {
+  id: string;
+  state: string;
+  message?: string;
+  result?: { text?: string; transcript_id?: number };
+}
+interface PipelineRun {
+  id: number;
+  cleaned_transcript?: string;
+  summary?: string;
+  structured_json?: unknown;
+  warnings?: string[];
+  stage_timings?: Record<string, { elapsed_ms?: number; model?: string; skipped?: boolean }>;
+  speaker_mapping?: { segment_id: number; speaker: string; text?: string; confidence?: number }[];
+}
+export function AsrTool({
+  profileId,
+  sessionId,
+  onTextReady,
+  onSendText,
+  onContextSaved,
+  preferences,
+  onPreferencesChanged,
+  initialFile,
+  onFileConsumed,
+  fullAnalysisEnabled = false,
+  inventoryRevision = 0,
+  visible = true,
+}: TextToolProps & {
+  profileId: number | null;
+  sessionId: string | null;
+  visible?: boolean;
+  onContextSaved?: (transcript: ToolTranscript) => void;
+  preferences?: ToolPreferences["asr"];
+  onPreferencesChanged?: () => void;
+  initialFile?: File;
+  onFileConsumed?: () => void;
+  fullAnalysisEnabled?: boolean;
+  inventoryRevision?: number;
+}) {
+  const [text, setText] = useState(""),
+    [name, setName] = useState("Новая транскрибация"),
+    [model, setModel] = useState(preferences?.studio_model || "large-v3-turbo"),
+    [language, setLanguage] = useState("auto");
+  const [status, setStatus] = useState("Выберите аудио или видео."),
+    [busy, setBusy] = useState(false),
+    [history, setHistory] = useState<Transcript[]>([]),
+    [selected, setSelected] = useState<Transcript | null>(null);
+  const [summary, setSummary] = useState("");
+  const [models, setModels] = useState<string[]>(["large-v3-turbo"]);
+  const [modelReadiness, setModelReadiness] = useState<Record<string, boolean>>({});
+  const [search, setSearch] = useState("");
+  const [promptPreset, setPromptPreset] = useState(preferences?.prompt_preset || "ru");
+  const [beamSize, setBeamSize] = useState(preferences?.beam_size ?? 5);
+  const [threads, setThreads] = useState(preferences?.threads ?? 4);
+  const [pipeline, setPipeline] = useState<PipelineRun | null>(null);
+  const [overrides, setOverrides] = useState<Record<string, string>>({});
+  const [activeTab, setActiveTab] = useState<"text" | "summary" | "tasks" | "roles">("text");
+  const [historyCollapsed, setHistoryCollapsed] = useState(false);
+  useEffect(() => {
+    if (visible) setHistoryCollapsed(false);
+  }, [visible]);
+  useEffect(
+    () => writeStored(storageKeys.asrHistoryCollapsed, historyCollapsed ? "1" : ""),
+    [historyCollapsed],
+  );
+  const [, setActivity] = useState<"transcribe" | "analysis" | null>(null);
+  const [textSearch, setTextSearch] = useState("");
+  const [analysisMode, setAnalysisMode] = useState<"summary" | "smart_summary" | "full">(() => {
+    const saved = readStored(storageKeys.asrAnalysisMode);
+    return saved === "summary" || (saved === "full" && fullAnalysisEnabled)
+      ? saved
+      : "smart_summary";
+  });
+  useEffect(() => {
+    if (!fullAnalysisEnabled && analysisMode === "full") setAnalysisMode("smart_summary");
+  }, [fullAnalysisEnabled, analysisMode]);
+  useEffect(() => writeStored(storageKeys.asrAnalysisMode, analysisMode), [analysisMode]);
+  const lastFile = useRef<File | null>(null);
+  const [sourceFile, setSourceFile] = useState<File | null>(null);
+  const [sourceUrl, setSourceUrl] = useState("");
+  const [analysisLanguage, setAnalysisLanguage] = useState(
+    preferences?.analysis_language || "auto",
+  );
+  useEffect(() => {
+    if (!sourceFile) {
+      setSourceUrl("");
+      return;
+    }
+    const url = URL.createObjectURL(sourceFile);
+    setSourceUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [sourceFile]);
+  const consumedRef = useRef(onFileConsumed);
+  consumedRef.current = onFileConsumed;
+  const editor = useRef<HTMLTextAreaElement>(null);
+  const taskOutput = formatAsrStructured(pipeline?.structured_json, true);
+  const roleOutput =
+    pipeline?.speaker_mapping
+      ?.map(
+        (item) =>
+          `#${item.segment_id}: ${overrides[String(item.segment_id)] || item.speaker}\n${item.text || ""}`,
+      )
+      .join("\n\n") || "";
+  const summaryOutput = summary || formatAsrStructured(pipeline?.structured_json);
+  const selectedOutput =
+    activeTab === "text"
+      ? text
+      : activeTab === "tasks"
+        ? taskOutput
+        : activeTab === "roles"
+          ? roleOutput
+          : summaryOutput;
+  const controller = useRef<AbortController | null>(null),
+    taskId = useRef<string | null>(null);
+  const selectionVersion = useRef(0);
+  const scoped = (item: Transcript, suffix = "") =>
+    `/transcripts/${item.id}${suffix}?${new URLSearchParams({ profile_id: String(profileId), ...(item.session_id ? { session_id: item.session_id } : {}) })}`;
+  useEffect(() => {
+    setModel(preferences?.studio_model || "large-v3-turbo");
+    setPromptPreset(preferences?.prompt_preset || "ru");
+    setBeamSize(preferences?.beam_size ?? 5);
+    setThreads(preferences?.threads ?? 4);
+    setAnalysisLanguage(preferences?.analysis_language || "auto");
+  }, [
+    profileId,
+    preferences?.studio_model,
+    preferences?.prompt_preset,
+    preferences?.beam_size,
+    preferences?.threads,
+    preferences?.analysis_language,
+  ]);
+  async function savePreferences() {
+    if (!profileId) return;
+    try {
+      await request(`/profiles/${profileId}/preferences`, {
+        method: "PATCH",
+        body: {
+          asr: {
+            studio_model: model,
+            prompt_preset: promptPreset,
+            beam_size: beamSize,
+            threads,
+            analysis_language: analysisLanguage,
+          },
+        },
+      });
+      onPreferencesChanged?.();
+      setStatus("Параметры ASR сохранены.");
+    } catch (error) {
+      setStatus(errorMessage(error));
+    }
+  }
+  async function load(signal?: AbortSignal) {
+    if (!profileId) {
+      setHistory([]);
+      return;
+    }
+    const data = await request<{ transcripts: Transcript[] }>(
+      `/transcripts?profile_id=${profileId}&origin=asr_tool`,
+      { signal },
+    );
+    setHistory(data.transcripts || []);
+  }
+  useEffect(() => {
+    const abort = new AbortController();
+    setSelected(null);
+    setText("");
+    setSummary("");
+    setPipeline(null);
+    setOverrides({});
+    setBusy(false);
+    setActivity(null);
+    lastFile.current = initialFile || null;
+    setSourceFile(initialFile || null);
+    selectionVersion.current += 1;
+    void load(abort.signal).catch((error) => {
+      if (!abort.signal.aborted) setStatus(errorMessage(error));
+    });
+    return () => {
+      abort.abort();
+      controller.current?.abort();
+      if (taskId.current)
+        void request(`/transcribe/tasks/${encodeURIComponent(taskId.current)}/cancel`, {
+          method: "POST",
+        }).catch(() => {
+          /* The task may already have completed. */
+        });
+    };
+  }, [profileId]);
+  useEffect(() => {
+    const abort = new AbortController();
+    void request<{
+      models: string[];
+      studio_default?: string;
+      items?: { name: string; installed?: boolean; ready?: boolean; runtime_installed?: boolean }[];
+    }>("/whisper/models", {
+      signal: abort.signal,
+    })
+      .then((data) => {
+        if (abort.signal.aborted) return;
+        setModels(data.models || []);
+        setModelReadiness(
+          Object.fromEntries(
+            (data.items || []).map((item) => [
+              item.name,
+              item.ready ?? (item.installed === true && item.runtime_installed !== false),
+            ]),
+          ),
+        );
+      })
+      .catch((error) => {
+        if (!abort.signal.aborted) setStatus(errorMessage(error));
+      });
+    return () => abort.abort();
+  }, [inventoryRevision]);
+  async function transcribe(file?: File) {
+    if (!file || !profileId || busy) return;
+    if (modelReadiness[model] === false) {
+      setStatus("Модель Whisper не готова. Установите или подготовьте её в настройках ASR.");
+      return;
+    }
+    lastFile.current = file;
+    setSourceFile(file);
+    const abort = new AbortController();
+    controller.current = abort;
+    setBusy(true);
+    setStatus(`Транскрибирую ${file.name}…`);
+    setActivity("transcribe");
+    try {
+      const body = new FormData();
+      body.append("file", file);
+      body.append("profile_id", String(profileId));
+      body.append("model", model);
+      body.append("language", language);
+      body.append("prompt_preset", promptPreset);
+      body.append("beam_size", String(beamSize));
+      body.append("threads", String(threads));
+      body.append("store_result", "true");
+      body.append("origin", "asr_tool");
+      // Keep the accepted id even when Stop/unmount occurs during upload, so
+      // a server task accepted after cancellation can still be stopped.
+      let task = await request<Task>("/transcribe/tasks", { method: "POST", body });
+      if (abort.signal.aborted || controller.current !== abort) {
+        await request(`/transcribe/tasks/${encodeURIComponent(task.id)}/cancel`, {
+          method: "POST",
+        }).catch(() => {});
+        return;
+      }
+      taskId.current = task.id;
+      const deadline = Date.now() + 2 * 60 * 60 * 1000;
+      while (!["completed", "cancelled", "error"].includes(task.state)) {
+        setStatus(task.message || "Идёт транскрибация…");
+        if (Date.now() > deadline)
+          throw new Error("Истекло время ожидания. Проверьте историю позже.");
+        await delay(700, abort.signal);
+        task = await request<Task>(`/transcribe/tasks/${encodeURIComponent(task.id)}`, {
+          signal: abort.signal,
+        });
+      }
+      if (task.state === "error") throw new Error(task.message || "Ошибка транскрибации.");
+      if (task.state === "cancelled") {
+        setStatus("Транскрибация остановлена.");
+        return;
+      }
+      setText(task.result?.text || "");
+      setActiveTab("text");
+      setName(file.name);
+      setSelected(null);
+      setSummary("");
+      if (task.result?.transcript_id) {
+        const item = await request<Transcript>(
+          `/transcripts/${task.result.transcript_id}?profile_id=${profileId}`,
+          { signal: abort.signal },
+        );
+        choose(item);
+      }
+      await load(abort.signal);
+      setStatus("Транскрибация готова.");
+    } catch (error) {
+      if (!abort.signal.aborted) setStatus(errorMessage(error));
+    } finally {
+      if (controller.current === abort) {
+        setBusy(false);
+        setActivity(null);
+        taskId.current = null;
+        controller.current = null;
+      }
+    }
+  }
+  const transcribeRef = useRef(transcribe);
+  transcribeRef.current = transcribe;
+  useEffect(() => {
+    if (!initialFile || !profileId) return;
+    let mounted = true;
+    // Defer past StrictMode's setup/cleanup probe so an accepted drop starts once.
+    queueMicrotask(() => {
+      if (!mounted || busy) return;
+      lastFile.current = initialFile;
+      setSourceFile(initialFile);
+      setName(initialFile.name);
+      void transcribeRef.current(initialFile);
+      consumedRef.current?.();
+    });
+    return () => {
+      mounted = false;
+    };
+  }, [initialFile, profileId, busy]);
+  function choose(item: Transcript) {
+    const version = ++selectionVersion.current;
+    setSelected(item);
+    setActiveTab("text");
+    setText(item.content || "");
+    setName(item.name);
+    setSummary(item.summary || "");
+    setPipeline(null);
+    setOverrides({});
+    void request<PipelineRun>(scoped(item, "/pipeline/latest"))
+      .then((run) => {
+        if (selectionVersion.current !== version) return;
+        setPipeline(run);
+        setSummary(run.summary || item.summary || "");
+      })
+      .catch(() => {
+        /* A transcript may not have been analysed yet. */
+      });
+  }
+  async function save(signal?: AbortSignal) {
+    if (!profileId) throw new Error("Сначала выберите профиль.");
+    const item = await request<Transcript>(selected ? scoped(selected) : "/transcripts", {
+      method: selected ? "PATCH" : "POST",
+      signal,
+      body: selected
+        ? { name, content: text }
+        : {
+            profile_id: profileId,
+            session_id: sessionId,
+            name,
+            content: text,
+            labels: { origin: "asr_tool" },
+          },
+    });
+    signal?.throwIfAborted();
+    setSelected(item);
+    setName(item.name);
+    await load(signal);
+    setStatus("Транскрипт сохранён.");
+    return item;
+  }
+  async function run(
+    action:
+      "save" | "clean" | "summary" | "smart_summary" | "tasks" | "full" | "context" | "delete",
+  ) {
+    if (busy) return;
+    if (action === "full" && !fullAnalysisEnabled) {
+      setStatus(
+        "Полный анализ отключён. Включите его в настройках ASR после предупреждения о нагрузке.",
+      );
+      return;
+    }
+    if (
+      action === "full" &&
+      !window.confirm(
+        "Полный анализ запускает все стадии ASR pipeline и может заметно нагружать CPU/GPU и держать Ollama занятой несколько минут. Продолжить?",
+      )
+    )
+      return;
+    if (action === "delete" && selected && !window.confirm("Удалить выбранный транскрипт?")) return;
+    const abort = new AbortController();
+    controller.current = abort;
+    setBusy(true);
+    try {
+      if (action === "delete" && selected) {
+        await request(scoped(selected), { method: "DELETE", signal: abort.signal });
+        selectionVersion.current += 1;
+        setSelected(null);
+        setText("");
+        setSummary("");
+        setPipeline(null);
+        setOverrides({});
+        await load(abort.signal);
+      } else if (action === "context") {
+        const context = await request<Transcript>("/transcripts", {
+          method: "POST",
+          body: {
+            profile_id: profileId,
+            session_id: sessionId,
+            name: name || "ASR обработанный контекст",
+            content: selectedOutput || text,
+            labels: { origin: "asr_context", source_run_id: pipeline?.id || null },
+          },
+          signal: abort.signal,
+        });
+        await request(`/profiles/${profileId}/preferences`, {
+          method: "PATCH",
+          body: { settings: { rag_enabled: true } },
+          signal: abort.signal,
+        });
+        onPreferencesChanged?.();
+        onContextSaved?.(context);
+        setStatus("Контекст сохранён и проиндексирован в RAG.");
+      } else {
+        const item = await save(abort.signal);
+        if (action !== "save") {
+          setActivity("analysis");
+          const result = await request<PipelineRun>(scoped(item, "/pipeline"), {
+            method: "POST",
+            body: {
+              action,
+              preset: action === "summary" ? "fast" : "balanced",
+              model_name: "__asr_pipeline__",
+            },
+            signal: abort.signal,
+          });
+          setPipeline(result);
+          setActiveTab(action === "tasks" ? "tasks" : action === "clean" ? "text" : "summary");
+          if (result.cleaned_transcript) setText(result.cleaned_transcript);
+          if (result.summary) setSummary(result.summary);
+          setStatus("Обработка завершена.");
+        }
+      }
+    } catch (error) {
+      if (!abort.signal.aborted) setStatus(errorMessage(error));
+    } finally {
+      if (controller.current === abort) {
+        setBusy(false);
+        setActivity(null);
+        controller.current = null;
+      }
+    }
+  }
+  async function updatePipeline(speakers: boolean) {
+    if (!selected || !pipeline || busy) return;
+    setBusy(true);
+    try {
+      const run = await request<PipelineRun>(
+        scoped(selected, `/pipeline/${pipeline.id}/${speakers ? "speakers" : "summary"}`),
+        {
+          method: speakers ? "PATCH" : "POST",
+          body: speakers ? { overrides } : { save_memory: true },
+        },
+      );
+      setPipeline(run);
+      setSummary(run.summary || "");
+      setStatus("Результат обновлён.");
+    } catch (error) {
+      setStatus(errorMessage(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function cancel() {
+    const stopped = controller.current;
+    const stoppedId = taskId.current;
+    stopped?.abort();
+    controller.current = null;
+    taskId.current = null;
+    setBusy(false);
+    setActivity(null);
+    setStatus("Останавливаю обработку…");
+    try {
+      if (stoppedId)
+        await request(`/transcribe/tasks/${encodeURIComponent(stoppedId)}/cancel`, {
+          method: "POST",
+        });
+      else await request("/asr/stop", { method: "POST", body: {} });
+      if (controller.current === null) setStatus("Обработка остановлена.");
+    } catch (error) {
+      if (controller.current === null) setStatus(errorMessage(error));
+    }
+  }
+  function download() {
+    const url = URL.createObjectURL(
+      new Blob([selectedOutput], { type: "text/plain;charset=utf-8" }),
+    );
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `${name || "transcript"}.txt`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
+  async function clearHistory() {
+    if (!profileId || !window.confirm("Удалить все записи из ASR Studio?")) return;
+    setBusy(true);
+    try {
+      await request(`/transcripts?profile_id=${profileId}&origin=asr_tool`, { method: "DELETE" });
+      setSelected(null);
+      selectionVersion.current += 1;
+      setText("");
+      setSummary("");
+      setPipeline(null);
+      await load();
+      setStatus("История ASR очищена.");
+    } catch (error) {
+      setStatus(errorMessage(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function historyAction(item: Transcript, remove: boolean) {
+    if (busy) return;
+    const newName = remove ? null : window.prompt("Название транскрипта", item.name)?.trim();
+    if (remove ? !window.confirm("Удалить выбранный транскрипт?") : !newName) return;
+    setBusy(true);
+    try {
+      const updated = await request<Transcript>(scoped(item), {
+        method: remove ? "DELETE" : "PATCH",
+        ...(remove ? {} : { body: { name: newName } }),
+      });
+      if (selected?.id === item.id) {
+        if (remove) {
+          selectionVersion.current += 1;
+          setSelected(null);
+          setText("");
+          setPipeline(null);
+          setSummary("");
+        } else choose(updated);
+      }
+      await load();
+      setStatus(remove ? "Транскрипт удалён." : "Название обновлено.");
+    } catch (error) {
+      setStatus(errorMessage(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+  function findNext() {
+    if (!textSearch || !editor.current) return;
+    setActiveTab("text");
+    const start = editor.current.selectionEnd || 0;
+    const index = text.toLowerCase().indexOf(textSearch.toLowerCase(), start);
+    const found = index >= 0 ? index : text.toLowerCase().indexOf(textSearch.toLowerCase());
+    if (found >= 0) {
+      const textarea = editor.current;
+      window.requestAnimationFrame(() => {
+        textarea.focus();
+        textarea.setSelectionRange(found, found + textSearch.length);
+      });
+    } else setStatus("Совпадений не найдено.");
+  }
+  return (
+    <div
+      className={`react-asr-layout${historyCollapsed ? " react-asr-layout--history-collapsed" : ""}`}
+      onDragOver={(event) => {
+        if (event.dataTransfer.types.includes("Files")) {
+          event.preventDefault();
+          event.stopPropagation();
+          event.dataTransfer.dropEffect = busy ? "none" : "copy";
+        }
+      }}
+      onDrop={(event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        if (busy) {
+          setStatus("Дождитесь завершения обработки или остановите её.");
+          return;
+        }
+        const payload = classifyDrop(event.dataTransfer);
+        if (payload.kind !== "media") {
+          setStatus(
+            payload.kind === "multiple"
+              ? "Перетащите один аудио/видеофайл."
+              : "ASR Studio принимает только аудио и видео.",
+          );
+          return;
+        }
+        if (window.confirm("Запустить транскрибацию файла в ASR Studio?"))
+          void transcribe(payload.file);
+      }}
+    >
+      <aside className="react-tool-controls">
+        <VoiceRecorder
+          profileId={profileId}
+          sessionId={sessionId}
+          disabled={busy || !profileId || modelReadiness[model] === false}
+          onRecordingReady={(file) => {
+            void transcribe(file);
+          }}
+        />
+        {modelReadiness[model] === false && (
+          <p className="inline-status" role="status">
+            Модель не готова к распознаванию. Завершите подготовку в настройках ASR.
+          </p>
+        )}
+        <div className="button-row">
+          <label className="field">
+            <span>Модель Whisper</span>
+            <Select
+              className="field__control"
+              value={model}
+              onChange={(event) => setModel(event.target.value)}
+            >
+              {models.map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                  {modelReadiness[item] === false ? " — не готова" : ""}
+                </option>
+              ))}
+            </Select>
+          </label>
+          <label className="field">
+            <span>Язык</span>
+            <Select
+              className="field__control"
+              value={language}
+              onChange={(event) => setLanguage(event.target.value)}
+            >
+              <option value="auto">Авто</option>
+              <option value="ru">Русский</option>
+              <option value="en">English</option>
+              <option value="uk">Українська</option>
+            </Select>
+          </label>
+        </div>
+        <FilePicker
+          buttonLabel="Выбрать аудио или видео"
+          accept="audio/*,video/*"
+          disabled={busy || !profileId}
+          onChange={(event) => {
+            void transcribe(event.target.files?.[0]);
+            event.target.value = "";
+          }}
+        />
+        {sourceFile && (
+          <section className="react-asr-source">
+            <strong>{sourceFile.name}</strong>
+            {sourceUrl && (
+              <audio
+                src={sourceUrl}
+                controls
+                preload="metadata"
+                aria-label="Прослушать исходное аудио"
+              />
+            )}
+          </section>
+        )}
+        <div className="button-row">
+          <button
+            className="button button--ghost"
+            disabled={busy || !lastFile.current}
+            onClick={() => void transcribe(lastFile.current || undefined)}
+          >
+            Распознать файл / повторить
+          </button>
+          <button
+            className="button button--ghost"
+            disabled={busy}
+            onClick={() => {
+              selectionVersion.current += 1;
+              setSelected(null);
+              setText("");
+              setName("Новая транскрибация");
+              setSummary("");
+              setPipeline(null);
+              setOverrides({});
+            }}
+          >
+            Новый транскрипт
+          </button>
+        </div>
+        <details>
+          <summary>Параметры распознавания</summary>
+          <div className="button-row">
+            <label className="field">
+              <span>Подсказка языка</span>
+              <Select
+                className="field__control"
+                value={promptPreset}
+                onChange={(event) => setPromptPreset(event.target.value)}
+              >
+                <option value="auto">Авто</option>
+                <option value="ru">Русский</option>
+                <option value="en">English</option>
+              </Select>
+            </label>
+            <label className="field">
+              <span>Beam size</span>
+              <input
+                className="field__control"
+                type="number"
+                min="1"
+                max="10"
+                value={beamSize}
+                onChange={(event) => setBeamSize(Number(event.target.value))}
+              />
+            </label>
+            <label className="field">
+              <span>Потоки (0 = авто)</span>
+              <input
+                className="field__control"
+                type="number"
+                min="0"
+                max="32"
+                value={threads}
+                onChange={(event) => setThreads(Number(event.target.value))}
+              />
+            </label>
+            <button
+              className="button button--ghost"
+              disabled={!profileId}
+              onClick={() => void savePreferences()}
+            >
+              Сохранить параметры
+            </button>
+          </div>
+        </details>
+        {busy && (
+          <button className="button button--ghost" onClick={() => void cancel()}>
+            Остановить
+          </button>
+        )}
+        <p className="inline-status" role="status">
+          {status}
+        </p>
+      </aside>
+      <section className="react-tool-editor">
+        <label className="field">
+          <span>Название</span>
+          <input
+            className="field__control"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+          />
+        </label>
+        <div className="button-row">
+          <label className="field">
+            <span>Режим анализа</span>
+            <Select
+              className="field__control"
+              value={analysisMode}
+              disabled={busy || !profileId}
+              onChange={(event) => setAnalysisMode(event.target.value as typeof analysisMode)}
+            >
+              <option value="summary">Быстрое саммари</option>
+              <option value="smart_summary">Умное саммари</option>
+              <option value="full" disabled={!fullAnalysisEnabled}>
+                Полный анализ{fullAnalysisEnabled ? "" : " (выключен в настройках)"}
+              </option>
+            </Select>
+          </label>
+          <label className="field">
+            <span className="field__label">Язык анализа</span>
+            <Select
+              className="field__control"
+              value={analysisLanguage}
+              disabled={busy || !profileId}
+              onChange={(event) => {
+                const value = event.target.value;
+                const previous = analysisLanguage;
+                setAnalysisLanguage(value);
+                setBusy(true);
+                void request(`/profiles/${profileId}/preferences`, {
+                  method: "PATCH",
+                  body: { asr: { analysis_language: value } },
+                })
+                  .then(() => {
+                    onPreferencesChanged?.();
+                    setStatus("Язык анализа сохранён.");
+                  })
+                  .catch((error) => {
+                    setAnalysisLanguage(previous);
+                    setStatus(errorMessage(error));
+                  })
+                  .finally(() => setBusy(false));
+              }}
+            >
+              <option value="auto">Авто</option>
+              <option value="ru">Русский</option>
+              <option value="en">English</option>
+            </Select>
+          </label>
+          <button
+            className="button button--primary"
+            disabled={busy || !text.trim()}
+            onClick={() => void run(analysisMode)}
+          >
+            Запустить анализ
+          </button>
+        </div>
+        <nav className="button-row" aria-label="Результаты ASR">
+          {(
+            [
+              ["text", "Текст"],
+              ["summary", "Анализ"],
+              ["tasks", "Задачи"],
+              ["roles", "Роли"],
+            ] as const
+          ).map(([tab, label]) => (
+            <button
+              key={tab}
+              className={`button ${activeTab === tab ? "button--primary" : "button--ghost"}`}
+              aria-pressed={activeTab === tab}
+              onClick={() => setActiveTab(tab)}
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
+        <div className="button-row">
+          <input
+            className="field__control"
+            aria-label="Поиск в транскрипте"
+            value={textSearch}
+            onChange={(event) => setTextSearch(event.target.value)}
+            placeholder="Поиск в тексте"
+          />
+          <button className="button button--ghost" disabled={!textSearch} onClick={findNext}>
+            Следующее совпадение
+          </button>
+        </div>
+        <textarea
+          ref={editor}
+          hidden={activeTab !== "text"}
+          className="tool-textarea"
+          rows={12}
+          value={text}
+          aria-label="Транскрипт"
+          onChange={(event) => {
+            setText(event.target.value);
+            selectionVersion.current += 1;
+            setPipeline(null);
+            setSummary("");
+            setOverrides({});
+          }}
+        />
+        <div className="button-row">
+          <button
+            className="button button--primary"
+            disabled={busy || !profileId || !text.trim()}
+            onClick={() => void run("save")}
+          >
+            Сохранить
+          </button>
+          <button
+            className="button button--ghost"
+            disabled={!selectedOutput.trim() || !onTextReady}
+            onClick={() => onTextReady?.(selectedOutput)}
+          >
+            Вставить в чат
+          </button>
+          <button
+            className="button button--ghost"
+            disabled={!selectedOutput.trim() || !onSendText}
+            onClick={() => onSendText?.(selectedOutput)}
+          >
+            Отправить
+          </button>
+          <button
+            className="button button--ghost"
+            disabled={!selectedOutput.trim()}
+            onClick={download}
+          >
+            Скачать TXT
+          </button>
+          <button
+            className="button button--ghost"
+            disabled={busy || !text.trim()}
+            onClick={() => void run("clean")}
+          >
+            Очистить текст
+          </button>
+          <button
+            className="button button--ghost"
+            disabled={busy || !text.trim()}
+            onClick={() => void run("summary")}
+          >
+            Сводка
+          </button>
+          {(
+            [
+              ["smart_summary", "Умная сводка"],
+              ["tasks", "Задачи"],
+              ["full", "Полный анализ"],
+              ["context", "Сохранить в контекст"],
+            ] as const
+          ).map(([action, label]) => (
+            <button
+              key={action}
+              className="button button--ghost"
+              disabled={
+                busy || !profileId || !text.trim() || (action === "full" && !fullAnalysisEnabled)
+              }
+              onClick={() => void run(action)}
+            >
+              {label}
+            </button>
+          ))}
+          <button
+            className="button button--ghost"
+            disabled={!selectedOutput.trim()}
+            onClick={() => {
+              void copyText(selectedOutput)
+                .then(() => setStatus("Скопировано."))
+                .catch((error) => setStatus(errorMessage(error)));
+            }}
+          >
+            Копировать
+          </button>
+          {selected && (
+            <button
+              className="button button--ghost"
+              disabled={busy}
+              onClick={() => void run("delete")}
+            >
+              Удалить
+            </button>
+          )}
+        </div>
+        {summary && (
+          <section hidden={activeTab !== "summary"}>
+            <h4>Сводка</h4>
+            <pre style={{ whiteSpace: "pre-wrap" }}>
+              <HighlightedText text={summary} query={textSearch} />
+            </pre>
+          </section>
+        )}
+        {pipeline?.structured_json != null && (
+          <section hidden={activeTab !== "summary"}>
+            <h4>Структурированные данные / задачи</h4>
+            <pre style={{ whiteSpace: "pre-wrap" }}>
+              <HighlightedText
+                text={
+                  formatAsrStructured(pipeline.structured_json) ||
+                  JSON.stringify(pipeline.structured_json, null, 2)
+                }
+                query={textSearch}
+              />
+            </pre>
+          </section>
+        )}
+        {!!pipeline?.speaker_mapping?.length && (
+          <section hidden={activeTab !== "roles"}>
+            <h4>Роли</h4>
+            {pipeline.speaker_mapping.map((item) => (
+              <label key={item.segment_id} className="field">
+                <span>
+                  <HighlightedText text={item.text || ""} query={textSearch} />
+                </span>
+                <input
+                  className="field__control"
+                  aria-label={`Роль сегмента ${item.segment_id}`}
+                  value={overrides[String(item.segment_id)] ?? item.speaker}
+                  onChange={(event) =>
+                    setOverrides((previous) => ({
+                      ...previous,
+                      [String(item.segment_id)]: event.target.value,
+                    }))
+                  }
+                />
+              </label>
+            ))}
+            <button
+              className="button button--primary"
+              disabled={busy}
+              onClick={() => void updatePipeline(true)}
+            >
+              Сохранить роли
+            </button>
+          </section>
+        )}
+        {pipeline && (
+          <button
+            className="button button--ghost"
+            disabled={busy}
+            onClick={() => void updatePipeline(false)}
+          >
+            Пересобрать сводку
+          </button>
+        )}
+        {pipeline?.warnings?.map((warning) => (
+          <p className="inline-status" key={warning}>
+            {warning}
+          </p>
+        ))}
+        {activeTab === "tasks" && (
+          <pre style={{ whiteSpace: "pre-wrap" }}>
+            <HighlightedText
+              text={taskOutput || "Задачи появятся после анализа транскрипта."}
+              query={textSearch}
+            />
+          </pre>
+        )}
+        {pipeline?.stage_timings && (
+          <details>
+            <summary>Этапы обработки</summary>
+            {Object.entries(pipeline.stage_timings).map(([stage, timing]) => (
+              <p key={stage}>
+                {stage}: {timing.skipped ? "пропущен" : `${timing.elapsed_ms || 0} мс`}
+                {timing.model ? ` · ${timing.model}` : ""}
+              </p>
+            ))}
+          </details>
+        )}
+      </section>
+      <SidebarPanel
+        className="react-tool-history"
+        id="asr-history-sidebar"
+        title="История транскриптов"
+        collapsed={historyCollapsed}
+        onToggle={() => setHistoryCollapsed((value) => !value)}
+        search={
+          <input
+            className="field__control"
+            aria-label="Поиск в истории транскриптов"
+            placeholder="Поиск в истории"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+        }
+        actions={
+          <>
+            <button
+              className="button button--ghost"
+              disabled={busy}
+              onClick={() => void load().catch((error) => setStatus(errorMessage(error)))}
+            >
+              Обновить
+            </button>
+            <button
+              className="button button--ghost"
+              disabled={busy || !history.length}
+              onClick={() => void clearHistory()}
+            >
+              Очистить
+            </button>
+          </>
+        }
+      >
+        <AsrHistory
+          items={history.filter((item) =>
+            `${item.name}\n${item.content || ""}\n${item.summary || ""}\n${item.language || ""}\n${item.labels?.file_name || ""}`
+              .toLowerCase()
+              .includes(search.toLowerCase()),
+          )}
+          selectedId={selected?.id}
+          busy={busy}
+          onSelect={(item) => {
+            const version = ++selectionVersion.current;
+            void request<Transcript>(scoped(item))
+              .then((transcript) => {
+                if (selectionVersion.current !== version) return;
+                choose(transcript);
+                setHistoryCollapsed(true);
+              })
+              .catch((error) => {
+                if (selectionVersion.current === version) setStatus(errorMessage(error));
+              });
+          }}
+          onRename={(item) => {
+            void historyAction(item, false);
+          }}
+          onDelete={(item) => {
+            void historyAction(item, true);
+          }}
+        />
+      </SidebarPanel>
+    </div>
+  );
+}

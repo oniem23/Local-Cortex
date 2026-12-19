@@ -46,5 +46,5 @@ export function readFrontendHtml() {
     );
   }
   // Match server-side assembly before normalizing presentation-neutral whitespace.
-  return expand(new URL('gui_html.html', root)).replace(/\s+/g, ' ');
+  return expand(new URL('index.html', root)).replace(/\s+/g, ' ');
 }

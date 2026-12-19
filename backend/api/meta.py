@@ -45,7 +45,7 @@ def get_network_address_items() -> list[dict[str, object]]:
             "id": "lan",
             "provider_id": "lan",
             "label": "LAN",
-            "url": f"http://{lan_ip}:{port}/ui/gui_html.html",
+            "url": f"http://{lan_ip}:{port}/ui/index.html",
             "detail": "HTTP без TLS и общей авторизации.",
             "trusted": False,
             "copyable": True,

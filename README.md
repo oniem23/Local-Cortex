@@ -25,7 +25,7 @@ RAG поставляется без предустановленной базы 
 - whisper.cpp и faster-whisper для ASR;
 - Piper для TTS;
 - Tesseract для OCR;
-- статический Web UI на HTML, CSS и JavaScript;
+- React, TypeScript и Vite для Web UI; существующий CSS и резервный HTML/JavaScript интерфейс;
 - параметр `--lan` обычного launcher-а для доступа из доверенной локальной сети;
 
 ## Архитектура
@@ -135,6 +135,47 @@ venv/bin/python run_localcortex.py --host 127.0.0.1 --port 8000 --strict-port
 
 Параметры окружения, `ADMIN_TOKEN`, model paths, CORS и ASR/TTS настройки перечислены в [`.env.example`](.env.example).
 
+## Разработка React frontend
+
+Новый frontend находится в `react/`, точка входа — `react/index.html` и `src/App.tsx`. Компоненты получают данные и обработчики через props.
+
+После подготовки Python-окружения через setup выполните из корня:
+
+```sh
+npm ci
+npm run dev
+```
+
+`npm run dev` запускает Python launcher с `--react-dev`: backend и Vite вместе.
+Откройте напечатанный **Vite URL** `/ui/react/` (обычно порт 5173): изменения
+React применяются через HMR, сборка `dist` для разработки не используется.
+Launcher передаёт Vite фактический выбранный backend-порт. Если один процесс
+завершился, второй останавливается; Ctrl+C завершает оба.
+Альтернативная команда: `python3 run_localcortex.py --react-dev`.
+Опции: `--ui-port 5174`, `--port 8001`, `--no-browser`.
+
+Для запуска готового интерфейса без Vite:
+
+```sh
+python3 run_localcortex.py --no-reload
+```
+
+Launcher сравнивает хеши исходников с `react/dist/source-files.json` и при
+отсутствии/устаревании сборки выполняет `npm run react:build` перед запуском.
+При ошибке сборки запуск прекращается. Свежая сборка запускается без Node.js,
+включая релизный архив `Local-Cortex-<tag>.zip`; GitHub Source code содержит
+только исходники. При изменении исходников нужны Node.js/npm и `npm ci`.
+`npm start` — сокращение этой же команды для установленного npm.
+
+При прямом запуске uvicorn устаревшая/отсутствующая сборка в source checkout
+возвращает явную страницу HTTP 503 с командами запуска. HTML React отдаётся
+с `Cache-Control: no-store`; резервный интерфейс доступен явно по
+`/ui/legacy.html`. Уже открытый production tab обновите после пересборки.
+
+`npm run react:dev` остаётся командой только для Vite с отдельно запущенным
+backend; `LOCALCORTEX_API_URL` задаёт API адрес (по умолчанию порт 8000).
+Подробнее — [react/README.md](react/README.md).
+
 ## LAN-доступ
 
 Чтобы открыть localCortex на телефоне или другом устройстве в той же Wi‑Fi сети, остановите обычный сервер и добавьте параметр `--lan` к обычному запуску:
@@ -143,7 +184,7 @@ venv/bin/python run_localcortex.py --host 127.0.0.1 --port 8000 --strict-port
 ./start_linux.sh --lan
 ```
 
-На macOS из терминала: `./start_macos.command --lan`; на Windows: `start_windows.bat --lan`. Launcher явно привязывает backend к `0.0.0.0` и печатает адрес вида `http://192.168.x.x:8000/ui/gui_html.html`. Откройте этот URL на телефоне, подключённом к той же сети. Номер порта и локальный IP могут отличаться — используйте именно URL из терминала.
+На macOS из терминала: `./start_macos.command --lan`; на Windows: `start_windows.bat --lan`. Launcher явно привязывает backend к `0.0.0.0` и печатает адрес вида `http://192.168.x.x:8000/ui/index.html`. Откройте этот URL на телефоне, подключённом к той же сети. Номер порта и локальный IP могут отличаться — используйте именно URL из терминала.
 
 **В приложении нет общей авторизации и TLS для этого режима. `0.0.0.0` слушает все сетевые интерфейсы; любое устройство, которое может подключиться к порту, сможет читать и изменять данные localCortex. Запускайте его только в доверенной частной сети и не открывайте порт в публичный Интернет.** Используйте обычный launcher, когда доступ с других устройств не нужен. При прямом HTTP некоторые браузерные функции, например доступ к микрофону, могут быть недоступны. Подробности: [сетевая документация](docs/subsystems/networking.md).
 
@@ -166,7 +207,7 @@ venv/bin/python run_localcortex.py --host 127.0.0.1 --port 8000 --strict-port
 
 ## Локальная демонстрация и пример сценария
 
-После обычного запуска откройте напечатанный launcher-ом URL. Backend health можно проверить на `http://127.0.0.1:<port>/health`, а UI — на `http://127.0.0.1:<port>/ui/gui_html.html`.
+После обычного запуска откройте напечатанный launcher-ом URL. Backend health можно проверить на `http://127.0.0.1:<port>/health`, а UI — на `http://127.0.0.1:<port>/ui/index.html`.
 
 Пример локального сценария:
 
@@ -207,7 +248,6 @@ Copyright (C) 2025–2026 Oleksandr Niemchenko.
 - [Зависимости и setup](docs/DEPENDENCIES.md)
 
 Подробности подсистем находятся в [`docs/subsystems/`](docs/subsystems/). Runtime prompt остаётся рядом с кодом: [`backend/prompts/system_base.md`](backend/prompts/system_base.md).
-
 
 ## Настройка поиска по смыслу
 

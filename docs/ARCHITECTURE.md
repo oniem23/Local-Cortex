@@ -26,8 +26,10 @@ flowchart LR
 
 - `setup/setup_macos.command`, `setup/setup_linux.sh` и `setup/setup_windows.bat` обеспечивают native Terminal/PowerShell entry и первоначальный Python setup. Внутренние `setup/internal/setup_localcortex.py`, `setup/internal/bootstrap.sh` и `setup/internal/bootstrap.ps1` определяют ОС/package manager, после подтверждения ставят system/runtime dependencies из `project.dependencies` корневого `pyproject.toml` через `pip install .`, создают штатный `venv/` и выполняют final verification без установки речевых моделей или конфигурации. На macOS bootstrap также собирает `whisper-cli` и устанавливает Silero VAD для отсечения тишины, но не загружает GGML-модель или CoreML encoder. Это первичный bootstrap окружения.
 - `run_localcortex.py` выполняет только повторяемый project setup: при прямом запуске старым bootstrap Python сначала re-exec-ит себя через совместимый `venv`/versioned Python, создаёт или переиспользует `venv/`, переустанавливает проект через `pip install .` при изменении hash `pyproject.toml`, проверяет и запускает Ollama, выбирает порт и запускает `uvicorn backend.server:app`.
-- `backend/server.py` создаёт FastAPI app, подключает CORS, регистрирует shared и feature routers, монтирует `frontend/` на `/ui` и перенаправляет `/` на UI.
-- `frontend/gui_html.html` — HTML-каркас с фрагментами `frontend/partials/`; `backend/api/ui.py` собирает полный документ до отправки браузеру. CSS и ES modules остаются статическими, сборщик и frontend framework не требуются.
+- `backend/server.py` создаёт FastAPI app, подключает CORS, регистрирует shared и feature routers, раздаёт React assets через `/ui/react` перед legacy static mount `/ui` и перенаправляет `/` на `/ui/index.html`.
+- В ветке React-миграции `backend/api/ui.py` отдаёт `react/dist/index.html`, если сборка соответствует исходникам по `source-files.json`; source checkout с missing/stale build получает HTTP 503 с командами запуска. В окружении без React sources сохраняется legacy assembly. `/ui/legacy.html` явно открывает fallback, старый `/ui/gui_html.html` совместим с новым основным entry. В `dev` до миграции каркас назывался `frontend/gui_html.html`.
+- React entry — `react/src/main.tsx` (`createRoot`/`StrictMode`) и `App.tsx`; Vite собирает его командой `npm run react:build`. `npm run dev` запускает backend и Vite/HMR вместе. Обычный Python launcher проверяет content hashes и пересобирает stale/missing frontend до запуска; совпадающая готовая сборка не требует npm. Состояние находится в App, feature hooks и компонентах, взаимодействия передаются props/callbacks. Redux пока не подключён. Общие CSS и чистые formatters/model catalog helpers и parser установки Ollama из `frontend/` сохраняются; legacy imperative controllers React entry не загружает.
+- Наличие React-компонента не подтверждает полную эквивалентность legacy. Проверенные browser/mock сценарии, различия и ещё не проверенные интеграции перечислены в [карте миграции](memory/react-migration.md).
 
 ## Слои и ответственность
 
@@ -148,7 +150,8 @@ SQLite содержит profiles, sessions, messages, chat attachment metadata, 
 
 ## Структура репозитория
 
-- `frontend/` — HTML, обычные ES modules и CSS; сборщик не требуется.
+- `frontend/` — fallback HTML, legacy ES modules и общие CSS/helpers.
+- `react/` — React/TypeScript frontend, Vite config и generated `dist/`; generated output не является исходником.
 - `tests/backend/`, `tests/frontend/`, `tests/setup/`, `tests/security/` — проверки по направлениям; общие синтетические материалы — `tests/fixtures/`, помощники — `tests/helpers/`.
 - `scripts/` — обслуживание репозитория и автоматические quality/security gates.
 - `tools/` — явно запускаемые диагностические и оценочные инструменты.

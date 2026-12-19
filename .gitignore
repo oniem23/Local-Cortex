@@ -208,3 +208,6 @@ tmp_logs/**
 
 # Legacy local task artifacts
 /temporary/
+
+# React build output
+/react/dist/
