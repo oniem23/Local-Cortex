@@ -1,0 +1,296 @@
+# Аудит структуры React и план работ
+
+Дата: 2026-12-19. Ветка: `feature/react-frontend`, базовый коммит: `e12d63b`.
+Область: стили, разделение компонентов, библиотека элементов и границы legacy.
+Это статический аудит и очередь работ для последующего выбора пользователем.
+Пользователь разрешил реализацию всех A01–A10 по приоритету и удаление заменённого legacy; пакеты ниже задают границы этапов. Проверка реальных движков и полный
+визуальный аудит всех экранов в этот срез не входят.
+
+## Текущий порядок исполнения
+
+Уточнение пользователя: сначала устранить все A01–A10. Пакеты R пока не
+запускать; они остаются будущим планом, а не текущими выполненными этапами.
+Сначала A01 и связанные CSS-границы A07, затем остальные A по приоритету.
+Все ранее начатые изменения сохранены. A01 завершён; A02–A10 остаются
+незавершёнными, включая ранее начатые черновики.
+
+## A01 — завершено, 2026-12-20
+
+React больше не импортирует `frontend/css/style.css`; глобальный React stylesheet
+`react/src/styles.css` удалён. Глобально остались только tokens/theme variables
+и document/reset в `react/src/styles/{tokens,base}.css`. Статическое оформление
+чатов, settings, каталогов, ASR/TTS, OCR/RAG, popup, sidebar и UI primitives
+принадлежит 44 CSS Modules рядом с владельцами. Общие native actions/typography
+и поля имеют собственные modules; это не завершение замены всех кнопок (A03).
+Динамические popup/progress styles сохранены как вычисленные значения.
+Shared richText adapter переводит классы HTML из чистого Markdown formatter
+в module exports для чата и RAG; escaping и code-copy registration сохранены.
+Оформление заголовков, списков, code toolbar и code blocks проверено отдельно.
+
+Удалены зависимости модулей от legacy class names: общие классы импортируются
+через `@value`, контейнерный контекст обозначен data attributes/host IDs.
+Исправлены несуществующие ссылки на классы, сломанная specificity fullscreen
+и локально хешировавшиеся host ID selectors; удалены мёртвые контекстные правила
+и неиспользуемые animation definitions. Legacy CSS остаётся для отдельного fallback.
+
+Проверки: TypeScript/Vite build; 144 React tests, включая компиляцию реальных
+CSS Modules, сверку JSX class references и запрет legacy/global stylesheet imports.
+Браузер: настоящий headless Chrome с synthetic HTTP services, light/dark,
+1200×900 и 390×900; чат + 8 вкладок settings, Select keyboard/Escape/outside/focus,
+ASR/TTS fullscreen/minimize/dock restore/close и sidebar toggle;
+дополнительно 12 layout-сценариев OCR/RAG/context export (включая viewport подложки)
+и 4 сценария Markdown/code blocks в тех же темах/размерах.
+Полноэкранная геометрия ASR/TTS — 0/0/viewport width/height во всех 8 комбинациях.
+Браузерные проверки не подтверждают API реальных движков, генерацию или ASR/TTS.
+Все A02–A10 и R-пакеты этой отметкой не закрываются.
+
+## Результат исходного аудита (до реализации)
+
+- **Все стили в CSS Modules не перенесены.** Название формата — `*.module.css`.
+- Основные экраны представлены React-компонентами. Это не доказывает полную
+  эквивалентность старому интерфейсу или проверку каждого действия в браузере.
+- **App пока не ограничен композицией:** в нём остаются состояние, эффекты и
+  обработчики предметных действий. SettingsDialog также требует разделения.
+- Библиотека уже находится в `react/src/components/`, но общие кнопки, табы и
+  checkbox/switch ещё не имеют завершённого согласованного внедрения.
+
+## Подтверждённые находки
+
+Цифры исходного среза относятся к состоянию до описанных ниже черновиков.
+Размер файла — ориентир для навигации, а не самостоятельное доказательство бага.
+
+| ID | Приоритет | Факт и свидетельство | Последствие / необходимая работа |
+| --- | --- | --- | --- |
+| A01 | P1 | `main.tsx` импортирует `frontend/css/style.css` и `react/src/styles.css`; legacy entry подключает 21 глобальный stylesheet; React stylesheet содержит 857 строк. В начале аудита CSS Modules отсутствовали. | Владение стилями не изолировано. Сначала отделить общие tokens/theme/reset от компонентных правил, затем переносить по потребителям. |
+| A02 | P1 | `frontend/css/components/controls.css` оформляет все checkbox как переключатели, включая множественный выбор моделей в SettingsDialog. | Разделить Checkbox и Switch по смыслу и стилям. Проверить select-all, отдельные позиции, focus и disabled. |
+| A03 | P1 | В исходном срезе 154 native button, 16 checkbox и 29 использований общего Select. Одинаковые CSS-классы не обеспечивают общего контракта. | Нужен Button с native props, явным submit, вариантами и размерами; массовая замена без проверки форм опасна. Save/reset — действия Button, Tab — отдельный компонент. |
+| A04 | P1 | SettingsDialog имеет собственную реализацию tabs с Arrow/Home/End, roving tabindex, стабильными id и aria-связями. | При выделении общего Tabs сохранить поведение и focus; не заменять доступность только внешним видом. |
+| A05 | P1 | App до черновика — 574 строки, сейчас 546: состояния/эффекты, отправка, reasoning, смена модели, drop и управление окнами остаются в App. | Выделить controller/hooks и связанные shell-компоненты. App должен компоновать их без API и предметных обработчиков. |
+| A06 | P1 | SettingsDialog до черновика — 1855 строк, сейчас 1815; около 26 state hooks, inventory, drafts, reset, transfer и pipeline в одном host. | Отделять inventory/draft/transfer постепенно. Сохранить привязку к профилю и защиту от устаревших async-ответов. |
+| A07 | P2 | Select уже переиспользуется, но стили зависят от глобального каскада; в исходном React-срезе 24 inline style sites. | Проверить границы Select и CSS. Динамические координаты popup/progress допустимы inline; статические отступы/рамки перенести. Нулевое число inline styles не является целью. |
+| A08 | P2 | `react/index.html` — React entry; `/ui/legacy.html` сохранён отдельно; Markdown и каталог используют общие чистые JS-помощники. | Это допустимое переиспользование, а не доказательство отсутствующего React-экрана. Удалять legacy только отдельным решением после проверки потребителей. |
+| A09 | P1 | Часть тестов transpile-ит компонент в data URL и подменяет зависимости; новые импорты потребовали адаптации fixtures. | Такие тесты не проверяют реальную связку новых примитивов. Нужны прямые проверки их контрактов и браузерные сценарии потребителей. |
+| A10 | P2 | `components/index.ts` и README уже задают каталог, но README не описывает новые черновики Button/Tabs/Checkbox. | Согласовать API, документацию и правила imports при принятии примитивов. Feature-specific компоненты оставить в features. |
+
+P1 — до объявления структурной миграции завершённой; P2 — последующее упорядочивание.
+Аудит не выявил по рассмотренным точкам входа большого экрана, который нужно
+написать заново. Полнота всех менее заметных действий этим не установлена.
+
+## Очередь небольших пакетов
+
+Для каждого пакета: отдельный reviewable diff и checkpoint после проверок и
+safety gates. Пакеты не подразумевают одновременную переработку всего интерфейса.
+
+### R0 — Разобрать и принять существующие черновики
+
+- Область: новые Button/Tabs/Checkbox, ToolDock, их подключения и тестовые adapters.
+- Действия: проверить diff относительно e12d63b, отделить прежний сброс фильтров;
+  определить, какие части готовы войти в следующие пакеты. Не считать WIP внедрённой библиотекой.
+- Готовность: у каждого черновика известны контракт, потребители и пакет-владелец;
+  существующее поведение сохранено. Проверки: build, React suite; браузерная
+  проверка изменённых потребителей, если принимается исходный код.
+- Зависимости: нет. Предлагаемый commit принятого кода: `refactor(ui): establish shared control contracts`.
+
+### R1 — Карта владения CSS и общая база
+
+- Область: main.tsx, styles.css, frontend/css, components README.
+- Действия: перечислить theme/tokens/reset и потребителей feature-правил;
+  зафиксировать, что остаётся глобальным. Не удалять legacy imports до переноса потребителей.
+- Готовность: у каждого переносимого блока есть владелец, известен порядок каскада;
+  light/dark, focus, desktop/mobile не регрессировали в затронутой базе.
+- Проверки: build, темы и узкий экран. Зависимости: R0 для согласования черновиков.
+- Commit: `refactor(ui): define shared stylesheet boundaries`.
+
+### R2 — Общая кнопка и явная семантика действий
+
+- Область: Button и небольшая первая группа потребителей WindowShell/FilePicker/Analytics.
+- Props: variant, size, disabled, native type, aria, className/ref по потребности;
+  необязательный loading с понятным поведением. Save/reset остаются действиями.
+- Готовность: submit вызывается только явно, размеры согласованы, native props
+  доходят до элемента, нет двойных обработчиков. API и примеры в каталоге.
+- Проверки: контракт Button, формы, keyboard/focus, disabled/loading и браузер потребителей.
+- Зависимости: R0/R1. Commit: `refactor(ui): adopt reusable action buttons`.
+- Остальные экраны переводить отдельными небольшими продолжениями, без общего search/replace.
+
+### R3 — Checkbox и Switch
+
+- Область: компоненты, глобальный checkbox selector, модельный export и settings toggles.
+- Готовность: множественный выбор выглядит как checkbox, boolean preference — как
+  Switch; label, checked, disabled, keyboard Space и select-all работают. Удаление
+  общего CSS не ломает legacy fallback: ограничить правила нужным интерфейсом.
+- Проверки: реальные примитивы + export/settings consumers, light/dark/mobile.
+- Зависимости: R1. Commit: `refactor(ui): separate checkboxes and switches`.
+
+### R4 — Tabs как отдельный элемент навигации
+
+- Область: Tabs, SettingsDialog, затем ASR и остальные подходящие tab-панели.
+- Готовность: Arrow/Home/End, пропуск disabled, корректные ids/aria-controls,
+  roving tabindex; горизонтальная прокрутка не перемещает страницу. Нет смешения
+  tabs с кнопками действий. Сохранён выбор панели при ожидаемых обновлениях.
+- Проверки: прямой контракт + браузер settings tabs desktop/mobile/keyboard.
+- Зависимости: R0/R1. Commit: `refactor(ui): share accessible tab navigation`.
+
+### R5 — Select и статические стили примитивов
+
+- Область: Select, его popup, SidebarPanel, WindowShell и их CSS; по одному компоненту.
+- Готовность: CSS Modules изолируют оформление; глобальная база используется явно;
+  меню закрывается по Escape/outside, focus возвращается, disabled и небольшой экран
+  работают. Динамическая геометрия остаётся вычисляемой.
+- Проверки: существующие keyboard tests + реальный popup/focus/scroll в браузере.
+- Зависимости: R1. Commit первого этапа: `refactor(ui): scope select styles with CSS modules`.
+
+### R6 — App как композиция
+
+- Область: App, ToolDock и hooks/controller чата и окон. Не менять backend protocol.
+- Готовность: App содержит сборку связанных компонентов; отправка, cancel,
+  reconnect, профиль/модель и drop имеют явных владельцев и не дублируют состояние.
+- Проверки: реальные generation/cancel/reconnect, смена профиля во время генерации,
+  minimize/reopen. Раздельно отметить синтетические и настоящие движки.
+- Зависимости: R0; остальные UI-пакеты не обязательны.
+- Commit: `refactor(react): extract application controller from shell`.
+
+### R7 — Разделить контроллер настроек
+
+- Область: SettingsDialog, hooks inventory/drafts/model transfer и существующие панели.
+- Этапы отдельно: inventory → scoped drafts → transfer. Не выделять только JSX
+  ради уменьшения файла, оставляя прежнее переплетение состояния.
+- Готовность: сохранение относится к выбранному профилю; autosave соседнего toggle
+  не стирает draft; поздний ответ старого профиля игнорируется; ошибки видны;
+  reopen показывает сохранённое; reset и переключение модели проверены.
+- Проверки: focused scope/race tests, API и браузер. Зависимости: R0.
+- Commit первого этапа: `refactor(settings): extract scoped settings inventory`.
+
+### R8 — CSS Modules экранов по разделам
+
+- Область: отдельные пакеты ASR, TTS, RAG, Settings/Analytics, Chat/каталоги.
+- Готовность каждого: статические стили принадлежат компонентам; obsolete global
+  правила удалены только после проверки всех потребителей; размеры кнопок, длинные
+  списки, overflow, fullscreen и узкий экран проверены. Shared tokens остаются общими.
+- Проверки: build, соответствующие React tests, браузер light/dark desktop/mobile.
+- Зависимости: R1 и используемые R2–R5. Commit по разделу: `refactor(asr): scope studio styles`.
+
+### R9 — Финальная сверка и legacy-границы
+
+- Область: docs/ARCHITECTURE.md, docs/subsystems/ui.md, карта миграции, imports/entrypoints.
+- Готовность: отражены реальные React-владельцы и разрешённые общие CSS/JS;
+  старые DOM-контроллеры не запускаются основным entry. Сверена матрица действий
+  с legacy, отдельно отмечены runtime-пробелы. Сохранение legacy-страницы — явное решение.
+- Проверки: build, React suite, memory map; браузерные сценарии по затронутым
+  функциям. Полный CI и отложенные secret candidates не обходить.
+- Зависимости: завершённые выбранные структурные пакеты и сценарная проверка.
+- Commit: `docs(ui): record verified React ownership and remaining parity gaps`.
+
+Рекомендуемый старт: R0 → R1 → R2/R3/R4 → R5. R6 и R7 брать отдельно от массовых
+замен компонентов; R8 переносить экран за экраном. R9 завершает подтверждённый объём.
+
+## Состояние дерева и доказательства
+
+До уточнения «сначала подготовить аудит» были начаты черновики:
+
+- Button, Tabs, Checkbox и три module.css; экспорт из components/index.ts.
+- ToolDock вынесен из App; Button подключён к WindowShell/FilePicker/аналитике;
+  Tabs и часть Checkbox — к SettingsDialog. Другие native controls ещё остаются.
+- Button всё ещё использует legacy CSS-классы вместе с module.css. Это гибрид,
+  а не завершённый перенос стилей. Отдельный Switch пока отсутствует.
+- Независимая ранее начатая кнопка сброса фильтров аналитики сохранена вместе с её тестом и документацией.
+
+После уточнения rollout остановлен. Исправлены только два synthetic test adapter,
+которые сломались из-за нового Button import: analytics scope и window shell.
+Это были новые регрессии черновика, а не старые ошибки. Подстановка Button в этих
+adapters не проверяет реализацию самого Button.
+
+Проверки текущего дерева: `npm run react:build` — успешно, 92 modules;
+`node --test tests/frontend/react_*.test.mjs` — **126 passed, 0 failed**.
+Браузерная проверка новых примитивов, API и реальных движков в рамках этого аудита
+не проводилась. Ранее описанные проверки относятся к своим срезам, не к новым черновикам.
+Исходный код и аудит пока не закоммичены; публикация не выполнялась.
+
+
+## Продолжение после разрыва
+
+Проверено рабочее дерево после прерываний: HEAD e12d63b, прежние изменения
+сохранены. Новых завершённых A-пунктов на момент восстановления не было.
+A03 начат: Button больше не добавляет legacy `.button`/`.button--*`, оформление
+вариантов перенесено в Button.module.css. Добавлены прямые проверки реального
+Button (подменяется только CSS import и JSX runtime): default type=button,
+explicit submit, variants/size, native disabled/aria и передача handler.
+React suite 128/128, build успешно. Browser ещё не проверен; остальные
+native button consumers пока не перенесены, поэтому A03 целиком не завершён.
+A01/A02/A04–A10 также остаются незавершёнными.
+
+
+A02 — код разделён: preferences LLM/Vision/ASR/plugins/pipeline/RAG используют
+Switch с role=switch и Switch.module.css; выбор export-моделей, включая select-all,
+использует Checkbox. Удалён глобальный switch-style для input[type=checkbox]
+из controls.css. Legacy fallback этим намеренно затронут: пользователь разрешил
+удалять заменённый legacy. Checkbox и Switch сохраняют native ref; select-all
+сохраняет indeterminate. Прямые контракты проверяют реальные компоненты с
+подменой CSS/JSX runtime. React130/130 passed; build passed. Браузер ещё не
+проверен; A02 остаётся in_progress до проверки клавиатуры, тем и потребителей.
+
+A05, первый этап: App.tsx компонует useAppController и ApplicationView. State/effects/API actions перенесены в controller без изменения последовательности hooks. В ApplicationView пока остаются inline event callbacks; дальнейшее разделение продолжается. Build passed, React130/130; реальные generation/reconnect/profile-switch сценарии после переноса не проверены. Chrome DevTools недоступен: macOS EPERM при чтении DevToolsActivePort.
+
+
+A04 — прямые тесты общего Tabs: stable ids/aria-controls, roving tabindex,
+Arrow/Home/End, disabled skipping, wrap, локальная горизонтальная прокрутка.
+Исправлен keyboard entry при исчезнувшей/disabled выбранной вкладке: первая
+доступная вкладка остаётся в Tab-порядке без самовольной смены value.
+Tests 133/133, build passed после extraction drop handler в controller.
+A04 остаётся in_progress: браузер и остальные tab consumers ещё не проверены.
+A05: drop validation/ASR offer теперь принадлежат useAppController.handleDrop;
+ApplicationView вызывает handler через props. Остальные callbacks ещё разделяются.
+
+A01/A07 — Select: 52 selector rules перенесены из frontend/css и React styles.css
+в components/Select.module.css; native, trigger, menu, options/caret/help получают
+module-классы. Старые app-select selectors удалены из глобального каскада.
+Сохранены media wrappers и theme/context rules; внешние контейнеры пока явно
+обозначены :global, их перенос принадлежит будущим feature modules.
+React133/133, build index-CoEZWA04.js passed; browser не проверен.
+
+A06, 2026-12-20: useSettingsInventory теперь владеет состоянием профилей,
+каталогов Chat/ASR/TTS, голосов и downloads, загрузчиками loadProfiles/loadModels/
+loadAsr/loadTts, revision guards и дедупликацией уведомлений. SettingsDialog
+передаёт стабильный transferView ref и onModelsChanged; draft/save/transfer
+остаются в host. Существующие loader race-тесты читают функции из нового hook;
+loading-effects tests сохраняют проверку эффектов host. React133/133, build98
+modules passed. Это не браузерное подтверждение и не завершение всего A06.
+
+A06 hook-level validation: react_settings_inventory_hook.test.mjs исполняет
+реальный useSettingsInventory с синтетическим HTTP и synchronous hook harness.
+Проверены revisions между render, latest callback ref, дедупликация notification,
+сохранение прежнего каталога при ошибке и profilesView при reopen. Это не React DOM.
+React135/135 passed; исходный код с последней build-проверки не менялся.
+
+A06 preferences save: useProfilePreferencesSave владеет PATCH preferences,
+определением сохранённых полей, accept(scope), refresh и уведомлением host.
+Каждый вызов сохраняет profileId/scope своего render. При ошибке dirty fields
+не принимаются; старый scope не очищает новый draft. Host по-прежнему отвечает
+за формирование patch и отображение ошибок через run. Добавлены два контракта
+с синтетическим HTTP; browser не проверен.
+
+A06 scoped drafts: useSettingsDrafts владеет тремя стабильными SettingsDraft и
+их областями view/profile/model/create. Смена модели очищает dirty только model;
+смена create mode — profile; новый view/profile меняет соответствующие scope.
+Прямой hook-harness тест подтверждает identity, независимость dirty и отклонение
+старого scope. Сохранение и pipeline/transfer всё ещё разделяются; A06 не закрыт.
+
+A06 model/pipeline persistence: settingsModelPersistence.ts владеет serialization
+POST model settings, reset endpoint и проверкой pipeline temperature/max_tokens.
+Host сохраняет UI confirmation, draft scope guards, применение ответа и последующее
+сохранение profile preferences. Прямые synthetic HTTP tests проверяют profile/model
+target, empty→null, unsupported thinking→null, explicit off pipeline, validation
+до запроса и передачу ошибок. Build101 modules passed, React140/140. Browser пока
+не проверен; импорт/экспорт и оставшийся controller ещё не выделены.
+
+A06 export observation: useModelExportTask владеет task id, watcher, stop ref,
+retry revision и cancel request. Закрытие окна останавливает только observation;
+reopen продолжает наблюдение. Неудачный cancel возобновляет watcher и передаёт
+ошибку host. Прямой hook-harness тест подтверждает эти переходы (synthetic watcher/HTTP).
+Build102 modules passed; browser не проверен. Выбор export-моделей, создание
+архива и import handler пока остаются в SettingsDialog.
+
+A01/A07 WindowShell: статическая fullscreen geometry вынесена из inline style
+в WindowShell.module.css; соответствующие ui-window--fullscreen global rules
+удалены. Сохранены header/content flex и адаптивные geometry overrides.
+Остальные legacy-классы оболочки ещё используются; полный перенос не заявлен.
+Build passed; React141/141. Визуальная desktop/mobile проверка ещё не выполнена.

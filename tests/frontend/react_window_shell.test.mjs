@@ -12,7 +12,23 @@ const source = (
   )
 ).code;
 const { WindowShell } = await import(
-  data(source.replace(/from "react\/jsx-runtime"/g, `from ${JSON.stringify(jsx)}`))
+  data(
+    source
+      .replace(
+        'from "../shared/Typography.module.css"',
+        `from ${JSON.stringify(data("export default new Proxy({}, {get:(_,key)=>key});"))}`,
+      )
+      .replace(
+        'from "../features/settings/SettingsPanel.module.css"',
+        `from ${JSON.stringify(data("export default new Proxy({}, {get:(_,key)=>key});"))}`,
+      )
+      .replace(
+        'from "./WindowShell.module.css"',
+        `from ${JSON.stringify(data('export default {fullscreen:"synthetic-fullscreen"};'))}`,
+      )
+      .replace(/from "react\/jsx-runtime"/g, `from ${JSON.stringify(jsx)}`)
+      .replace('from "./Button"', `from ${JSON.stringify(data('export const Button="button";'))}`),
+  )
 );
 const nodes = (n) =>
   !n || typeof n !== "object" ? [] : [n, ...[n.props?.children].flat(Infinity).flatMap(nodes)];
@@ -41,7 +57,8 @@ test("Application shell exposes only minimize and close and keeps their callback
   assert.equal(closed, 1);
   const panel = all.find((n) => n.type === "section");
   assert.equal(panel.props["aria-labelledby"], "synthetic-title");
-  assert.equal(panel.props.style.inset, 0);
+  assert.equal(panel.props.style, undefined);
+  assert.ok(panel.props.className.includes("synthetic-fullscreen"));
 });
 test("Settings shell is modal with a close-only header and can remain hidden", () => {
   const tree = WindowShell({

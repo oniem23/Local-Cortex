@@ -1,3 +1,7 @@
+import typography from "./../../shared/Typography.module.css";
+import controls from "../../shared/Controls.module.css";
+import downloadStyles from "./SettingsDownloads.module.css";
+import installerStyles from "./OllamaInstaller.module.css";
 export interface ModelDownload {
   id?: string;
   task_id?: string;
@@ -40,7 +44,8 @@ export function SettingsDownloads({
 }: SettingsDownloadsProps) {
   const sorted = downloadCards(items);
   const displayed = compact ? sorted.slice(0, 3) : sorted;
-  if (!displayed.length) return <p className="subtle">Активных загрузок нет.</p>;
+  if (!displayed.length)
+    return <p className={[typography["subtle"]].join(" ")}>Активных загрузок нет.</p>;
   return (
     <>
       {displayed.map((item) => {
@@ -64,18 +69,21 @@ export function SettingsDownloads({
           <article
             data-download-source={item.source || "chat"}
             data-download-target={target}
-            className={`download-card${compact ? " ollama-installer__download" : ""}`}
+            className={[
+              downloadStyles["download-card"],
+              compact ? installerStyles["ollama-installer__download"] : "",
+            ].join(" ")}
             key={downloadCardKey(item)}
           >
-            <div className="download-card__top">
+            <div className={[downloadStyles["download-card__top"]].join(" ")}>
               <strong>{target || "Модель"}</strong>
-              <span className="subtle">
+              <span className={[typography["subtle"]].join(" ")}>
                 {(item.source || "chat").toUpperCase()} · {state}
                 {progress ? ` · ${progress.toFixed(0)}%` : ""}
               </span>
             </div>
             <div
-              className="download-progress"
+              className={[downloadStyles["download-progress"]].join(" ")}
               role="progressbar"
               aria-label={`Прогресс загрузки ${target}`}
               aria-valuemin={0}
@@ -86,11 +94,16 @@ export function SettingsDownloads({
               }
             >
               <div
-                className={`download-progress__bar${progress === null && downloadActive(item) ? " react-download-indeterminate" : ""}`}
+                className={[
+                  downloadStyles["download-progress__bar"],
+                  progress === null && downloadActive(item)
+                    ? downloadStyles["react-download-indeterminate"]
+                    : "",
+                ].join(" ")}
                 style={{ width: progress === null ? "30%" : `${progress}%` }}
               />
             </div>
-            <div className="subtle">
+            <div className={[typography["subtle"]].join(" ")}>
               {item.message || "Ожидание"}
               {downloaded
                 ? ` · ${formatBytes(downloaded)}${total ? ` / ${formatBytes(total)}` : ""}`
@@ -100,18 +113,20 @@ export function SettingsDownloads({
                 : ""}
             </div>
             {item.output_tail?.length ? (
-              <pre className="download-card__log">{item.output_tail.slice(-4).join("\n")}</pre>
+              <pre className={[downloadStyles["download-card__log"]].join(" ")}>
+                {item.output_tail.slice(-4).join("\n")}
+              </pre>
             ) : null}
             {item.source !== "chat" && downloadActive(item) && (
-              <p className="subtle">
+              <p className={[typography["subtle"]].join(" ")}>
                 Сервер не поддерживает отмену этой загрузки. Закрытие окна её не остановит.
               </p>
             )}
             {(canCancel || (retryable && target)) && (
-              <div className="button-row">
+              <div className={[controls["button-row"]].join(" ")}>
                 {canCancel && (
                   <button
-                    className="button button--ghost"
+                    className={[controls["button"], controls["button--ghost"]].join(" ")}
                     type="button"
                     disabled={busy}
                     onClick={() => onCancel(taskId!)}
@@ -121,7 +136,7 @@ export function SettingsDownloads({
                 )}
                 {retryable && target && (
                   <button
-                    className="button button--ghost"
+                    className={[controls["button"], controls["button--ghost"]].join(" ")}
                     type="button"
                     disabled={busy || targetActive}
                     onClick={() => onRetry(item)}

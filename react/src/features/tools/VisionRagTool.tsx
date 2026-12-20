@@ -1,3 +1,7 @@
+import typography from "../../shared/Typography.module.css";
+import controls from "../../shared/Controls.module.css";
+import studio from "./RagTools.module.css";
+import fields from "../../components/Fields.module.css";
 import { useEffect, useRef, useState } from "react";
 import { request } from "../../shared/api";
 import { errorMessage } from "./types";
@@ -58,36 +62,39 @@ export function VisionRagTool({
     }
   }
   return (
-    <div className="react-tool-stack">
-      <p className="subtle">
+    <div className={studio["react-tool-stack"]}>
+      <p className={typography["subtle"]}>
         {source?.kind === "chat"
           ? "В RAG попадёт только отредактированный текст сообщения."
           : "В RAG попадёт только отредактированный текст. Изображение и локальный путь не индексируются."}
       </p>
-      {!source && <p className="inline-status">Откройте сохранение в RAG из сообщения.</p>}
-      <label className="field">
-        <span className="field__label">Название</span>
+      {!source && (
+        <p className={typography["inline-status"]}>Откройте сохранение в RAG из сообщения.</p>
+      )}
+      <label className={fields["field"]}>
+        <span className={fields["field__label"]}>Название</span>
         <input
-          className="field__control"
+          className={fields["field__control"]}
           maxLength={160}
           value={title}
           onChange={(event) => setTitle(event.target.value)}
         />
       </label>
-      <label className="field">
-        <span className="field__label">Производный текст</span>
+      <label className={fields["field"]}>
+        <span className={fields["field__label"]}>Производный текст</span>
         <textarea
-          className="tool-textarea"
+          className={studio["tool-textarea"]}
           rows={12}
           value={text}
           onChange={(event) => setText(event.target.value)}
         />
       </label>
-      <p className="inline-status" role="status">
+      <p className={typography["inline-status"]} role="status">
         {status}
       </p>
       <button
-        className="button button--primary"
+        data-control="button"
+        className={controls["button"] + " " + controls["button--primary"]}
         disabled={busy || !profileId || !sessionId || !source || !text.trim()}
         onClick={() => void save()}
       >

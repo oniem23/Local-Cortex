@@ -1,3 +1,4 @@
+import styles from "./ChatUsage.module.css";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { request, scopeQuery } from "../../shared/api";
 import { createPortal } from "react-dom";
@@ -107,12 +108,12 @@ export function ChatUsage({
   return (
     <div
       ref={root}
-      className="chat-usage"
+      className={styles.usage}
       onMouseEnter={() => setOpen(true)}
       onMouseLeave={() => setOpen(false)}
     >
       <button
-        className="chat-usage__trigger"
+        className={styles.trigger}
         type="button"
         aria-label="Токены и контекст чата"
         aria-expanded={open}
@@ -120,14 +121,14 @@ export function ChatUsage({
         onFocus={() => setOpen(true)}
       >
         <span
-          className="chat-usage__chart"
+          className={styles.chart}
           aria-hidden="true"
           style={{ "--context-progress": `${progress}%` } as CSSProperties}
         />
       </button>
       {open &&
         createPortal(
-          <div className="chat-usage__popover" style={position} role="status">
+          <div className={styles.popover} style={position} role="status">
             {error ||
               (!data ? (
                 "Загрузка статистики…"

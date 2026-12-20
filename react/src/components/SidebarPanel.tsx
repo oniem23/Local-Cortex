@@ -1,3 +1,5 @@
+import panelStyles from "./SidebarPanel.module.css";
+import sidebarStyles from "./Sidebar.module.css";
 import type { HTMLAttributes, ReactNode } from "react";
 
 export interface SidebarPanelProps extends HTMLAttributes<HTMLElement> {
@@ -25,7 +27,11 @@ export function SidebarPanel({
   const handle = (
     <button
       type="button"
-      className={variant === "main" ? "sidebar-toggle-pill" : "panel-sidebar__handle"}
+      className={
+        variant === "main"
+          ? sidebarStyles["sidebar-toggle-pill"]
+          : panelStyles["panel-sidebar__handle"]
+      }
       aria-label={`${collapsed ? "Открыть" : "Свернуть"} ${title}`}
       title={`${collapsed ? "Открыть" : "Свернуть"} ${title}`}
       aria-expanded={!collapsed}
@@ -41,17 +47,21 @@ export function SidebarPanel({
         {...props}
         id={id}
         aria-label={props["aria-label"] || title}
-        className={`${className}${variant === "tool" ? ` panel-sidebar${collapsed ? " panel-sidebar--collapsed" : ""}` : ""}`}
+        className={`${className}${variant === "tool" ? ` ${panelStyles["panel-sidebar"]}${collapsed ? ` ${panelStyles["panel-sidebar--collapsed"]}` : ""}` : ""}`}
       >
         {variant === "main" ? (
           children
         ) : (
           <>
-            <div className="panel-sidebar__content" hidden={collapsed} inert={collapsed}>
-              <h4 className="panel-sidebar__title">{title}</h4>
-              {search && <div className="panel-sidebar__search">{search}</div>}
-              {actions && <div className="panel-sidebar__actions">{actions}</div>}
-              <div className="panel-sidebar__list">{children}</div>
+            <div
+              className={panelStyles["panel-sidebar__content"]}
+              hidden={collapsed}
+              inert={collapsed}
+            >
+              <h4 className={panelStyles["panel-sidebar__title"]}>{title}</h4>
+              {search && <div className={panelStyles["panel-sidebar__search"]}>{search}</div>}
+              {actions && <div className={panelStyles["panel-sidebar__actions"]}>{actions}</div>}
+              <div className={panelStyles["panel-sidebar__list"]}>{children}</div>
             </div>
             {handle}
           </>

@@ -4,13 +4,13 @@ import { transformWithOxc } from "vite";
 import test from "node:test";
 
 const source = await readFile(
-  new URL("../../react/src/features/settings/SettingsDialog.tsx", import.meta.url),
+  new URL("../../react/src/features/settings/useSettingsInventory.ts", import.meta.url),
   "utf8",
 );
 // Execute the actual loader callbacks with isolated HTTP/state adapters.
 const loaders = source.slice(
   source.indexOf("  const inventoryRequests ="),
-  source.indexOf("  const loadCache ="),
+  source.indexOf("  return {"),
 );
 const compiled = (
   await transformWithOxc(

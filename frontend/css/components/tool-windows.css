@@ -331,8 +331,6 @@ body.theme-light .asr-history-column {
 }
 
 .asr-studio-toolbar .field,
-.asr-studio-toolbar .app-select,
-.asr-studio-toolbar .app-select__button,
 .asr-studio-toolbar .button {
   width: 100%;
   min-width: 0;
@@ -1036,9 +1034,7 @@ body.theme-light .asr-history-column {
   min-width: 180px;
 }
 
-#asrToolWindow .asr-studio-toolbar .field,
-#asrToolWindow .asr-studio-toolbar .app-select,
-#asrToolWindow .asr-studio-toolbar .app-select__button {
+#asrToolWindow .asr-studio-toolbar .field {
   width: 100%;
   min-width: 0;
 }

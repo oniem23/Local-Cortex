@@ -1,8 +1,27 @@
 # React migration: карта и границы доказательств
 
+A01 CSS ownership, 2026-12-20: выполнен перенос статического оформления React
+в 44 CSS Modules. `main.tsx` глобально импортирует только `styles/tokens.css`
+и `styles/base.css`; `styles.css` удалён, legacy CSS больше не влияет на React.
+Shared controls/typography/fields остаются module-owned, а не глобальными.
+Реальные module exports и JSX references проверяет `react_style_ownership.test.mjs`.
+Проверки и ограничения — в [аудите структуры](react-structure-audit.md#a01--завершено-2026-12-20).
+Предыдущие записи ниже описывают свои исторические срезы, а не текущую CSS-границу.
+
+
 Срез: 2026-12-13. Это рабочая память для продолжения миграции, а не утверждение о полной функциональной эквивалентности или готовности релиза.
 
+Структурный аудит от 2026-12-19 и пакеты будущих работ: [React structure audit](react-structure-audit.md). В нём отдельно отмечены незавершённые черновики библиотеки и границы проверок.
+
 ## Исходная точка
+
+Сброс фильтров аналитики, 2026-12-19, после e12d63b:
+AnalyticsSettings получил кнопку «Сбросить фильтры» под profile/date controls.
+Очищает все три значения, запрос возвращается к /analytics/usage без фильтров,
+подпись — «За весь период». Disabled при пустых фильтрах, view не меняется.
+Targeted React analytics scope tests4/4 passed; reset regression проверяет
+очистку контролов и query после выбранного profile+двух дат. Build passed.
+Это hook/JSX+build, отдельный browser reset сценарий не запускался.
 
 Восстановление после вылета/UI library/fullscreen, 2026-12-19:
 

@@ -1,3 +1,4 @@
+import styles from "./ChatComposer.module.css";
 import {
   useEffect,
   useLayoutEffect,
@@ -124,7 +125,7 @@ export function ChatComposer({
   }, [draft]);
   return (
     <form
-      className="composer"
+      className={styles["composer"]}
       onSubmit={(event) => {
         event.preventDefault();
         if (busy) onCancel();
@@ -133,7 +134,7 @@ export function ChatComposer({
     >
       {attachments.length > 0 && (
         <div
-          className="composer-attachments"
+          className={styles["composer-attachments"]}
           role="list"
           aria-label="Изображения к сообщению"
           aria-live="polite"
@@ -141,14 +142,14 @@ export function ChatComposer({
           {attachments.map((item) => (
             <article
               key={item.localId}
-              className="composer-attachment"
+              className={styles["composer-attachment"]}
               data-status={item.status}
               role="listitem"
             >
-              <img className="composer-attachment__preview" src={item.preview} alt="" />
-              <div className="composer-attachment__body">
-                <span className="composer-attachment__name">{item.name}</span>
-                <span className="composer-attachment__status">
+              <img className={styles["composer-attachment__preview"]} src={item.preview} alt="" />
+              <div className={styles["composer-attachment__body"]}>
+                <span className={styles["composer-attachment__name"]}>{item.name}</span>
+                <span className={styles["composer-attachment__status"]}>
                   {item.status === "ready"
                     ? "Готово"
                     : item.status === "error"
@@ -157,7 +158,7 @@ export function ChatComposer({
                 </span>
               </div>
               <button
-                className="composer-attachment__remove"
+                className={styles["composer-attachment__remove"]}
                 type="button"
                 aria-label={`Удалить изображение ${item.name}`}
                 disabled={busy}
@@ -169,11 +170,11 @@ export function ChatComposer({
           ))}
         </div>
       )}
-      <div className="composer__tools">
-        <div ref={menu} className="composer-menu">
+      <div className={styles["composer__tools"]}>
+        <div ref={menu} className={styles["composer-menu"]}>
           <button
             ref={trigger}
-            className="composer-menu__trigger"
+            className={styles["composer-menu__trigger"]}
             type="button"
             aria-haspopup="menu"
             aria-expanded={menuOpen}
@@ -197,7 +198,7 @@ export function ChatComposer({
               <div
                 ref={popup}
                 id={menuId}
-                className="composer-menu__dropdown react-composer-menu"
+                className={styles["composer-menu__dropdown"] + " " + styles["react-composer-menu"]}
                 role="menu"
                 aria-label="Приложения и действия"
                 style={position}
@@ -217,7 +218,7 @@ export function ChatComposer({
                 }}
               >
                 <button
-                  className="composer-menu__item"
+                  className={styles["composer-menu__item"]}
                   type="button"
                   role="menuitem"
                   tabIndex={-1}
@@ -238,7 +239,7 @@ export function ChatComposer({
                 ).map(([tool, title]) => (
                   <button
                     key={tool}
-                    className="composer-menu__item"
+                    className={styles["composer-menu__item"]}
                     type="button"
                     role="menuitem"
                     tabIndex={-1}
@@ -251,7 +252,7 @@ export function ChatComposer({
                   </button>
                 ))}
                 <button
-                  className="composer-menu__item"
+                  className={styles["composer-menu__item"]}
                   type="button"
                   role="menuitemcheckbox"
                   tabIndex={-1}
@@ -281,7 +282,8 @@ export function ChatComposer({
         />
       </div>
       <div
-        className={`composer__input-wrap${knowledgeSearch ? " composer__input-wrap--knowledge-search" : ""}`}
+        data-knowledge-search={knowledgeSearch || undefined}
+        className={`${styles["composer__input-wrap"]}${knowledgeSearch ? ` ${styles["composer__input-wrap--knowledge-search"]}` : ""}`}
       >
         <textarea
           ref={textarea}
@@ -309,7 +311,7 @@ export function ChatComposer({
         {voiceRecorder}
       </div>
       <button
-        className={`send-button${busy ? " send-button--stopping" : ""}`}
+        className={`${styles["send-button"]}${busy ? ` ${styles["send-button--stopping"]}` : ""}`}
         type="submit"
         disabled={!busy && (!canSend || (!draft.trim() && !attachments.length))}
       >

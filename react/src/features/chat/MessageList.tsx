@@ -1,7 +1,10 @@
+import typography from "../../shared/Typography.module.css";
+import controls from "../../shared/Controls.module.css";
+import styles from "./MessageList.module.css";
 import { useEffect, useRef, useState } from "react";
 import { useTypewriter } from "./useTypewriter";
 import { copyText } from "../../shared/clipboard";
-import { formatRichMessage } from "../../../../frontend/js/markdown.mjs";
+import { formatRichMessage } from "../../shared/richText";
 import type { ChatAttachment, ChatMessage } from "../../shared/types";
 interface MessageListProps {
   messages: readonly ChatMessage[];
@@ -17,9 +20,9 @@ interface MessageListProps {
 }
 function WaitingDots() {
   return (
-    <span className="message-waiting-dots" aria-hidden="true">
+    <span className={styles["message-waiting-dots"]} aria-hidden="true">
       {[0, 1, 2].map((index) => (
-        <span key={index} className="message-waiting-dots__dot" />
+        <span key={index} className={styles["message-waiting-dots__dot"]} />
       ))}
     </span>
   );
@@ -42,7 +45,7 @@ function RichMessage({
   });
   return (
     <div
-      className="message-card__body"
+      className={styles["message-card__body"]}
       dangerouslySetInnerHTML={{ __html: html }}
       onClick={(event) => {
         const button = (event.target as HTMLElement).closest<HTMLElement>("[data-code-copy-index]");
@@ -136,7 +139,7 @@ export function MessageList({
     <>
       <section
         ref={scroll}
-        className="message-scroll"
+        className={styles["message-scroll"]}
         aria-label="Сообщения чата"
         onWheelCapture={(event) => {
           const unit =
@@ -169,20 +172,25 @@ export function MessageList({
         }}
       >
         {modelMissing && (
-          <div className="chat-model-notice">
+          <div className={styles["chat-model-notice"]}>
             <div>
               <strong>Нет доступной модели.</strong>
               <span>Выберите установленную модель или загрузите её в настройках.</span>
             </div>
-            <button className="button button--primary" type="button" onClick={onOpenModels}>
+            <button
+              data-control="button"
+              className={controls["button"] + " " + controls["button--primary"]}
+              type="button"
+              onClick={onOpenModels}
+            >
               Открыть настройки
             </button>
           </div>
         )}
         {!messages.length && (
-          <div className="empty-state">
-            <div className="empty-state__card">
-              <p className="eyebrow">Локальный чат</p>
+          <div className={styles["empty-state"]}>
+            <div className={styles["empty-state__card"]}>
+              <p className={typography["eyebrow"]}>Локальный чат</p>
               <h3>Только диалог и ответы</h3>
               <p>
                 Выберите существующий чат или начните новый. Фото, аудио и видео можно прикрепить
@@ -191,7 +199,7 @@ export function MessageList({
             </div>
           </div>
         )}
-        <div ref={list} className="message-list">
+        <div ref={list} className={styles["message-list"]}>
           {messages.map((storedMessage, index) => {
             const blockedTransport =
               storedMessage.role === "assistant" &&
@@ -240,12 +248,12 @@ export function MessageList({
             return (
               <div
                 key={message.id}
-                className={`message-row message-row--${message.role} message-row--status-${message.status ?? "completed"}${showDots ? " message-row--waiting" : ""}`}
+                className={`${styles["message-row"]} ${styles[`message-row--${message.role}`] || ""} ${styles[`message-row--status-${message.status ?? "completed"}`] || ""}${showDots ? ` ${styles["message-row--waiting"]}` : ""}`}
               >
-                <article className="message-card">
-                  <div className="message-card__top">
-                    <span className="message-card__author-group">
-                      <span className="message-card__author">
+                <article className={styles["message-card"]}>
+                  <div className={styles["message-card__top"]}>
+                    <span className={styles["message-card__author-group"]}>
+                      <span className={styles["message-card__author"]}>
                         {message.role === "user"
                           ? "Вы"
                           : message.role === "assistant"
@@ -256,7 +264,7 @@ export function MessageList({
                       </span>
                       {(message.has_reasoning || message.live_reasoning) && (
                         <button
-                          className="message-reasoning-button"
+                          className={styles["message-reasoning-button"]}
                           type="button"
                           onClick={() => onReasoning(message)}
                           aria-label="Открыть reasoning ответа"
@@ -265,12 +273,12 @@ export function MessageList({
                         </button>
                       )}
                     </span>
-                    <span className="message-card__top-meta">
-                      <span className="message-card__time">
+                    <span className={styles["message-card__top-meta"]}>
+                      <span className={styles["message-card__time"]}>
                         {message.created_at ? new Date(message.created_at).toLocaleString() : ""}
                       </span>
                       {message.status && !["completed"].includes(message.status) && (
-                        <span className="message-status-badge">
+                        <span className={styles["message-status-badge"]}>
                           {(
                             {
                               queued: "В очереди",
@@ -290,14 +298,14 @@ export function MessageList({
                   </div>
                   {!!images.length && (
                     <div
-                      className="message-attachments"
+                      className={styles["message-attachments"]}
                       role="list"
                       aria-label="Прикреплённые изображения"
                     >
                       {images.map((image) => (
                         <a
                           key={image.id}
-                          className="message-attachment"
+                          className={styles["message-attachment"]}
                           role="listitem"
                           href={image.media_url}
                           target="_blank"
@@ -313,7 +321,7 @@ export function MessageList({
                     </div>
                   )}
                   {showDots ? (
-                    <div className="message-card__body">
+                    <div className={styles["message-card__body"]}>
                       <WaitingDots />
                     </div>
                   ) : (
@@ -325,23 +333,34 @@ export function MessageList({
                     />
                   )}
                   {active && !showDots && (
-                    <span className="message-streaming-indicator" aria-label="Генерирует ответ" />
+                    <span
+                      className={styles["message-streaming-indicator"]}
+                      aria-label="Генерирует ответ"
+                    />
                   )}
                   {message.role === "assistant" &&
                     message.status === "failed" &&
                     !message.error && (
-                      <p className="message-status-text message-status-text--error">
+                      <p
+                        className={
+                          styles["message-status-text"] + " " + styles["message-status-text--error"]
+                        }
+                      >
                         Не удалось получить ответ.
                       </p>
                     )}
                   {message.error && (
-                    <p className="message-status-text message-status-text--error">
+                    <p
+                      className={
+                        styles["message-status-text"] + " " + styles["message-status-text--error"]
+                      }
+                    >
                       {message.error}
                     </p>
                   )}
-                  <div className="message-card__actions">
+                  <div className={styles["message-card__actions"]}>
                     <button
-                      className="message-copy-button"
+                      className={styles["message-copy-button"]}
                       type="button"
                       disabled={!message.content}
                       onClick={() => {
@@ -353,7 +372,7 @@ export function MessageList({
                       Копировать
                     </button>
                     <button
-                      className="message-copy-button"
+                      className={styles["message-copy-button"]}
                       type="button"
                       disabled={!exportable}
                       onClick={() => onExport(message)}
@@ -362,7 +381,7 @@ export function MessageList({
                     </button>
                     {hasVisionSource && (
                       <button
-                        className="message-copy-button"
+                        className={styles["message-copy-button"]}
                         type="button"
                         disabled={!exportable}
                         onClick={() => onExport(message, true)}
@@ -373,7 +392,7 @@ export function MessageList({
                     {message.role === "assistant" &&
                       ["failed", "cancelled"].includes(message.status ?? "") && (
                         <button
-                          className="message-copy-button"
+                          className={styles["message-copy-button"]}
                           type="button"
                           disabled={waiting}
                           onClick={() => onRetry(storedMessage)}
@@ -387,25 +406,38 @@ export function MessageList({
             );
           })}
           {pendingWaiting && (
-            <div className="message-row message-row--assistant message-row--waiting message-row--pending-waiting">
-              <article className="message-card">
-                <div className="message-card__top">
-                  <span className="message-card__author">localCortex</span>
+            <div
+              className={
+                styles["message-row"] +
+                " " +
+                styles["message-row--assistant"] +
+                " " +
+                styles["message-row--waiting"]
+              }
+            >
+              <article className={styles["message-card"]}>
+                <div className={styles["message-card__top"]}>
+                  <span className={styles["message-card__author"]}>localCortex</span>
                 </div>
-                <div className="message-card__body">
+                <div className={styles["message-card__body"]}>
                   <WaitingDots />
                 </div>
               </article>
             </div>
           )}
         </div>
-        <span className="chat-waiting-status" role="status" aria-live="polite" aria-atomic="true">
+        <span
+          className={styles["chat-waiting-status"]}
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+        >
           {waiting ? "Ожидание ответа…" : ""}
         </span>
-        <div ref={end} className="message-scroll-end" aria-hidden="true" />
+        <div ref={end} className={styles["message-scroll-end"]} aria-hidden="true" />
       </section>
       <button
-        className="scroll-jump"
+        className={styles["scroll-jump"]}
         type="button"
         hidden={!showJump}
         aria-label="Перейти к последнему сообщению"

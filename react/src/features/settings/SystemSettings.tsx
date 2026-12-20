@@ -1,3 +1,9 @@
+import typography from "./../../shared/Typography.module.css";
+import controls from "../../shared/Controls.module.css";
+import downloadStyles from "./SettingsDownloads.module.css";
+import fields from "../../components/Fields.module.css";
+import maintenanceStyles from "./Maintenance.module.css";
+import settingsGroup from "./SettingsGroup.module.css";
 import type { SettingsPanelProps } from "./types";
 
 export function SystemSettings({
@@ -10,12 +16,17 @@ export function SystemSettings({
 }: SettingsPanelProps) {
   return (
     <>
-      <section className="settings-group" data-settings-tab-panel="system">
-        <label className="field">
-          <span className="field__label">{"Тайм-аут ожидания поиска в базе (секунды)"}</span>
+      <section
+        className={[settingsGroup["settings-group"]].join(" ")}
+        data-settings-tab-panel="system"
+      >
+        <label className={[fields["field"]].join(" ")}>
+          <span className={[fields["field__label"]].join(" ")}>
+            {"Тайм-аут ожидания поиска в базе (секунды)"}
+          </span>
           <input
             id="knowledgeSearchWaitSeconds"
-            className="field__control"
+            className={[fields["field__control"]].join(" ")}
             type="number"
             min="1"
             max="86400"
@@ -23,33 +34,36 @@ export function SystemSettings({
             value={String(values["knowledgeSearchWaitSeconds"] ?? "")}
             onChange={(event) => onChange("knowledgeSearchWaitSeconds", event.target.value)}
           />
-          <span className="field__hint">
+          <span>
             {
               "Через этот интервал спросим, продолжать ли ожидание. Поиск продолжается до результата или вашей отмены. Сохраняется автоматически в этом браузере; применяется к следующему поиску."
             }
           </span>
         </label>
       </section>
-      <section className="settings-group model-transfer" data-settings-tab-panel="system">
-        <div className="settings-group__header">
+      <section
+        className={[settingsGroup["settings-group"], downloadStyles["model-transfer"]].join(" ")}
+        data-settings-tab-panel="system"
+      >
+        <div className={[settingsGroup["settings-group__header"]].join(" ")}>
           <div>
-            <p className="eyebrow">{"Перенос"}</p>
+            <p className={[typography["eyebrow"]].join(" ")}>{"Перенос"}</p>
             <h4>{"Экспорт и импорт моделей"}</h4>
           </div>
         </div>
-        <p className="subtle">
+        <p className={[typography["subtle"]].join(" ")}>
           {"Создайте один файл "}
           <code>{".localcortex-models"}</code>
           {" и перенесите его на другой компьютер любым способом."}
         </p>
-        <p className="subtle">
+        <p className={[typography["subtle"]].join(" ")}>
           {
             "Bundle переносит веса и provider-данные, но не платформенные runtime и исполняемые файлы. На новом устройстве Ollama, whisper.cpp/faster-whisper и Piper подготавливаются локально."
           }
         </p>
-        <div className="button-row">
+        <div className={[controls["button-row"]].join(" ")}>
           <button
-            className="button button--primary"
+            className={[controls["button"], controls["button--primary"]].join(" ")}
             id="exportModelsButton"
             disabled={expanded.modelTransferActive}
             type="button"
@@ -58,7 +72,7 @@ export function SystemSettings({
             {"Экспорт моделей"}
           </button>
           <button
-            className="button button--ghost"
+            className={[controls["button"], controls["button--ghost"]].join(" ")}
             id="importModelsButton"
             disabled={expanded.modelTransferActive}
             type="button"
@@ -71,31 +85,37 @@ export function SystemSettings({
             type="file"
             accept=".localcortex-models"
             hidden={!expanded["importModelsInput"]}
-            style={{ display: expanded["importModelsInput"] ? undefined : "none" }}
           />
           <button
-            className="button button--ghost"
+            className={[controls["button"], controls["button--ghost"]].join(" ")}
             id="cancelModelTransferButton"
             type="button"
             hidden={!expanded["cancelModelTransferButton"]}
-            style={{ display: expanded["cancelModelTransferButton"] ? undefined : "none" }}
             onClick={() => onAction("cancelModelTransferButton")}
           >
             {"Отменить"}
           </button>
         </div>
-        <p className="inline-status" id="modelTransferStatus" aria-live="polite">
+        <p
+          className={[typography["inline-status"]].join(" ")}
+          id="modelTransferStatus"
+          aria-live="polite"
+        >
           {text["modelTransferStatus"] ?? <></>}
         </p>
-        <div className="model-transfer__uploads">
+        <div data-model-transfer-uploads className={downloadStyles["model-transfer__uploads"]}>
           <div>
-            <p className="field__label">{"Временные архивы импорта"}</p>
-            <p className="subtle" id="modelTransferUploadsSummary" aria-live="polite">
+            <p className={[fields["field__label"]].join(" ")}>{"Временные архивы импорта"}</p>
+            <p
+              className={[typography["subtle"]].join(" ")}
+              id="modelTransferUploadsSummary"
+              aria-live="polite"
+            >
               {text["modelTransferUploadsSummary"] ?? <>{"Проверяю хранилище…"}</>}
             </p>
           </div>
           <button
-            className="button button--ghost"
+            className={[controls["button"], controls["button--ghost"]].join(" ")}
             id="cleanupModelTransferUploadsButton"
             disabled={expanded.modelTransferActive}
             type="button"
@@ -104,7 +124,7 @@ export function SystemSettings({
             {"Очистить архивы"}
           </button>
         </div>
-        <p className="subtle">
+        <p className={[typography["subtle"]].join(" ")}>
           {
             "После импорта архив удаляется автоматически. Эта очистка удаляет только оставшиеся временные файлы "
           }
@@ -112,27 +132,30 @@ export function SystemSettings({
           {", а не установленные модели."}
         </p>
       </section>
-      <section className="settings-group" data-settings-tab-panel="system">
-        <div className="settings-group__header">
+      <section
+        className={[settingsGroup["settings-group"]].join(" ")}
+        data-settings-tab-panel="system"
+      >
+        <div className={[settingsGroup["settings-group__header"]].join(" ")}>
           <div>
-            <p className="eyebrow">{"Хранилище"}</p>
+            <p className={[typography["eyebrow"]].join(" ")}>{"Хранилище"}</p>
             <h4>{"Пути моделей"}</h4>
           </div>
         </div>
-        <label className="field">
-          <span className="field__label">{"Базовая папка моделей"}</span>
+        <label className={[fields["field"]].join(" ")}>
+          <span className={[fields["field__label"]].join(" ")}>{"Базовая папка моделей"}</span>
           <input
             id="modelsDirInput"
-            className="field__control"
+            className={[fields["field__control"]].join(" ")}
             type="text"
             placeholder="models"
             value={String(values["modelsDirInput"] ?? "")}
             onChange={(event) => onChange("modelsDirInput", event.target.value)}
           />
         </label>
-        <div className="button-row">
+        <div className={[controls["button-row"]].join(" ")}>
           <button
-            className="button button--ghost"
+            className={[controls["button"], controls["button--ghost"]].join(" ")}
             id="applyModelsDirButton"
             type="button"
             onClick={() => onAction("applyModelsDirButton")}
@@ -140,7 +163,7 @@ export function SystemSettings({
             {"Сохранить путь"}
           </button>
           <button
-            className="button button--ghost"
+            className={[controls["button"], controls["button--ghost"]].join(" ")}
             id="moveModelsDirButton"
             type="button"
             onClick={() => onAction("moveModelsDirButton")}
@@ -149,31 +172,39 @@ export function SystemSettings({
           </button>
         </div>
       </section>
-      <section className="settings-group" data-settings-tab-panel="system">
-        <div className="settings-group__header">
+      <section
+        className={[settingsGroup["settings-group"]].join(" ")}
+        data-settings-tab-panel="system"
+      >
+        <div className={[settingsGroup["settings-group__header"]].join(" ")}>
           <div>
-            <p className="eyebrow">{"Загрузки"}</p>
+            <p className={[typography["eyebrow"]].join(" ")}>{"Загрузки"}</p>
             <h4>{"Активные операции с моделями"}</h4>
           </div>
         </div>
-        <div className="download-list" id="downloadList">
+        <div className={[downloadStyles["download-list"]].join(" ")} id="downloadList">
           {slots["downloadList"]}
         </div>
       </section>
       <section
-        className="settings-group settings-group--maintenance"
+        className={[
+          settingsGroup["settings-group"],
+          settingsGroup["settings-group--maintenance"],
+        ].join(" ")}
         data-settings-tab-panel="system"
       >
-        <div className="settings-group__header">
+        <div className={[settingsGroup["settings-group__header"]].join(" ")}>
           <div>
-            <p className="eyebrow">{"Сервис"}</p>
+            <p className={[typography["eyebrow"]].join(" ")}>{"Сервис"}</p>
             <h4>{"Обслуживание"}</h4>
           </div>
         </div>
-        <div className="maintenance-stack">
-          <div className="maintenance-panel">
-            <div className="maintenance-panel__copy">
-              <span className="maintenance-panel__label">{"База данных"}</span>
+        <div className={[maintenanceStyles["maintenance-stack"]].join(" ")}>
+          <div className={[maintenanceStyles["maintenance-panel"]].join(" ")}>
+            <div className={[maintenanceStyles["maintenance-panel__copy"]].join(" ")}>
+              <span className={[maintenanceStyles["maintenance-panel__label"]].join(" ")}>
+                {"База данных"}
+              </span>
               <strong>{"Очистка данных"}</strong>
               <p>
                 {
@@ -181,9 +212,14 @@ export function SystemSettings({
                 }
               </p>
             </div>
-            <div className="button-row maintenance-panel__actions">
+            <div
+              className={[
+                controls["button-row"],
+                maintenanceStyles["maintenance-panel__actions"],
+              ].join(" ")}
+            >
               <button
-                className="button button--ghost"
+                className={[controls["button"], controls["button--ghost"]].join(" ")}
                 id="cleanupDatabaseButton"
                 type="button"
                 onClick={() => onAction("cleanupDatabaseButton")}
@@ -191,7 +227,7 @@ export function SystemSettings({
                 {"Очистить мусор"}
               </button>
               <button
-                className="button button--danger"
+                className={[controls["button"], controls["button--danger"]].join(" ")}
                 id="resetDatabaseButton"
                 type="button"
                 onClick={() => onAction("resetDatabaseButton")}
@@ -199,13 +235,15 @@ export function SystemSettings({
                 {"Полная очистка"}
               </button>
             </div>
-            <p className="inline-status" id="databaseStatus">
+            <p className={[typography["inline-status"]].join(" ")} id="databaseStatus">
               {text["databaseStatus"] ?? <></>}
             </p>
           </div>
-          <div className="maintenance-panel maintenance-panel--runtime">
-            <div className="maintenance-panel__copy">
-              <span className="maintenance-panel__label">{"Приложение"}</span>
+          <div className={[maintenanceStyles["maintenance-panel"]].join(" ")}>
+            <div className={[maintenanceStyles["maintenance-panel__copy"]].join(" ")}>
+              <span className={[maintenanceStyles["maintenance-panel__label"]].join(" ")}>
+                {"Приложение"}
+              </span>
               <strong>{"Backend localCortex"}</strong>
               <p>
                 {
@@ -213,9 +251,14 @@ export function SystemSettings({
                 }
               </p>
             </div>
-            <div className="button-row maintenance-panel__actions">
+            <div
+              className={[
+                controls["button-row"],
+                maintenanceStyles["maintenance-panel__actions"],
+              ].join(" ")}
+            >
               <button
-                className="button button--ghost"
+                className={[controls["button"], controls["button--ghost"]].join(" ")}
                 id="restartBackendButton"
                 type="button"
                 onClick={() => onAction("restartBackendButton")}
@@ -223,7 +266,7 @@ export function SystemSettings({
                 {"Перезапустить backend"}
               </button>
               <button
-                className="button button--danger"
+                className={[controls["button"], controls["button--danger"]].join(" ")}
                 id="shutdownButton"
                 type="button"
                 onClick={() => onAction("shutdownButton")}
@@ -231,7 +274,7 @@ export function SystemSettings({
                 {"Остановить приложение"}
               </button>
             </div>
-            <p className="inline-status" id="appRuntimeStatus">
+            <p className={[typography["inline-status"]].join(" ")} id="appRuntimeStatus">
               {text["appRuntimeStatus"] ?? <></>}
             </p>
           </div>

@@ -7,7 +7,7 @@ import * as hooks from "../helpers/react_hook_harness.mjs";
 
 const moduleUrl = (code) => `data:text/javascript;base64,${Buffer.from(code).toString("base64")}`;
 const fixtures = moduleUrl(
-  `let handler;export const setRequest=fn=>handler=fn;export const request=(...args)=>handler(...args);export const errorMessage=e=>e.message;export const jsx=(type,props)=>({type,props});export const jsxs=jsx;`,
+  `export default new Proxy({}, {get:(_,key)=>key});let handler;export const setRequest=fn=>handler=fn;export const request=(...args)=>handler(...args);export const errorMessage=e=>e.message;export const jsx=(type,props)=>({type,props});export const jsxs=jsx;`,
 );
 let code = (
   await transformWithOxc(

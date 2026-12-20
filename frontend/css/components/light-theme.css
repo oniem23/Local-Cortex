@@ -234,7 +234,6 @@ body.theme-light .thinking-mode-menu__item--active {
 }
 
 body.theme-light .field__control,
-body.theme-light .app-select__button,
 body.theme-light .tool-textarea,
 body.theme-light #settingsBackdrop .field__control {
   background: rgba(255, 255, 255, 0.62);
@@ -253,21 +252,6 @@ body.theme-light #settingsBackdrop .field__control:focus {
     inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
-body.theme-light .app-select__button:hover,
-body.theme-light .app-select--open .app-select__button,
-body.theme-light .app-select__button:focus-visible {
-  background: rgba(255, 255, 255, 0.82);
-  border-color: rgba(124, 92, 255, 0.42);
-  box-shadow:
-    0 0 0 2px rgba(124, 92, 255, 0.12),
-    0 12px 30px rgba(124, 92, 255, 0.08);
-}
-
-body.theme-light .app-select__caret {
-  border-color: rgba(31, 41, 55, 0.7);
-}
-
-body.theme-light .app-select__menu,
 body.theme-light .composer-menu__dropdown,
 body.theme-light .voice-model-menu,
 body.theme-light .rag-quick-menu {
@@ -278,15 +262,12 @@ body.theme-light .rag-quick-menu {
     0 0 26px rgba(124, 92, 255, 0.1);
 }
 
-body.theme-light .app-select__option:hover,
-body.theme-light .app-select__option:focus-visible,
 body.theme-light .composer-menu__item:hover,
 body.theme-light .voice-model-menu__item:hover,
 body.theme-light .rag-quick-menu__item:hover {
   background: rgba(124, 92, 255, 0.08);
 }
 
-body.theme-light .app-select__option--active,
 body.theme-light .voice-model-menu__item--active {
   background: rgba(124, 92, 255, 0.13);
   color: var(--accent-primary);
@@ -344,7 +325,6 @@ body.theme-light .composer-menu__dropdown {
   background: #ffffff;
 }
 
-body.theme-light .app-select__help,
 body.theme-light .quick-model-picker__help,
 body.theme-light .chip-button__help,
 body.theme-light .model-info-button {

@@ -1,5 +1,10 @@
+import typography from "../../shared/Typography.module.css";
+import controls from "../../shared/Controls.module.css";
+import studio from "./RagTools.module.css";
+import fields from "../../components/Fields.module.css";
+import { Switch } from "../../components/Switch";
 import { FilePicker } from "../../components/FilePicker";
-import { formatRichMessage } from "../../../../frontend/js/markdown.mjs";
+import { formatRichMessage } from "../../shared/richText";
 import { useEffect, useRef, useState } from "react";
 import { request } from "../../shared/api";
 import { errorMessage } from "./types";
@@ -299,30 +304,33 @@ export function RagTool({
     }
   }
   return (
-    <div className="react-tool-stack">
-      {!profileId && <p className="inline-status">Сначала выберите профиль.</p>}
-      <div className="info-card">
-        <span className="info-card__label">Папка источников</span>
+    <div className={studio["react-tool-stack"]}>
+      {!profileId && <p className={typography["inline-status"]}>Сначала выберите профиль.</p>}
+      <div className={studio["info-card"]}>
+        <span className={studio["info-card__label"]}>Папка источников</span>
         <code>{snapshot?.source_dir || "Выберите профиль"}</code>
       </div>
       <RagGeneration snapshot={snapshot} />
-      <label className="field field--checkbox">
-        <input
-          type="checkbox"
+      <label className={fields["field"] + " " + fields["field--checkbox"]}>
+        <Switch
           checked={ragEnabled}
           disabled={busy || !profileId}
           onChange={(event) => void toggleEnabled(event.target.checked)}
         />
         <span>Подмешивать RAG-контекст в чат для активного профиля</span>
       </label>
-      <p className="subtle">
+      <p className={typography["subtle"]}>
         Файлов: {snapshot?.file_count || 0}; контекстов: {snapshot?.contexts?.length || 0};
         документов: {snapshot?.stats?.documents || 0}; фрагментов: {snapshot?.stats?.chunks || 0};
         embeddings: {snapshot?.stats?.embeddings || 0}. Индекс:{" "}
         {snapshot?.embedding_generation?.status || "не загружен"}.
       </p>
-      <div className="button-row rag-actions">
-        <div className="rag-upload-action">
+      <div
+        data-rag-actions
+        data-control="button-row"
+        className={controls["button-row"] + " " + studio["rag-actions"]}
+      >
+        <div className={studio["rag-upload-action"]}>
           <FilePicker
             buttonLabel="Выбрать файлы"
             multiple
@@ -335,14 +343,16 @@ export function RagTool({
           />
         </div>
         <button
-          className="button button--primary"
+          data-control="button"
+          className={controls["button"] + " " + controls["button--primary"]}
           disabled={busy || reindexActive || !profileId}
           onClick={() => void run("ingest")}
         >
           Обновить индекс
         </button>
         <button
-          className="button button--ghost"
+          data-control="button"
+          className={controls["button"] + " " + controls["button--ghost"]}
           disabled={
             busy ||
             reindexActive ||
@@ -354,14 +364,16 @@ export function RagTool({
           Переиндексировать
         </button>
         <button
-          className="button button--ghost"
+          data-control="button"
+          className={controls["button"] + " " + controls["button--ghost"]}
           disabled={busy || !profileId}
           onClick={() => void run("refresh")}
         >
           Обновить статус
         </button>
         <button
-          className="button button--ghost"
+          data-control="button"
+          className={controls["button"] + " " + controls["button--ghost"]}
           disabled={busy || !profileId}
           onClick={() => void run("audit")}
         >
@@ -369,31 +381,37 @@ export function RagTool({
         </button>
       </div>
       {(busy || (reindexActive && watchReindex)) && (
-        <button className="button button--ghost" type="button" onClick={stopWaiting}>
+        <button
+          data-control="button"
+          className={controls["button"] + " " + controls["button--ghost"]}
+          type="button"
+          onClick={stopWaiting}
+        >
           Прекратить ожидание
         </button>
       )}
       {reindexActive && !watchReindex && (
-        <p className="subtle">
+        <p className={typography["subtle"]}>
           Наблюдение индексации приостановлено; серверная задача не отменена.
         </p>
       )}
       <h4>Поиск по смыслу</h4>
-      <p className="subtle">
+      <p className={typography["subtle"]}>
         Модель: {setup?.model || "—"}. {setup?.installed ? "Установлена" : "Не установлена"}
         {setup?.active ? " · Семантический поиск включён" : ""}
       </p>
-      {setup?.message && <p className="inline-status">{setup.message}</p>}
-      {setup?.download?.message && <p className="subtle">{setup.download.message}</p>}
+      {setup?.message && <p className={typography["inline-status"]}>{setup.message}</p>}
+      {setup?.download?.message && <p className={typography["subtle"]}>{setup.download.message}</p>}
       {downloading && (
         <progress
           max={setup?.download?.total || 1}
           value={setup?.download?.total ? setup.download.completed || 0 : undefined}
         />
       )}
-      <div className="button-row">
+      <div data-control="button-row" className={controls["button-row"]}>
         <button
-          className="button button--ghost"
+          data-control="button"
+          className={controls["button"] + " " + controls["button--ghost"]}
           disabled={busy || reindexActive || downloading || !!setup?.active || !profileId}
           onClick={() => void run(setup?.installed ? "activate" : "install")}
         >
@@ -401,7 +419,8 @@ export function RagTool({
         </button>
         {downloading && (
           <button
-            className="button button--ghost"
+            data-control="button"
+            className={controls["button"] + " " + controls["button--ghost"]}
             disabled={busy}
             onClick={() => void run("cancel-download")}
           >
@@ -409,14 +428,15 @@ export function RagTool({
           </button>
         )}
         <button
-          className="button button--ghost"
+          data-control="button"
+          className={controls["button"] + " " + controls["button--ghost"]}
           disabled={busy || reindexActive || !profileId}
           onClick={() => void run("lexical")}
         >
           Поиск по словам
         </button>
       </div>
-      <p className="inline-status" role="status">
+      <p className={typography["inline-status"]} role="status">
         {status}
       </p>
       {audit && <RagAuditPanel audit={audit} />}
@@ -428,7 +448,7 @@ export function RagTool({
             {upload.notProcessed ? ` Не подтверждена загрузка: ${upload.notProcessed}.` : ""}
           </p>
           {upload.errors.map((error, index) => (
-            <p className="inline-status" key={index}>
+            <p className={typography["inline-status"]} key={index}>
               {error.file ? `${error.file}: ` : ""}
               {error.message || error.error || error.code}
             </p>
@@ -437,16 +457,17 @@ export function RagTool({
       )}
       <h4>Источники</h4>
       {!snapshot?.files?.length && !snapshot?.contexts?.length && (
-        <p className="subtle">
+        <p className={typography["subtle"]}>
           Для активного профиля пока нет источников. Добавьте файлы или сохраните ASR результат как
           контекст.
         </p>
       )}
       {snapshot?.files?.map((path) => (
-        <div className="rag-file-list__item" key={path}>
+        <div className={studio["rag-file-list__item"]} key={path}>
           <span>{path}</span>
           <button
-            className="button button--ghost"
+            data-control="button"
+            className={controls["button"] + " " + controls["button--ghost"]}
             disabled={busy}
             onClick={() => void remove(path)}
           >
@@ -455,10 +476,11 @@ export function RagTool({
         </div>
       ))}
       {snapshot?.contexts?.map((item) => (
-        <div className="rag-file-list__item" key={item.source_id}>
+        <div className={studio["rag-file-list__item"]} key={item.source_id}>
           <span>{item.title || item.source_id}</span>
           <button
-            className="button button--ghost"
+            data-control="button"
+            className={controls["button"] + " " + controls["button--ghost"]}
             disabled={busy || !sessionId}
             onClick={() => void remove(item.source_id, true)}
           >
@@ -466,52 +488,58 @@ export function RagTool({
           </button>
         </div>
       ))}
-      <details className="rag-search-section" open>
+      <details data-rag-search-section className={studio["rag-search-section"]} open>
         <summary>
           Поиск в знаниях{" "}
-          <span className="subtle">
+          <span className={typography["subtle"]}>
             {results.length ? `Результатов: ${results.length}` : "Поиск по источникам профиля"}
           </span>
         </summary>
         <form
-          className="rag-search-form"
+          data-rag-search-form
+          className={studio["rag-search-form"]}
           onSubmit={(event) => {
             event.preventDefault();
             void run("search");
           }}
         >
-          <label className="field">
-            <span className="field__label">Запрос</span>
+          <label className={fields["field"]}>
+            <span className={fields["field__label"]}>Запрос</span>
             <input
-              className="field__control"
+              className={fields["field__control"]}
               placeholder="Что найти в источниках?"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
             />
           </label>
-          <button className="button button--primary" disabled={busy || !profileId || !query.trim()}>
+          <button
+            data-control="button"
+            className={controls["button"] + " " + controls["button--primary"]}
+            disabled={busy || !profileId || !query.trim()}
+          >
             Найти
           </button>
         </form>
-        <div className="rag-search-results">
+        <div className={studio["rag-search-results"]}>
           {results.map((item, index) => (
             <details
-              className="rag-search-result"
+              data-rag-search-result
+              className={studio["rag-search-result"]}
               key={`${item.chunk_id ?? item.source_id ?? index}:${query}`}
             >
               <summary>
-                <span className="rag-result-title">
+                <span className={studio["rag-result-title"]}>
                   {item.source || item.source_id || `Результат ${index + 1}`}
                 </span>
                 {item.score !== undefined && (
-                  <span className="subtle">
+                  <span className={typography["subtle"]}>
                     Оценка: {item.score.toLocaleString("ru-RU", { maximumFractionDigits: 3 })}
                   </span>
                 )}
               </summary>
-              <div className="rag-result-content">
+              <div className={studio["rag-result-content"]}>
                 <div
-                  className="rag-result-text message-card__body"
+                  className={studio["rag-result-text"] + " " + studio["message-card__body"]}
                   tabIndex={0}
                   role="region"
                   aria-label="Текст найденного фрагмента"
@@ -521,7 +549,8 @@ export function RagTool({
                 />
                 {item.chunk_id != null && (
                   <a
-                    className="button button--ghost"
+                    data-control="button"
+                    className={controls["button"] + " " + controls["button--ghost"]}
                     target="_blank"
                     rel="noreferrer"
                     href={`/rag/evidence/${item.chunk_id}?${scope}`}

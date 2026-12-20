@@ -1,3 +1,7 @@
+import typography from "../shared/Typography.module.css";
+import panelStyles from "../features/settings/SettingsPanel.module.css";
+import styles from "./WindowShell.module.css";
+import { Button } from "./Button";
 import type { ReactNode, Ref } from "react";
 
 export interface WindowShellProps {
@@ -7,6 +11,7 @@ export interface WindowShellProps {
   open?: boolean;
   fullscreen?: boolean;
   app?: boolean;
+  windowKind?: string;
   backdropId?: string;
   className?: string;
   panelRef?: Ref<HTMLElement>;
@@ -22,6 +27,7 @@ export function WindowShell({
   open = true,
   fullscreen = false,
   app = false,
+  windowKind,
   backdropId,
   className = "",
   panelRef,
@@ -33,48 +39,31 @@ export function WindowShell({
     <div
       id={backdropId}
       hidden={!open}
-      className={`modal-backdrop${app ? " react-tool-backdrop" : ""}`}
+      className={`${styles["modal-backdrop"]}${app ? ` ${styles["react-tool-backdrop"]}` : ""}`}
       onMouseDown={(event) => {
         if (!app && event.target === event.currentTarget) onClose();
       }}
     >
       <section
         ref={panelRef}
+        data-window-kind={windowKind}
+        data-window-shell-app={app || undefined}
         tabIndex={-1}
         role="dialog"
         aria-modal={!app}
         aria-labelledby={titleId}
-        className={`${app ? "tool-window react-tool-window" : "settings-panel"}${fullscreen ? " ui-window--fullscreen" : ""} ${className}`}
-        style={
-          fullscreen
-            ? {
-                position: "fixed",
-                inset: 0,
-                width: "100vw",
-                height: "100dvh",
-                maxWidth: "none",
-                maxHeight: "none",
-                borderRadius: 0,
-                display: "flex",
-                flexDirection: "column",
-              }
-            : undefined
-        }
+        className={`${app ? `${styles["tool-window"]} ${styles["react-tool-window"]}` : panelStyles["settings-panel"]}${fullscreen ? ` ${styles.fullscreen}` : ""} ${className}`}
       >
-        <header className={app ? "tool-window__header" : "settings-panel__header"}>
+        <header
+          className={app ? styles["tool-window__header"] : panelStyles["settings-panel__header"]}
+        >
           <div>
-            {eyebrow && <p className="eyebrow">{eyebrow}</p>}
+            {eyebrow && <p className={typography["eyebrow"]}>{eyebrow}</p>}
             <h3 id={titleId}>{title}</h3>
           </div>
-          <div className="tool-window__actions">
-            {onMinimize && (
-              <button type="button" className="button button--ghost" onClick={onMinimize}>
-                Свернуть
-              </button>
-            )}
-            <button type="button" className="button button--ghost" onClick={onClose}>
-              Закрыть
-            </button>
+          <div data-window-actions className={styles["tool-window__actions"]}>
+            {onMinimize && <Button onClick={onMinimize}>Свернуть</Button>}
+            <Button onClick={onClose}>Закрыть</Button>
           </div>
         </header>
         {children}

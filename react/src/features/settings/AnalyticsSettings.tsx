@@ -1,3 +1,9 @@
+import typography from "./../../shared/Typography.module.css";
+import controls from "../../shared/Controls.module.css";
+import analyticsStyles from "./AnalyticsSettings.module.css";
+import fields from "../../components/Fields.module.css";
+import settingsGroup from "./SettingsGroup.module.css";
+import { Button } from "../../components/Button";
 import { Select } from "../../components/Select";
 import { useEffect, useState } from "react";
 import { errorMessage, request } from "../../shared/api";
@@ -80,21 +86,19 @@ export function AnalyticsSettings({ profiles }: AnalyticsSettingsProps) {
           ? `С ${dateLabel(from)} (UTC)`
           : `По ${dateLabel(to)} (UTC)`;
   return (
-    <section className="settings-group analytics">
-      <div className="settings-group__header">
+    <section className={[settingsGroup["settings-group"]].join(" ")}>
+      <div className={[settingsGroup["settings-group__header"]].join(" ")}>
         <div>
-          <p className="eyebrow">Использование моделей</p>
+          <p className={[typography["eyebrow"]].join(" ")}>Использование моделей</p>
           <h4>Токены</h4>
         </div>
-        <button className="button button--ghost" onClick={() => setRefresh((value) => value + 1)}>
-          Обновить
-        </button>
+        <Button onClick={() => setRefresh((value) => value + 1)}>Обновить</Button>
       </div>
-      <div className="analytics-filters">
-        <label className="field">
-          <span className="field__label">Область</span>
+      <div className={[analyticsStyles["analytics-filters"]].join(" ")}>
+        <label className={[fields["field"]].join(" ")}>
+          <span className={[fields["field__label"]].join(" ")}>Область</span>
           <Select
-            className="field__control"
+            className={[fields["field__control"]].join(" ")}
             value={profile}
             onChange={(event) => setProfile(event.target.value)}
           >
@@ -106,64 +110,86 @@ export function AnalyticsSettings({ profiles }: AnalyticsSettingsProps) {
             ))}
           </Select>
         </label>
-        <label className="field">
-          <span className="field__label">С даты</span>
+        <label className={[fields["field"]].join(" ")}>
+          <span className={[fields["field__label"]].join(" ")}>С даты</span>
           <input
             type="date"
-            className="field__control"
+            className={[fields["field__control"]].join(" ")}
             value={from}
             onChange={(event) => setFrom(event.target.value)}
           />
         </label>
-        <label className="field">
-          <span className="field__label">По дату</span>
+        <label className={[fields["field"]].join(" ")}>
+          <span className={[fields["field__label"]].join(" ")}>По дату</span>
           <input
             type="date"
-            className="field__control"
+            className={[fields["field__control"]].join(" ")}
             value={to}
             onChange={(event) => setTo(event.target.value)}
           />
         </label>
       </div>
-      <p className="inline-status" role="status">
+      <div className={[controls["button-row"]].join(" ")}>
+        <Button
+          disabled={!profile && !from && !to}
+          onClick={() => {
+            setProfile("");
+            setFrom("");
+            setTo("");
+          }}
+        >
+          Сбросить фильтры
+        </Button>
+      </div>
+      <p className={[typography["inline-status"]].join(" ")} role="status">
         {status}
       </p>
-      <div className="analytics-metrics">
+      <div className={[analyticsStyles["analytics-metrics"]].join(" ")}>
         {metrics.map(([key, title]) => (
-          <div className="analytics-metric" key={key}>
+          <div className={[analyticsStyles["analytics-metric"]].join(" ")} key={key}>
             <span>{title}</span>
             <strong>{format(usage.totals?.[key])}</strong>
           </div>
         ))}
       </div>
-      <p className="subtle">
+      <p className={[typography["subtle"]].join(" ")}>
         Показываются данные, сообщённые движком. Кэш входит во входные токены, thinking может
         входить в выходные; они не прибавляются повторно.
       </p>
-      <div className="analytics-report-heading">
+      <div className={[analyticsStyles["analytics-report-heading"]].join(" ")}>
         <h4 id="analytics-report-title">Детализация</h4>
-        <span className="subtle">{period}</span>
+        <span className={[typography["subtle"]].join(" ")}>{period}</span>
       </div>
-      <div className="analytics-explorer">
-        <nav className="analytics-view-nav" aria-label="Разделы аналитики">
+      <div className={[analyticsStyles["analytics-explorer"]].join(" ")}>
+        <nav
+          className={[analyticsStyles["analytics-view-nav"]].join(" ")}
+          aria-label="Разделы аналитики"
+        >
           {[...groups, { id: "all", title: "Все разделы", rows: undefined, key: "" }].map(
             (group) => (
               <button
                 type="button"
                 key={group.id}
-                className={`analytics-view-button${view === group.id ? " analytics-view-button--active" : ""}`}
+                className={[
+                  analyticsStyles["analytics-view-button"],
+                  view === group.id ? analyticsStyles["analytics-view-button--active"] : "",
+                ].join(" ")}
                 aria-pressed={view === group.id}
                 aria-controls="analytics-report-panel"
                 onClick={() => setView(group.id)}
               >
                 <span>{group.title}</span>
-                {group.rows && <span className="analytics-view-count">{group.rows.length}</span>}
+                {group.rows && (
+                  <span className={[analyticsStyles["analytics-view-count"]].join(" ")}>
+                    {group.rows.length}
+                  </span>
+                )}
               </button>
             ),
           )}
         </nav>
         <div
-          className="analytics-report-panel"
+          className={[analyticsStyles["analytics-report-panel"]].join(" ")}
           id="analytics-report-panel"
           role="region"
           aria-label={
@@ -177,13 +203,18 @@ export function AnalyticsSettings({ profiles }: AnalyticsSettingsProps) {
           {groups
             .filter((group) => view === "all" || group.id === view)
             .map((group) => (
-              <section className="analytics-breakdown" key={group.id}>
-                <div className="analytics-breakdown-heading">
+              <section
+                className={[analyticsStyles["analytics-breakdown"]].join(" ")}
+                key={group.id}
+              >
+                <div className={[analyticsStyles["analytics-breakdown-heading"]].join(" ")}>
                   <h5>{group.title}</h5>
-                  <span className="subtle">Записей: {group.rows?.length ?? 0}</span>
+                  <span className={[typography["subtle"]].join(" ")}>
+                    Записей: {group.rows?.length ?? 0}
+                  </span>
                 </div>
                 {group.rows?.length ? (
-                  <table className="analytics-table">
+                  <table className={[analyticsStyles["analytics-table"]].join(" ")}>
                     <thead>
                       <tr>
                         <th scope="col">Название</th>
@@ -202,7 +233,11 @@ export function AnalyticsSettings({ profiles }: AnalyticsSettingsProps) {
                     </tbody>
                   </table>
                 ) : (
-                  <p className="subtle analytics-empty">За выбранный период данных нет.</p>
+                  <p
+                    className={[typography["subtle"], analyticsStyles["analytics-empty"]].join(" ")}
+                  >
+                    За выбранный период данных нет.
+                  </p>
                 )}
               </section>
             ))}

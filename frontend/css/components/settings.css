@@ -200,8 +200,6 @@
   min-width: 0;
 }
 
-.pipeline-stage-row .app-select,
-.pipeline-stage-row .app-select__button,
 .pipeline-stage-row .field__control {
   min-width: 0;
 }

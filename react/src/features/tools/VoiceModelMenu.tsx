@@ -1,3 +1,5 @@
+import studio from "./VoiceModelMenu.module.css";
+import typography from "../../shared/Typography.module.css";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { request } from "../../shared/api";
@@ -78,7 +80,7 @@ export function VoiceModelMenu({
   return createPortal(
     <div
       ref={menu}
-      className="voice-model-menu"
+      className={studio["voice-model-menu"]}
       role="menu"
       tabIndex={-1}
       aria-label="Модель диктовки чата"
@@ -104,16 +106,16 @@ export function VoiceModelMenu({
         }
       }}
     >
-      <div className="voice-model-menu__header">Модель диктовки чата</div>
+      <div className={studio["voice-model-menu__header"]}>Модель диктовки чата</div>
       {status && (
-        <p className="inline-status" role="status">
+        <p className={typography["inline-status"]} role="status">
           {status}
         </p>
       )}
       {models.map((item) => (
         <button
           key={item.name}
-          className={`voice-model-menu__item${item.name === model ? " voice-model-menu__item--active" : ""}`}
+          className={`${studio["voice-model-menu__item"]}${item.name === model ? ` ${studio["voice-model-menu__item--active"]}` : ""}`}
           type="button"
           role="menuitemradio"
           tabIndex={-1}
@@ -123,13 +125,13 @@ export function VoiceModelMenu({
             onSelect(item.name);
           }}
         >
-          <span className="voice-model-menu__name">{item.name}</span>
-          <span className="voice-model-menu__meta">
+          <span className={studio["voice-model-menu__name"]}>{item.name}</span>
+          <span className={studio["voice-model-menu__meta"]}>
             {item.installed ? "Загружена" : "Не загружена"}
           </span>
         </button>
       ))}
-      <p className="voice-model-menu__hint">
+      <p className={studio["voice-model-menu__hint"]}>
         Это влияет только на диктовку в чате. ASR Studio использует отдельную модель.
       </p>
     </div>,

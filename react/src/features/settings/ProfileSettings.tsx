@@ -1,3 +1,8 @@
+import settingsCards from "./SettingsCards.module.css";
+import typography from "./../../shared/Typography.module.css";
+import controls from "../../shared/Controls.module.css";
+import fields from "../../components/Fields.module.css";
+import settingsGroup from "./SettingsGroup.module.css";
 import { Select } from "../../components/Select";
 import type { SettingsPanelProps } from "./types";
 
@@ -17,24 +22,29 @@ export function ProfileSettings({
   ).length;
   return (
     <>
-      <section className="settings-group" data-settings-tab-panel="profile">
-        <div className="settings-group__header">
+      <section
+        className={[settingsGroup["settings-group"]].join(" ")}
+        data-settings-tab-panel="profile"
+      >
+        <div className={[settingsGroup["settings-group__header"]].join(" ")}>
           <div>
-            <p className="eyebrow">{"Профили"}</p>
+            <p className={[typography["eyebrow"]].join(" ")}>{"Профили"}</p>
             <h4>{"Управление профилями"}</h4>
           </div>
         </div>
-        <div className="info-card">
-          <span className="info-card__label">{"Активный профиль"}</span>
+        <div className={[settingsCards["info-card"]].join(" ")}>
+          <span className={[settingsCards["info-card__label"]].join(" ")}>
+            {"Активный профиль"}
+          </span>
           <strong id="activeProfileSummary">
             {text["activeProfileSummary"] ?? <>{"Не выбран"}</>}
           </strong>
         </div>
-        <label className="field">
-          <span className="field__label">{"Профиль"}</span>
+        <label className={[fields["field"]].join(" ")}>
+          <span className={[fields["field__label"]].join(" ")}>{"Профиль"}</span>
           <Select
             id="profileManagementSelect"
-            className="field__control"
+            className={[fields["field__control"]].join(" ")}
             value={String(values["profileManagementSelect"] ?? "")}
             onChange={(event) => onChange("profileManagementSelect", event.target.value)}
           >
@@ -49,10 +59,10 @@ export function ProfileSettings({
             )}
           </Select>
         </label>
-        <div className="button-row">
+        <div className={[controls["button-row"]].join(" ")}>
           {creating ? (
             <button
-              className="button button--primary"
+              className={[controls["button"], controls["button--primary"]].join(" ")}
               id="createProfileButton"
               type="button"
               disabled={!String(values.profileNameInput || "").trim()}
@@ -63,7 +73,7 @@ export function ProfileSettings({
           ) : (
             <>
               <button
-                className="button button--ghost"
+                className={[controls["button"], controls["button--ghost"]].join(" ")}
                 id="saveProfileSystemPromptButton"
                 type="button"
                 disabled={!selected}
@@ -72,7 +82,7 @@ export function ProfileSettings({
                 {"Сохранить профиль"}
               </button>
               <button
-                className="button button--ghost"
+                className={[controls["button"], controls["button--ghost"]].join(" ")}
                 id="deleteProfileButton"
                 type="button"
                 disabled={!selected || profileCount <= 1}
@@ -84,44 +94,43 @@ export function ProfileSettings({
           )}
         </div>
         <label
-          className="field"
+          className={[fields["field"]].join(" ")}
           id="profileNameField"
           hidden={!expanded["profileNameField"]}
-          style={{ display: expanded["profileNameField"] ? undefined : "none" }}
         >
-          <span className="field__label">{"Название нового профиля"}</span>
+          <span className={[fields["field__label"]].join(" ")}>{"Название нового профиля"}</span>
           <input
             id="profileNameInput"
-            className="field__control"
+            className={[fields["field__control"]].join(" ")}
             type="text"
             placeholder="Например: Основной"
             value={String(values["profileNameInput"] ?? "")}
             onChange={(event) => onChange("profileNameInput", event.target.value)}
           />
         </label>
-        <label className="field">
-          <span className="field__label">{"Описание профиля"}</span>
+        <label className={[fields["field"]].join(" ")}>
+          <span className={[fields["field__label"]].join(" ")}>{"Описание профиля"}</span>
           <input
             id="profileDescriptionInput"
-            className="field__control"
+            className={[fields["field__control"]].join(" ")}
             type="text"
             placeholder="Необязательно"
             value={String(values["profileDescriptionInput"] ?? "")}
             onChange={(event) => onChange("profileDescriptionInput", event.target.value)}
           />
         </label>
-        <label className="field">
-          <span className="field__label">{"Системный промпт профиля"}</span>
+        <label className={[fields["field"]].join(" ")}>
+          <span className={[fields["field__label"]].join(" ")}>{"Системный промпт профиля"}</span>
           <textarea
             id="profileSystemPromptInput"
-            className="field__control field__control--textarea"
+            className={[fields["field__control"], fields["field__control--textarea"]].join(" ")}
             rows={5}
             placeholder="Необязательно. Например: отвечай как {придуйма роль/должность/что-то еще}, и/или опирайся на RAG и не выдумывай факты."
             value={String(values["profileSystemPromptInput"] ?? "")}
             onChange={(event) => onChange("profileSystemPromptInput", event.target.value)}
           ></textarea>
         </label>
-        <p className="inline-status" id="profileStatus">
+        <p className={[typography["inline-status"]].join(" ")} id="profileStatus">
           {text["profileStatus"] ?? <></>}
         </p>
       </section>

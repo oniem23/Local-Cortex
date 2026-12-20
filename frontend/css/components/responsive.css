@@ -409,7 +409,6 @@
 
   #settingsBackdrop .button,
   #settingsBackdrop .field__control,
-  #settingsBackdrop .app-select__button,
   #settingsBackdrop .library-toggle,
   #settingsBackdrop .pipeline-settings-toggle {
     min-height: var(--mobile-touch-target);
@@ -423,19 +422,15 @@
   }
 
   #settingsBackdrop .field,
-  #settingsBackdrop .app-select,
-  #settingsBackdrop .field__control,
-  #settingsBackdrop .app-select__button {
+  #settingsBackdrop .field__control {
     min-width: 0;
   }
 
-  #settingsBackdrop .field__control,
-  #settingsBackdrop .app-select__button {
+  #settingsBackdrop .field__control {
     border-radius: 12px;
   }
 
-  #settingsBackdrop .pipeline-stage-row .field__control,
-  #settingsBackdrop .pipeline-stage-row .app-select__button {
+  #settingsBackdrop .pipeline-stage-row .field__control {
     min-height: var(--mobile-touch-target);
   }
 
@@ -656,18 +651,6 @@
   .quick-model-switch--inline {
     margin-left: 0;
     flex: 0 1 clamp(118px, 28vw, 172px);
-  }
-
-  .quick-model-switch--inline .app-select {
-    width: 100%;
-    min-width: 0;
-    max-width: none;
-  }
-
-  .quick-model-switch--inline .app-select__button {
-    min-height: var(--mobile-touch-target);
-    padding: 4px 10px;
-    border-radius: 14px;
   }
 
   .quick-model-switch--inline .quick-model-picker__menu {
@@ -894,19 +877,13 @@
     align-items: stretch;
   }
 
-  #asrToolWindow .asr-studio-toolbar .field,
-  #asrToolWindow .asr-studio-toolbar .app-select,
-  #asrToolWindow .asr-studio-toolbar .app-select__button {
+  #asrToolWindow .asr-studio-toolbar .field {
     width: 100%;
     min-width: 0;
   }
 
   #asrToolWindow .asr-toolbar-actions {
     grid-template-columns: 1fr;
-  }
-
-  #asrToolWindow .asr-studio-toolbar .app-select__button {
-    min-height: var(--mobile-touch-target);
   }
 
   #asrToolWindow .button-row,
@@ -1136,15 +1113,9 @@
     align-items: stretch;
   }
 
-  #ttsToolWindow .tool-toolbar .field,
-  #ttsToolWindow .tool-toolbar .app-select,
-  #ttsToolWindow .tool-toolbar .app-select__button {
+  #ttsToolWindow .tool-toolbar .field {
     width: 100%;
     min-width: 0;
-  }
-
-  #ttsToolWindow .tool-toolbar .app-select__button {
-    min-height: var(--mobile-touch-target);
   }
 
   #ttsToolWindow .inline-status,

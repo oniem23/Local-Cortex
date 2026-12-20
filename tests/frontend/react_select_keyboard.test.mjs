@@ -22,6 +22,10 @@ code = code.replace(
   /from "\.\.\/shared\/popupPosition"/g,
   `from ${JSON.stringify(new URL("../../react/src/shared/popupPosition.ts", import.meta.url).href)}`,
 );
+code = code.replace(
+  'from "./Select.module.css"',
+  `from ${JSON.stringify(moduleUrl("export default new Proxy({}, {get:(_,key)=>key});"))}`,
+);
 const { Select } = await import(moduleUrl(code));
 const nodes = (n) =>
   !n || typeof n !== "object" ? [] : [n, ...[n.props?.children].flat(Infinity).flatMap(nodes)];

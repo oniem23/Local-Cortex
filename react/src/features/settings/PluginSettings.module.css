@@ -1,0 +1,222 @@
+.plugins-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.plugins-summary span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 5px 9px;
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.plugins-list {
+  display: grid;
+  gap: 10px;
+}
+
+.plugin-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: start;
+  padding: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.plugin-card__title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.plugin-card__title-row > div {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.plugin-card__title-row strong {
+  font-size: 14px;
+}
+
+.plugin-card__title-row span:not(.plugin-status) {
+  color: var(--text-soft);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.plugin-status {
+  flex: 0 0 auto;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.plugin-status--enabled {
+  border-color: rgba(74, 222, 128, 0.28);
+  color: #a3dfbf;
+  background: rgba(74, 222, 128, 0.08);
+}
+
+.plugin-status--disabled {
+  border-color: rgba(148, 163, 184, 0.18);
+  color: var(--text-muted);
+}
+
+.plugin-status--untrusted {
+  border-color: rgba(215, 103, 103, 0.26);
+  color: #f0b4b4;
+  background: rgba(215, 103, 103, 0.08);
+}
+
+.plugin-meta-row {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+  min-width: 0;
+}
+
+.plugin-meta-row__label {
+  color: var(--text-soft);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.plugin-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  margin: 0 5px 5px 0;
+  padding: 3px 7px;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-muted);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.plugin-pill--muted {
+  opacity: 0.72;
+}
+
+.plugin-pill--danger {
+  border-color: rgba(215, 103, 103, 0.24);
+  color: #f0b4b4;
+  background: rgba(215, 103, 103, 0.07);
+}
+
+.plugin-doc-link {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.plugin-doc-link:hover,
+.plugin-doc-link:focus-visible {
+  border-color: rgba(124, 92, 255, 0.34);
+  background: rgba(124, 92, 255, 0.1);
+  color: var(--text);
+  outline: none;
+}
+
+.plugin-warning {
+  color: #f0b4b4;
+  font-size: 12px;
+}
+
+.plugin-note {
+  color: var(--text-soft);
+}
+
+body:global(.theme-light) .plugins-summary span,
+body:global(.theme-light) .plugin-card {
+  border-color: rgba(31, 41, 55, 0.08);
+  background: rgba(255, 255, 255, 0.64);
+}
+
+body:global(.theme-light) .plugin-pill {
+  border-color: rgba(31, 41, 55, 0.1);
+  background: rgba(255, 255, 255, 0.58);
+}
+
+@media (max-width: 768px), (max-width: 960px) and (max-height: 480px) {
+  :global(#settingsBackdrop) .plugins-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+    gap: 8px;
+  }
+
+  :global(#settingsBackdrop) .plugins-summary span {
+    min-width: 0;
+    min-height: 36px;
+    overflow-wrap: anywhere;
+  }
+
+  :global(#settingsBackdrop) .plugins-list {
+    gap: 10px;
+  }
+
+  :global(#settingsBackdrop) .plugin-card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 12px;
+    border-radius: 14px;
+  }
+
+  :global(#settingsBackdrop) .plugin-note,
+  :global(#settingsBackdrop) .plugin-warning {
+    overflow-wrap: anywhere;
+  }
+
+  :global(#settingsBackdrop) .plugin-card__title-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  :global(#settingsBackdrop) .plugin-card__title-row strong,
+  :global(#settingsBackdrop) .plugin-card__title-row span:not(.plugin-status) {
+    overflow-wrap: anywhere;
+  }
+
+  :global(#settingsBackdrop) .plugin-status {
+    justify-self: start;
+    min-height: 30px;
+    white-space: normal;
+  }
+
+  :global(#settingsBackdrop) .plugin-meta-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  :global(#settingsBackdrop) .plugin-meta-row > span:last-child {
+    min-width: 0;
+  }
+
+  :global(#settingsBackdrop) .plugin-pill {
+    max-width: 100%;
+    min-height: 28px;
+    white-space: normal;
+    word-break: break-word;
+  }
+
+  :global(#settingsBackdrop) .plugin-doc-link {
+    min-height: var(--mobile-touch-target);
+    padding: 8px 12px;
+  }
+}

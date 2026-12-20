@@ -1,3 +1,5 @@
+import shellStyles from "../../components/WindowShell.module.css";
+import panelStyles from "../settings/SettingsPanel.module.css";
 import { useDialogKeyboard } from "../../shared/useDialogKeyboard";
 import { useId, useLayoutEffect, useRef, type ReactNode } from "react";
 import { WindowShell } from "../../components";
@@ -38,16 +40,19 @@ export function Dialog({
       open={open}
       fullscreen={Boolean(windowKey)}
       app={Boolean(windowKey)}
+      windowKind={windowKey}
       backdropId={backdropId}
       panelRef={panel}
-      className={`${windowKey ? `react-${windowKey}-window` : ""} ${className}`}
+      className={className}
       onClose={onClose}
       onMinimize={windowKey ? onClose : undefined}
     >
       <div
         ref={body}
-        className={windowKey ? "react-tool-body" : "settings-panel__content"}
-        style={windowKey ? { overflow: "auto", flex: 1, minHeight: 0 } : undefined}
+        data-window-content
+        className={
+          windowKey ? shellStyles["react-tool-body"] : panelStyles["settings-panel__content"]
+        }
       >
         {children}
       </div>

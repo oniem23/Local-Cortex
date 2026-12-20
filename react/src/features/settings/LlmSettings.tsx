@@ -1,3 +1,16 @@
+import settingsCards from "./SettingsCards.module.css";
+import typography from "./../../shared/Typography.module.css";
+import controls from "../../shared/Controls.module.css";
+import settingsExtras from "./SettingsExtras.module.css";
+import downloadStyles from "./SettingsDownloads.module.css";
+import installerStyles from "./OllamaInstaller.module.css";
+import modelLibraryStyles from "../model-library/ModelLibrary.module.css";
+import libraryControls from "./LibraryControls.module.css";
+import fields from "../../components/Fields.module.css";
+import keepAlive from "./KeepAlive.module.css";
+import settingsGrid from "./SettingsGrid.module.css";
+import settingsGroup from "./SettingsGroup.module.css";
+import { Switch } from "../../components/Switch";
 import { Select } from "../../components/Select";
 import type { SettingsPanelProps } from "./types";
 
@@ -12,38 +25,54 @@ export function LlmSettings({
 }: SettingsPanelProps) {
   return (
     <>
-      <section className="settings-group" data-settings-tab-panel="models">
-        <div className="settings-group__header">
+      <section
+        className={[settingsGroup["settings-group"]].join(" ")}
+        data-settings-tab-panel="models"
+      >
+        <div className={[settingsGroup["settings-group__header"]].join(" ")}>
           <div>
-            <p className="eyebrow">{"LLM · текст"}</p>
+            <p className={[typography["eyebrow"]].join(" ")}>{"LLM · текст"}</p>
             <h4>{"Модели и параметры LLM"}</h4>
           </div>
         </div>
-        <div className="download-list">{slots.chatDownloads}</div>
-        <label className="field field--checkbox generation-toggle-card">
-          <input
+        <div className={[downloadStyles["download-list"]].join(" ")}>{slots.chatDownloads}</div>
+        <label
+          className={[
+            fields["field"],
+            fields["field--checkbox"],
+            settingsExtras["generation-toggle-card"],
+          ].join(" ")}
+        >
+          <Switch
             id="streamingEnabledToggle"
-            type="checkbox"
+
             aria-describedby="streamingEnabledDescription"
             checked={Boolean(values["streamingEnabledToggle"])}
             onChange={(event) => onChange("streamingEnabledToggle", event.target.checked)}
           />
-          <span className="generation-toggle-card__body">
-            <span className="generation-toggle-card__eyebrow">{"Generation"}</span>
-            <span className="generation-toggle-card__title">{"Стриминг ответов"}</span>
-            <span className="generation-toggle-card__text" id="streamingEnabledDescription">
+          <span className={[settingsExtras["generation-toggle-card__body"]].join(" ")}>
+            <span className={[settingsExtras["generation-toggle-card__eyebrow"]].join(" ")}>
+              {"Generation"}
+            </span>
+            <span className={[settingsExtras["generation-toggle-card__title"]].join(" ")}>
+              {"Стриминг ответов"}
+            </span>
+            <span
+              className={[settingsExtras["generation-toggle-card__text"]].join(" ")}
+              id="streamingEnabledDescription"
+            >
               {"Показывать ответ модели по мере генерации, а не ждать полный результат."}
             </span>
           </span>
         </label>
-        <label className="field field--checkbox">
-          <input
+        <label className={[fields["field"], fields["field--checkbox"]].join(" ")}>
+          <Switch
             id="chatConsoleDiagnosticsToggle"
-            type="checkbox"
+
             checked={Boolean(values["chatConsoleDiagnosticsToggle"])}
             onChange={(event) => onChange("chatConsoleDiagnosticsToggle", event.target.checked)}
           />
-          <span className="field__checkbox-copy">
+          <span className={[fields["field__checkbox-copy"]].join(" ")}>
             <strong>{"Выводить диагностику чата в консоль"}</strong>
             <small>
               {
@@ -52,11 +81,11 @@ export function LlmSettings({
             </small>
           </span>
         </label>
-        <label className="field">
-          <span className="field__label">{"LLM модель"}</span>
+        <label className={[fields["field"]].join(" ")}>
+          <span className={[fields["field__label"]].join(" ")}>{"LLM модель"}</span>
           <Select
             id="llmModelSelect"
-            className="field__control"
+            className={[fields["field__control"]].join(" ")}
             value={String(values["llmModelSelect"] ?? "")}
             onChange={(event) => onChange("llmModelSelect", event.target.value)}
           >
@@ -71,9 +100,9 @@ export function LlmSettings({
             )}
           </Select>
         </label>
-        <div className="button-row">
+        <div className={[controls["button-row"]].join(" ")}>
           <button
-            className="button button--ghost"
+            className={[controls["button"], controls["button--ghost"]].join(" ")}
             id="refreshModelsButton"
             type="button"
             onClick={() => onAction("refreshModelsButton")}
@@ -81,7 +110,7 @@ export function LlmSettings({
             {"Обновить список"}
           </button>
           <button
-            className="button button--ghost"
+            className={[controls["button"], controls["button--ghost"]].join(" ")}
             id="deleteModelButton"
             disabled={!expanded.selectedModelInstalled}
             type="button"
@@ -90,49 +119,56 @@ export function LlmSettings({
             {"Удалить текущую"}
           </button>
         </div>
-        <div className="chip-list" id="recommendedModels"></div>
-        <div className="library-block">
+        <div className={[settingsCards["chip-list"]].join(" ")} id="recommendedModels"></div>
+        <div className={[libraryControls["library-block"]].join(" ")}>
           <button
-            className="library-toggle"
+            className={[libraryControls["library-toggle"]].join(" ")}
             id="chatLibraryToggle"
             type="button"
             aria-expanded={Boolean(expanded["chatLibraryPanel"])}
             aria-controls="chatLibraryPanel"
             onClick={() => onAction("chatLibraryToggle")}
           >
-            <span className="library-toggle__copy">
-              <span className="library-toggle__title">{"Библиотека LLM-моделей"}</span>
-              <span className="library-toggle__meta" id="chatLibraryMeta">
+            <span className={[libraryControls["library-toggle__copy"]].join(" ")}>
+              <span className={[libraryControls["library-toggle__title"]].join(" ")}>
+                {"Библиотека LLM-моделей"}
+              </span>
+              <span
+                className={[libraryControls["library-toggle__meta"]].join(" ")}
+                id="chatLibraryMeta"
+              >
                 {text["chatLibraryMeta"] ?? <>{"Свернуто"}</>}
               </span>
             </span>
-            <span className="library-toggle__icon" aria-hidden="true">
+            <span
+              className={[libraryControls["library-toggle__icon"]].join(" ")}
+              aria-hidden="true"
+            >
               {"⌄"}
             </span>
           </button>
           <div
-            className="library-panel"
+            className={[libraryControls["library-panel"]].join(" ")}
             id="chatLibraryPanel"
             hidden={!expanded["chatLibraryPanel"]}
-            style={{ display: expanded["chatLibraryPanel"] ? undefined : "none" }}
           >
-            <div className="model-library" id="chatModelLibrary">
+            <div className={modelLibraryStyles["model-library"]} id="chatModelLibrary">
               {slots["chatModelLibrary"]}
             </div>
           </div>
         </div>
-        <div className="info-card">
-          <span className="info-card__label">{"Применяется к"}</span>
+        <div className={[settingsCards["info-card"]].join(" ")}>
+          <span className={[settingsCards["info-card__label"]].join(" ")}>{"Применяется к"}</span>
           <strong id="modelSettingsSummary">
             {text["modelSettingsSummary"] ?? <>{"Профиль и модель не выбраны"}</>}
           </strong>
         </div>
-        <div className="settings-grid">
-          <label className="field">
-            <span className="field__label">{"Temperature"}</span>
+        <div className={[settingsGrid["settings-grid"]].join(" ")}>
+          <label className={[fields["field"]].join(" ")}>
+            <span className={[fields["field__label"]].join(" ")}>{"Temperature"}</span>
             <input
               id="temperatureInput"
-              className="field__control"
+              className={[fields["field__control"]].join(" ")}
               type="number"
               min="0"
               max="2"
@@ -142,11 +178,13 @@ export function LlmSettings({
               onChange={(event) => onChange("temperatureInput", event.target.value)}
             />
           </label>
-          <label className="field">
-            <span className="field__label">{"История чата, пар сообщений"}</span>
+          <label className={[fields["field"]].join(" ")}>
+            <span className={[fields["field__label"]].join(" ")}>
+              {"История чата, пар сообщений"}
+            </span>
             <input
               id="memTurnsInput"
-              className="field__control"
+              className={[fields["field__control"]].join(" ")}
               type="number"
               min="0"
               max="100"
@@ -155,17 +193,17 @@ export function LlmSettings({
               value={String(values["memTurnsInput"] ?? "")}
               onChange={(event) => onChange("memTurnsInput", event.target.value)}
             />
-            <span className="field__description">
+            <span className={[fields["field__description"]].join(" ")}>
               {
                 "Только текущий чат. Одна пара — сообщение пользователя и завершённый ответ ассистента; 0 отключает историю."
               }
             </span>
           </label>
-          <label className="field">
-            <span className="field__label">{"Output tokens"}</span>
+          <label className={[fields["field"]].join(" ")}>
+            <span className={[fields["field__label"]].join(" ")}>{"Output tokens"}</span>
             <input
               id="maxTokensInput"
-              className="field__control"
+              className={[fields["field__control"]].join(" ")}
               type="number"
               min="1"
               step="1"
@@ -175,15 +213,16 @@ export function LlmSettings({
             />
           </label>
           <label
-            className="field"
+            className={[fields["field"]].join(" ")}
             id="ollamaThinkField"
             hidden={!expanded["ollamaThinkField"]}
-            style={{ display: expanded["ollamaThinkField"] ? undefined : "none" }}
           >
-            <span className="field__label">{"Thinking — режим / уровень"}</span>
+            <span className={[fields["field__label"]].join(" ")}>
+              {"Thinking — режим / уровень"}
+            </span>
             <Select
               id="ollamaThinkSelect"
-              className="field__control"
+              className={[fields["field__control"]].join(" ")}
               aria-describedby="ollamaThinkDescription"
               value={String(values["ollamaThinkSelect"] ?? "")}
               onChange={(event) => onChange("ollamaThinkSelect", event.target.value)}
@@ -198,17 +237,17 @@ export function LlmSettings({
                 <></>
               )}
             </Select>
-            <span className="field__description" id="ollamaThinkDescription">
+            <span className={[fields["field__description"]].join(" ")} id="ollamaThinkDescription">
               {
                 "Режим рассуждения модели, не видимость trace. Auto использует значение Ollama по умолчанию. Trace открывается отдельно через >_ у ответа."
               }
             </span>
           </label>
-          <label className="field">
-            <span className="field__label">{"Thinking tokens"}</span>
+          <label className={[fields["field"]].join(" ")}>
+            <span className={[fields["field__label"]].join(" ")}>{"Thinking tokens"}</span>
             <input
               id="thinkingTokensInput"
-              className="field__control"
+              className={[fields["field__control"]].join(" ")}
               type="number"
               min="2048"
               max="32768"
@@ -217,17 +256,17 @@ export function LlmSettings({
               value={String(values["thinkingTokensInput"] ?? "")}
               onChange={(event) => onChange("thinkingTokensInput", event.target.value)}
             />
-            <span className="field__description">
+            <span className={[fields["field__description"]].join(" ")}>
               {
                 "По умолчанию 4096, минимум 2048. Output tokens — отдельный лимит финального ответа."
               }
             </span>
           </label>
-          <label className="field">
-            <span className="field__label">{"Макс. токенов контекста"}</span>
+          <label className={[fields["field"]].join(" ")}>
+            <span className={[fields["field__label"]].join(" ")}>{"Макс. токенов контекста"}</span>
             <input
               id="numCtxInput"
-              className="field__control"
+              className={[fields["field__control"]].join(" ")}
               type="number"
               min="1"
               step="1"
@@ -236,12 +275,14 @@ export function LlmSettings({
               onChange={(event) => onChange("numCtxInput", event.target.value)}
             />
           </label>
-          <label className="field">
-            <span className="field__label">{"Override удержания модели"}</span>
-            <span className="keep-alive-control">
+          <label className={[fields["field"]].join(" ")}>
+            <span className={[fields["field__label"]].join(" ")}>
+              {"Override удержания модели"}
+            </span>
+            <span data-keep-alive-control className={[keepAlive["keep-alive-control"]].join(" ")}>
               <input
                 id="ollamaKeepAliveInput"
-                className="field__control"
+                className={[fields["field__control"]].join(" ")}
                 type="number"
                 min="0"
                 step="1"
@@ -251,7 +292,7 @@ export function LlmSettings({
               />
               <Select
                 id="ollamaKeepAliveUnitSelect"
-                className="field__control"
+                className={[fields["field__control"]].join(" ")}
                 value={String(values["ollamaKeepAliveUnitSelect"] ?? "")}
                 onChange={(event) => onChange("ollamaKeepAliveUnitSelect", event.target.value)}
               >
@@ -272,20 +313,24 @@ export function LlmSettings({
             </span>
           </label>
         </div>
-        <div className="info-card">
-          <span className="info-card__label">{"Resident-модели Ollama"}</span>
+        <div className={[settingsCards["info-card"]].join(" ")}>
+          <span className={[settingsCards["info-card__label"]].join(" ")}>
+            {"Resident-модели Ollama"}
+          </span>
           <strong>
             {
               "Лимит применяется только к target-моделям localCortex. Router qwen3:0.6b живёт отдельно."
             }
           </strong>
         </div>
-        <div className="settings-grid">
-          <label className="field">
-            <span className="field__label">{"Максимум target-моделей в памяти"}</span>
+        <div className={[settingsGrid["settings-grid"]].join(" ")}>
+          <label className={[fields["field"]].join(" ")}>
+            <span className={[fields["field__label"]].join(" ")}>
+              {"Максимум target-моделей в памяти"}
+            </span>
             <Select
               id="maxResidentTargetModelsSelect"
-              className="field__control"
+              className={[fields["field__control"]].join(" ")}
               value={String(values["maxResidentTargetModelsSelect"] ?? "")}
               onChange={(event) => onChange("maxResidentTargetModelsSelect", event.target.value)}
             >
@@ -306,39 +351,39 @@ export function LlmSettings({
               )}
             </Select>
           </label>
-          <label className="field field--checkbox">
-            <input
+          <label className={[fields["field"], fields["field--checkbox"]].join(" ")}>
+            <Switch
               id="allowLightWithHeavyToggle"
-              type="checkbox"
+
               checked={Boolean(values["allowLightWithHeavyToggle"])}
               onChange={(event) => onChange("allowLightWithHeavyToggle", event.target.checked)}
             />
             <span>{"Разрешить light рядом с heavy"}</span>
           </label>
-          <label className="field field--checkbox">
-            <input
+          <label className={[fields["field"], fields["field--checkbox"]].join(" ")}>
+            <Switch
               id="singleLargeTargetModelToggle"
-              type="checkbox"
+
               checked={Boolean(values["singleLargeTargetModelToggle"])}
               onChange={(event) => onChange("singleLargeTargetModelToggle", event.target.checked)}
             />
             <span>{"Одна medium/code/heavy модель в памяти"}</span>
           </label>
-          <label className="field field--checkbox">
-            <input
+          <label className={[fields["field"], fields["field--checkbox"]].join(" ")}>
+            <Switch
               id="preloadManualSelectToggle"
-              type="checkbox"
+
               checked={Boolean(values["preloadManualSelectToggle"])}
               onChange={(event) => onChange("preloadManualSelectToggle", event.target.checked)}
             />
             <span>{"Preload модели при ручном выборе"}</span>
           </label>
-          <label className="field">
-            <span className="field__label">{"Auto target keep_alive"}</span>
-            <span className="keep-alive-control">
+          <label className={[fields["field"]].join(" ")}>
+            <span className={[fields["field__label"]].join(" ")}>{"Auto target keep_alive"}</span>
+            <span data-keep-alive-control className={[keepAlive["keep-alive-control"]].join(" ")}>
               <input
                 id="autoTargetKeepAliveInput"
-                className="field__control"
+                className={[fields["field__control"]].join(" ")}
                 type="number"
                 min="0"
                 step="1"
@@ -348,7 +393,7 @@ export function LlmSettings({
               />
               <Select
                 id="autoTargetKeepAliveUnitSelect"
-                className="field__control"
+                className={[fields["field__control"]].join(" ")}
                 value={String(values["autoTargetKeepAliveUnitSelect"] ?? "")}
                 onChange={(event) => onChange("autoTargetKeepAliveUnitSelect", event.target.value)}
               >
@@ -368,12 +413,12 @@ export function LlmSettings({
               </Select>
             </span>
           </label>
-          <label className="field">
-            <span className="field__label">{"Manual keep_alive"}</span>
-            <span className="keep-alive-control">
+          <label className={[fields["field"]].join(" ")}>
+            <span className={[fields["field__label"]].join(" ")}>{"Manual keep_alive"}</span>
+            <span data-keep-alive-control className={[keepAlive["keep-alive-control"]].join(" ")}>
               <input
                 id="manualKeepAliveInput"
-                className="field__control"
+                className={[fields["field__control"]].join(" ")}
                 type="number"
                 min="0"
                 step="1"
@@ -383,7 +428,7 @@ export function LlmSettings({
               />
               <Select
                 id="manualKeepAliveUnitSelect"
-                className="field__control"
+                className={[fields["field__control"]].join(" ")}
                 value={String(values["manualKeepAliveUnitSelect"] ?? "")}
                 onChange={(event) => onChange("manualKeepAliveUnitSelect", event.target.value)}
               >
@@ -403,12 +448,12 @@ export function LlmSettings({
               </Select>
             </span>
           </label>
-          <label className="field">
-            <span className="field__label">{"Code keep_alive"}</span>
-            <span className="keep-alive-control">
+          <label className={[fields["field"]].join(" ")}>
+            <span className={[fields["field__label"]].join(" ")}>{"Code keep_alive"}</span>
+            <span data-keep-alive-control className={[keepAlive["keep-alive-control"]].join(" ")}>
               <input
                 id="codeKeepAliveInput"
-                className="field__control"
+                className={[fields["field__control"]].join(" ")}
                 type="number"
                 min="0"
                 step="1"
@@ -418,7 +463,7 @@ export function LlmSettings({
               />
               <Select
                 id="codeKeepAliveUnitSelect"
-                className="field__control"
+                className={[fields["field__control"]].join(" ")}
                 value={String(values["codeKeepAliveUnitSelect"] ?? "")}
                 onChange={(event) => onChange("codeKeepAliveUnitSelect", event.target.value)}
               >
@@ -438,12 +483,12 @@ export function LlmSettings({
               </Select>
             </span>
           </label>
-          <label className="field">
-            <span className="field__label">{"Heavy keep_alive"}</span>
-            <span className="keep-alive-control">
+          <label className={[fields["field"]].join(" ")}>
+            <span className={[fields["field__label"]].join(" ")}>{"Heavy keep_alive"}</span>
+            <span data-keep-alive-control className={[keepAlive["keep-alive-control"]].join(" ")}>
               <input
                 id="heavyKeepAliveInput"
-                className="field__control"
+                className={[fields["field__control"]].join(" ")}
                 type="number"
                 min="0"
                 step="1"
@@ -453,7 +498,7 @@ export function LlmSettings({
               />
               <Select
                 id="heavyKeepAliveUnitSelect"
-                className="field__control"
+                className={[fields["field__control"]].join(" ")}
                 value={String(values["heavyKeepAliveUnitSelect"] ?? "")}
                 onChange={(event) => onChange("heavyKeepAliveUnitSelect", event.target.value)}
               >
@@ -473,12 +518,12 @@ export function LlmSettings({
               </Select>
             </span>
           </label>
-          <label className="field">
-            <span className="field__label">{"Router keep_alive"}</span>
-            <span className="keep-alive-control">
+          <label className={[fields["field"]].join(" ")}>
+            <span className={[fields["field__label"]].join(" ")}>{"Router keep_alive"}</span>
+            <span data-keep-alive-control className={[keepAlive["keep-alive-control"]].join(" ")}>
               <input
                 id="routerKeepAliveInput"
-                className="field__control"
+                className={[fields["field__control"]].join(" ")}
                 type="number"
                 min="0"
                 step="1"
@@ -488,7 +533,7 @@ export function LlmSettings({
               />
               <Select
                 id="routerKeepAliveUnitSelect"
-                className="field__control"
+                className={[fields["field__control"]].join(" ")}
                 value={String(values["routerKeepAliveUnitSelect"] ?? "")}
                 onChange={(event) => onChange("routerKeepAliveUnitSelect", event.target.value)}
               >
@@ -508,14 +553,14 @@ export function LlmSettings({
               </Select>
             </span>
           </label>
-          <label className="field field--checkbox">
-            <input
+          <label className={[fields["field"], fields["field--checkbox"]].join(" ")}>
+            <Switch
               id="showRouterThinkingToggle"
-              type="checkbox"
+
               checked={Boolean(values["showRouterThinkingToggle"])}
               onChange={(event) => onChange("showRouterThinkingToggle", event.target.checked)}
             />
-            <span className="field__checkbox-copy">
+            <span className={[fields["field__checkbox-copy"]].join(" ")}>
               <span>{"Показывать Thinking у Auto / Smart Router"}</span>
               <small>
                 {"На главном экране добавляет switch для router в меню выбора моделей."}
@@ -523,9 +568,9 @@ export function LlmSettings({
             </span>
           </label>
         </div>
-        <div className="residency-help-row">
+        <div className={[settingsExtras["residency-help-row"]].join(" ")}>
           <button
-            className="model-info-button residency-help-button"
+            className={["model-info-button", settingsExtras["residency-help-button"]].join(" ")}
             type="button"
             aria-label="Инструкция по настройке resident-моделей"
             data-tooltip="Рекомендация для MacBook Pro 16GB:\n- Максимум target-моделей: 1.\n- При ручном выборе новая target-модель выгружает предыдущую.\n- Manual keep_alive: минимум 5 минут.\n- Auto target keep_alive: 4–6 минут, если часто продолжаете диалог.\n- Router qwen3:0.6b: 2 минуты, в лимит target-моделей не входит.\n- Preload включайте только если хотите загружать модель сразу при ручном выборе."
@@ -533,9 +578,9 @@ export function LlmSettings({
             {"?"}
           </button>
         </div>
-        <div className="button-row">
+        <div className={[controls["button-row"]].join(" ")}>
           <button
-            className="button button--primary"
+            className={[controls["button"], controls["button--primary"]].join(" ")}
             id="saveModelSettingsButton"
             disabled={!expanded.modelSettingsReady}
             type="button"
@@ -544,7 +589,7 @@ export function LlmSettings({
             {"Сохранить"}
           </button>
           <button
-            className="button button--ghost"
+            className={[controls["button"], controls["button--ghost"]].join(" ")}
             id="resetModelSettingsButton"
             disabled={!expanded.modelSettingsReady}
             type="button"
@@ -553,23 +598,36 @@ export function LlmSettings({
             {"Сбросить к умолчанию"}
           </button>
         </div>
-        <p className="inline-status" id="modelSettingsStatus">
+        <p className={[typography["inline-status"]].join(" ")} id="modelSettingsStatus">
           {text["modelSettingsStatus"] ?? <></>}
         </p>
-        <details className="ollama-installer">
-          <summary className="ollama-installer__summary" id="ollamaInstallerTitle">
+        <details data-ollama-installer className={[installerStyles["ollama-installer"]].join(" ")}>
+          <summary
+            className={[installerStyles["ollama-installer__summary"]].join(" ")}
+            id="ollamaInstallerTitle"
+          >
             <span>
-              <span className="eyebrow">{"Установка · Только Ollama LLM"}</span>
-              <span className="ollama-installer__title">{"Добавить чат-модель"}</span>
+              <span className={[typography["eyebrow"]].join(" ")}>
+                {"Установка · Только Ollama LLM"}
+              </span>
+              <span className={[installerStyles["ollama-installer__title"]].join(" ")}>
+                {"Добавить чат-модель"}
+              </span>
             </span>
-            <span className="subtle" id="ollamaInstallerActivity" aria-live="polite"></span>
+            <span
+              className={[typography["subtle"]].join(" ")}
+              id="ollamaInstallerActivity"
+              aria-live="polite"
+            ></span>
           </summary>
-          <div className="ollama-installer__content">
-            <label className="field" htmlFor="downloadModelInput">
-              <span className="field__label">{"Имя модели или команда установки Ollama"}</span>
+          <div className={[installerStyles["ollama-installer__content"]].join(" ")}>
+            <label className={[fields["field"]].join(" ")} htmlFor="downloadModelInput">
+              <span className={[fields["field__label"]].join(" ")}>
+                {"Имя модели или команда установки Ollama"}
+              </span>
               <textarea
                 id="downloadModelInput"
-                className="field__control"
+                className={[fields["field__control"]].join(" ")}
                 rows={3}
                 maxLength={1024}
                 spellCheck={false}
@@ -579,14 +637,14 @@ export function LlmSettings({
                 onChange={(event) => onChange("downloadModelInput", event.target.value)}
               ></textarea>
             </label>
-            <p className="subtle" id="ollamaInstallerHelp">
+            <p className={[typography["subtle"]].join(" ")} id="ollamaInstallerHelp">
               {
                 "Укажите имя модели или команду ollama pull <модель>. Команду ollama run добавлять не нужно; если она есть во вставленном блоке, установщик её проигнорирует. После загрузки совместимая chat-модель появится в общем списке — выберите её вручную. LLM и Vision используют общее хранилище Ollama. Другие команды и shell-скрипты не поддерживаются."
               }
             </p>
-            <div className="button-row">
+            <div className={[controls["button-row"]].join(" ")}>
               <button
-                className="button button--primary"
+                className={[controls["button"], controls["button--primary"]].join(" ")}
                 id="downloadModelButton"
                 type="button"
                 onClick={() => onAction("downloadModelButton")}
@@ -594,11 +652,15 @@ export function LlmSettings({
                 {"Скачать модель"}
               </button>
             </div>
-            <p className="inline-status" id="ollamaInstallerStatus" role="status">
+            <p
+              className={[typography["inline-status"]].join(" ")}
+              id="ollamaInstallerStatus"
+              role="status"
+            >
               {text["ollamaInstallerStatus"] ?? <></>}
             </p>
             <div
-              className="ollama-installer__downloads"
+              className={[installerStyles["ollama-installer__downloads"]].join(" ")}
               id="ollamaInstallerDownloads"
               aria-label="Загрузки Ollama"
             >

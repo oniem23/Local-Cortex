@@ -1,3 +1,7 @@
+import typography from "../../shared/Typography.module.css";
+import controls from "../../shared/Controls.module.css";
+import studio from "./OcrTool.module.css";
+import fields from "../../components/Fields.module.css";
 import { FilePicker } from "../../components/FilePicker";
 import { useRef, useState, useEffect } from "react";
 import { request } from "../../shared/api";
@@ -50,9 +54,9 @@ export function OcrTool({ onTextReady, onSendText }: TextToolProps) {
     }
   }
   return (
-    <div className="ocr-panel__content">
-      <label className="field">
-        <span className="field__label">Изображение</span>
+    <div className={studio["ocr-panel__content"]}>
+      <label className={fields["field"]}>
+        <span className={fields["field__label"]}>Изображение</span>
         <FilePicker
           buttonLabel="Выбрать изображение"
           accept="image/*"
@@ -63,41 +67,48 @@ export function OcrTool({ onTextReady, onSendText }: TextToolProps) {
           }}
         />
       </label>
-      {fileName && <p className="subtle">Файл: {fileName}</p>}
-      <p className="inline-status" role="status">
+      {fileName && <p className={typography["subtle"]}>Файл: {fileName}</p>}
+      <p className={typography["inline-status"]} role="status">
         {status}
       </p>
-      <label className="ocr-editor">
-        <span className="field__label">Текст OCR</span>
+      <label className={studio["ocr-editor"]}>
+        <span className={fields["field__label"]}>Текст OCR</span>
         <textarea
-          className="tool-textarea"
+          className={studio["tool-textarea"]}
           rows={12}
           value={text}
           onChange={(event) => setText(event.target.value)}
         />
       </label>
-      <div className="button-row">
+      <div data-control="button-row" className={controls["button-row"]}>
         {busy && (
-          <button className="button button--ghost" onClick={stopWaiting}>
+          <button
+            data-control="button"
+            className={controls["button"] + " " + controls["button--ghost"]}
+            onClick={stopWaiting}
+          >
             Прекратить ожидание
           </button>
         )}
         <button
-          className="button button--primary"
+          data-control="button"
+          className={controls["button"] + " " + controls["button--primary"]}
           disabled={busy || !text.trim() || !onTextReady}
           onClick={() => onTextReady?.(text.trim())}
         >
           Вставить в промпт
         </button>
         <button
-          className="button button--ghost"
+          data-control="button"
+          className={controls["button"] + " " + controls["button--ghost"]}
           disabled={busy || !text.trim() || !onSendText}
           onClick={() => onSendText?.(text.trim())}
         >
           Отправить в чат
         </button>
         <button
-          className="button button--ghost"
+          data-control="button"
+          className={controls["button"] + " " + controls["button--ghost"]}
           disabled={busy}
           onClick={() => {
             setText("");

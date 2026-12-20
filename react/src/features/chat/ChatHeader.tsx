@@ -1,3 +1,6 @@
+import controls from "../../shared/Controls.module.css";
+import fields from "../../components/Fields.module.css";
+import styles from "./ChatHeader.module.css";
 import { Select } from "../../components/Select";
 import type { ReactNode } from "react";
 import type { ModelEntry, Theme } from "../../shared/types";
@@ -38,10 +41,10 @@ export function ChatHeader({
   onSettingsOpen,
 }: ChatHeaderProps) {
   return (
-    <header className="topbar react-topbar">
-      <div className="topbar__main">
+    <header className={styles["topbar"] + " " + styles["react-topbar"]}>
+      <div className={styles["topbar__main"]}>
         <button
-          className="icon-button"
+          className={styles["icon-button"]}
           id="toggleSidebarButton"
           type="button"
           aria-label="Открыть список диалогов"
@@ -53,16 +56,19 @@ export function ChatHeader({
           <span />
           <span />
         </button>
-        <div className="topbar__titles">
-          <div className="topbar__row">
+        <div className={styles["topbar__titles"]}>
+          <div className={styles["topbar__row"]}>
             <h2>{title}</h2>
-            <span className="status-pill">{connectionStatus}</span>
+            <span className={styles["status-pill"]}>{connectionStatus}</span>
             {thinkingControl}
-            <label className="quick-model-switch react-model-switch">
-              <span className="quick-model-switch__label">Модель</span>
+            <label
+              data-model-switch
+              className={styles["quick-model-switch"] + " " + styles["react-model-switch"]}
+            >
+              <span className={styles["quick-model-switch__label"]}>Модель</span>
               <Select
                 aria-label="Модель чата"
-                className="field__control react-model-select"
+                className={fields["field__control"] + " " + styles["react-model-select"]}
                 value={selectedModel}
                 disabled={busy}
                 onChange={(event) => onModelChange(event.target.value)}
@@ -81,18 +87,30 @@ export function ChatHeader({
             </label>
           </div>
           {contextText && (
-            <div className="topbar__meta">
-              <p className="subtle">{contextText}</p>
-              <button className="context-clear-button" type="button" onClick={onClearContext}>
+            <div className={styles["topbar__meta"]}>
+              <p className={styles["subtle"]}>{contextText}</p>
+              <button
+                className={styles["context-clear-button"]}
+                type="button"
+                onClick={onClearContext}
+              >
                 Удалить context
               </button>
             </div>
           )}
         </div>
       </div>
-      <div className="topbar__actions">
+      <div data-topbar-actions className={styles["topbar__actions"]}>
         <button
-          className="button button--ghost topbar-icon-button"
+          data-control="button"
+          data-topbar-icon
+          className={
+            controls["button"] +
+            " " +
+            controls["button--ghost"] +
+            " " +
+            styles["topbar-icon-button"]
+          }
           type="button"
           aria-label="Открыть RAG"
           onClick={onRagOpen}
@@ -100,7 +118,8 @@ export function ChatHeader({
           RAG
         </button>
         <button
-          className={`button button--ghost theme-toggle-button theme-toggle-button--${theme}`}
+          data-control="button"
+          className={`${controls["button"]} ${controls["button--ghost"]} ${styles["theme-toggle-button"]} ${styles[`theme-toggle-button--${theme}`] || ""}`}
           type="button"
           aria-pressed={theme === "light"}
           aria-label={theme === "light" ? "Включить тёмную тему" : "Включить светлую тему"}
@@ -108,7 +127,9 @@ export function ChatHeader({
           onClick={onThemeToggle}
         >
           <svg
-            className="theme-toggle-button__icon theme-toggle-button__icon--sun"
+            className={
+              styles["theme-toggle-button__icon"] + " " + styles["theme-toggle-button__icon--sun"]
+            }
             viewBox="0 0 24 24"
             aria-hidden="true"
           >
@@ -116,7 +137,9 @@ export function ChatHeader({
             <path d="M12 2.75v2.1M12 19.15v2.1M4.85 4.85l1.48 1.48M17.67 17.67l1.48 1.48M2.75 12h2.1M19.15 12h2.1M4.85 19.15l1.48-1.48M17.67 6.33l1.48-1.48" />
           </svg>
           <svg
-            className="theme-toggle-button__icon theme-toggle-button__icon--moon"
+            className={
+              styles["theme-toggle-button__icon"] + " " + styles["theme-toggle-button__icon--moon"]
+            }
             viewBox="0 0 24 24"
             aria-hidden="true"
           >
@@ -124,18 +147,32 @@ export function ChatHeader({
           </svg>
         </button>
         <button
-          className="button button--ghost topbar-icon-button settings-icon-button"
+          data-control="button"
+          data-topbar-icon
+          className={
+            controls["button"] +
+            " " +
+            controls["button--ghost"] +
+            " " +
+            styles["topbar-icon-button"] +
+            " " +
+            styles["settings-icon-button"]
+          }
           type="button"
           aria-label="Открыть настройки"
           title="Открыть настройки"
           disabled={!onSettingsOpen}
           onClick={onSettingsOpen}
         >
-          <svg className="topbar-icon-button__icon" viewBox="0 0 24 24" aria-hidden="true">
+          <svg
+            className={styles["topbar-icon-button__icon"]}
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
             <path d="M5 5.5h14M5 12h14M5 18.5h14" />
-            <circle className="settings-slider-knob" cx="15" cy="5.5" r="2.25" />
-            <circle className="settings-slider-knob" cx="10.5" cy="12" r="2.25" />
-            <circle className="settings-slider-knob" cx="8.5" cy="18.5" r="2.25" />
+            <circle className={styles["settings-slider-knob"]} cx="15" cy="5.5" r="2.25" />
+            <circle className={styles["settings-slider-knob"]} cx="10.5" cy="12" r="2.25" />
+            <circle className={styles["settings-slider-knob"]} cx="8.5" cy="18.5" r="2.25" />
           </svg>
         </button>
       </div>

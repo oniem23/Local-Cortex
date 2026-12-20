@@ -1,3 +1,5 @@
+import controls from "../../shared/Controls.module.css";
+import settingsExtras from "./SettingsExtras.module.css";
 import { useRef } from "react";
 export interface McpTechnicalServer {
   name: string;
@@ -13,7 +15,7 @@ export function McpTechnicalDetails({ server }: { server: McpTechnicalServer }) 
   return (
     <>
       <button
-        className="button button--ghost"
+        className={[controls["button"], controls["button--ghost"]].join(" ")}
         type="button"
         aria-haspopup="dialog"
         onClick={() => dialog.current?.showModal()}
@@ -22,14 +24,14 @@ export function McpTechnicalDetails({ server }: { server: McpTechnicalServer }) 
       </button>
       <dialog
         ref={dialog}
-        className="mcp-technical-dialog"
+        className={[settingsExtras["mcp-technical-dialog"]].join(" ")}
         aria-label={`Техническая информация MCP-сервера ${server.name}`}
         onKeyDown={(event) => event.stopPropagation()}
       >
-        <header className="mcp-technical-dialog__header">
+        <header className={[settingsExtras["mcp-technical-dialog__header"]].join(" ")}>
           <h3>Техническая информация</h3>
           <button
-            className="button button--ghost"
+            className={[controls["button"], controls["button--ghost"]].join(" ")}
             type="button"
             onClick={() => dialog.current?.close()}
           >

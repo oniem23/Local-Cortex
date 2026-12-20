@@ -1,0 +1,33 @@
+.root {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  color: var(--text);
+}
+.control {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  accent-color: var(--accent-primary);
+}
+.root:has(input:disabled) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.root > input.control {
+  appearance: auto;
+  -webkit-appearance: checkbox;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  margin: 0;
+  border-radius: 3px;
+  box-shadow: none;
+  background: initial;
+}
+.root > input.control::before,
+.root > input.control::after {
+  content: none;
+}

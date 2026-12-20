@@ -1,5 +1,32 @@
 # Web UI
 
+## Владение стилями React (2026-12-20)
+
+`react/src/main.tsx` подключает только глобальные `styles/tokens.css`
+(переменные и theme tokens) и `styles/base.css` (reset, document, native defaults).
+Компоненты и feature screens импортируют соседние `*.module.css`;
+`shared/Controls.module.css` и `Typography.module.css` задают общие правила,
+`components/Fields.module.css` — поля. Cross-module классы импортируются через
+`@value`; контекст контейнера задают явные data attributes и стабильные host IDs.
+`:global` разрешён для document theme и host IDs, не для legacy class names.
+`react/src/styles.css` удалён, `frontend/css/style.css` React не импортирует.
+Legacy assets обслуживают отдельный fallback и не определяют React cascade.
+Нативные action consumers ещё существуют: их замена общим Button — отдельный A03.
+`shared/richText.ts` адаптирует классы HTML из formatter к `RichText.module.css`
+для чата и результатов RAG; formatter по-прежнему экранирует пользовательский текст
+и регистрирует code blocks для копирования.
+Динамические style props (popup position, progress, вычисленная геометрия)
+не относятся к статическому CSS и остаются в контроллерах компонентов.
+
+`react_style_ownership.test.mjs` компилирует реальные CSS Modules и проверяет
+ссылки JSX на классы, разрешённые global boundaries и импорты stylesheet.
+Это дополняет браузерные проверки и не подтверждает работу реальных движков.
+
+Analytics filters: «Сбросить фильтры» очищает выбранный профиль и обе даты,
+возвращает область «Всё приложение»/«За весь период» и запускает загрузку без
+profile/date query parameters. Кнопка неактивна, если фильтры уже пусты.
+Выбранный раздел детализации при сбросе сохраняется.
+
 UI-библиотека (2026-12-19): public exports в react/src/components/index.ts,
 каталог, контракты и примеры — react/src/components/README.md. WindowShell
 подключён к Dialog (ASR/TTS) и SettingsDialog; SidebarPanel — к главному sidebar
@@ -481,7 +508,7 @@ RAG API reindex poll/profile status и обязательный session_id conte
 
 Описание ниже относится к legacy-интерфейсу.
 
-## Активный frontend
+## Legacy frontend (историческая структура)
 
 FastAPI отдаёт статические assets из `frontend/`.
 
@@ -696,3 +723,54 @@ Auto planner selection uses bounded loopback Ollama /api/tags and /api/show meta
 `js/model-catalog.js` загружает общий инвентарь Ollama и координирует представления. `js/llm-models.js` отвечает за выбор текстовой LLM и thinking, `js/vision-models.js` — за Vision-каталог, `js/model-runtime.js` — за общие runtime-метаданные. ASR-модели остаются в `js/asr-models.js`, TTS-голоса — в `js/tts-library.js`. Настройки имеют отдельные HTML-фрагменты `settings-llm.html`, `settings-vision.html`, `settings-asr.html`, `settings-tts.html` в `frontend/partials/`.
 
 Это разделение ответственности в коде и интерфейсе; физическое хранилище Ollama для LLM и Vision остаётся общим.
+
+Shared React Button использует собственный Button.module.css без legacy button-классов. Остальные потребители native кнопок ещё переводятся; это не завершение миграции контролов.
+
+Boolean preferences React используют общий Switch (native checkbox с role=switch); выбор элементов — Checkbox. Глобальное legacy-правило switch для всех checkbox удалено. Browser-проверка этого этапа пока не завершена.
+
+A05, первый этап: App.tsx компонует useAppController и ApplicationView. State/effects/API actions перенесены в controller без изменения последовательности hooks. В ApplicationView пока остаются inline event callbacks; дальнейшее разделение продолжается. Build passed, React130/130; реальные generation/reconnect/profile-switch сценарии после переноса не проверены. Chrome DevTools недоступен: macOS EPERM при чтении DevToolsActivePort.
+
+A01/A07 — Select: 52 selector rules перенесены из frontend/css и React styles.css
+в components/Select.module.css; native, trigger, menu, options/caret/help получают
+module-классы. Старые app-select selectors удалены из глобального каскада.
+Сохранены media wrappers и theme/context rules; внешние контейнеры пока явно
+обозначены :global, их перенос принадлежит будущим feature modules.
+React133/133, build index-CoEZWA04.js passed; browser не проверен.
+
+A06, 2026-12-20: useSettingsInventory теперь владеет состоянием профилей,
+каталогов Chat/ASR/TTS, голосов и downloads, загрузчиками loadProfiles/loadModels/
+loadAsr/loadTts, revision guards и дедупликацией уведомлений. SettingsDialog
+передаёт стабильный transferView ref и onModelsChanged; draft/save/transfer
+остаются в host. Существующие loader race-тесты читают функции из нового hook;
+loading-effects tests сохраняют проверку эффектов host. React133/133, build98
+modules passed. Это не браузерное подтверждение и не завершение всего A06.
+
+A06 preferences save: useProfilePreferencesSave владеет PATCH preferences,
+определением сохранённых полей, accept(scope), refresh и уведомлением host.
+Каждый вызов сохраняет profileId/scope своего render. При ошибке dirty fields
+не принимаются; старый scope не очищает новый draft. Host по-прежнему отвечает
+за формирование patch и отображение ошибок через run. Добавлены два контракта
+с синтетическим HTTP; browser не проверен.
+
+A06 scoped drafts: useSettingsDrafts владеет тремя стабильными SettingsDraft и
+их областями view/profile/model/create. Смена модели очищает dirty только model;
+смена create mode — profile; новый view/profile меняет соответствующие scope.
+Прямой hook-harness тест подтверждает identity, независимость dirty и отклонение
+старого scope. Сохранение и pipeline/transfer всё ещё разделяются; A06 не закрыт.
+
+A06 model/pipeline persistence: settingsModelPersistence.ts владеет serialization
+POST model settings, reset endpoint и проверкой pipeline temperature/max_tokens.
+Host сохраняет UI confirmation, draft scope guards, применение ответа и последующее
+сохранение profile preferences. Прямые synthetic HTTP tests проверяют profile/model
+target, empty→null, unsupported thinking→null, explicit off pipeline, validation
+до запроса и передачу ошибок. Build101 modules passed, React140/140. Browser пока
+не проверен; импорт/экспорт и оставшийся controller ещё не выделены.
+
+A06 export observation: useModelExportTask владеет task id, watcher, stop ref,
+retry revision и cancel request. Закрытие окна останавливает только observation;
+reopen продолжает наблюдение. Неудачный cancel возобновляет watcher и передаёт
+ошибку host. Прямой hook-harness тест подтверждает эти переходы (synthetic watcher/HTTP).
+Build102 modules passed; browser не проверен. Выбор export-моделей, создание
+архива и import handler пока остаются в SettingsDialog.
+
+WindowShell fullscreen geometry вынесена в WindowShell.module.css, прежние ui-window--fullscreen правила и статический inline style удалены. Browser-проверка после этого переноса остаётся pending.

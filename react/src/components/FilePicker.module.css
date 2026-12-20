@@ -1,0 +1,27 @@
+.root {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+}
+.root > button {
+  max-width: 100%;
+  white-space: normal;
+}
+.selection {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+[data-rag-actions] .root > button {
+  height: 44px;
+  min-height: 44px;
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  [data-rag-actions] .root > button {
+    width: 100%;
+  }
+}

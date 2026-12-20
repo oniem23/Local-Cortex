@@ -1,3 +1,7 @@
+import typography from "../shared/Typography.module.css";
+import controls from "../shared/Controls.module.css";
+import fields from "./Fields.module.css";
+import styles from "./Sidebar.module.css";
 import { SidebarPanel } from "./SidebarPanel";
 import { Select } from "./Select";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
@@ -97,19 +101,19 @@ export function Sidebar({
       title="sidebar"
       collapsed={!open}
       onToggle={onToggle}
-      className={`sidebar${open ? " sidebar--open" : ""}`}
+      className={`${styles.sidebar}${open ? ` ${styles["sidebar--open"]}` : ""}`}
       id="sidebar"
       aria-label="Список диалогов"
       inert={!open}
       aria-hidden={!open}
     >
-      <div className="sidebar__header">
+      <div data-sidebar-header className={styles["sidebar__header"]}>
         <div>
-          <p className="eyebrow">localCortex</p>
+          <p className={typography["eyebrow"]}>localCortex</p>
           <h1>Диалоги</h1>
         </div>
         <button
-          className="button button--primary"
+          className={controls["button"] + " " + controls["button--primary"]}
           type="button"
           onClick={onNewChat}
           disabled={!activeProfileId}
@@ -117,10 +121,10 @@ export function Sidebar({
           Новый чат
         </button>
       </div>
-      <label className="field">
-        <span className="field__label">Профиль</span>
+      <label className={fields["field"]}>
+        <span className={fields["field__label"]}>Профиль</span>
         <Select
-          className="field__control"
+          className={fields["field__control"]}
           value={activeProfileId ?? ""}
           disabled={!profiles.length}
           onChange={(event) => onProfileChange(Number(event.target.value))}
@@ -135,16 +139,16 @@ export function Sidebar({
           ))}
         </Select>
       </label>
-      <div className="session-list">
+      <div className={styles["session-list"]}>
         {!sessions.length && (
-          <div className="session-card">
-            <p className="subtle">Пока нет диалогов.</p>
+          <div className={styles["session-card"]}>
+            <p className={typography["subtle"]}>Пока нет диалогов.</p>
           </div>
         )}
         {sessions.map((session) => (
           <article
             key={session.id}
-            className={`session-card${session.id === activeSessionId ? " session-card--active" : ""}`}
+            className={`${styles["session-card"]}${session.id === activeSessionId ? ` ${styles["session-card--active"]}` : ""}`}
             onContextMenu={(event) => {
               event.preventDefault();
               returnFocus.current = event.currentTarget.querySelector("button");
@@ -164,17 +168,17 @@ export function Sidebar({
               }
             }}
           >
-            <div className="session-card__top">
+            <div className={styles["session-card__top"]}>
               <div>
                 <button
-                  className="session-card__title session-title-button"
+                  className={`${styles["session-card__title"]} ${styles.sessionTitleButton}`}
                   type="button"
                   aria-current={session.id === activeSessionId ? "true" : undefined}
                   onClick={() => onSessionSelect(session.id)}
                 >
                   {session.title || "Новый чат"}
                 </button>
-                <p className="session-card__meta">
+                <p className={styles["session-card__meta"]}>
                   {[
                     session.model_name,
                     session.updated_at ? new Date(session.updated_at).toLocaleString() : "",
@@ -183,9 +187,9 @@ export function Sidebar({
                     .join(" • ")}
                 </p>
               </div>
-              <div className="session-card__actions">
+              <div className={styles["session-card__actions"]}>
                 <button
-                  className="session-mini-button"
+                  className={styles["session-mini-button"]}
                   type="button"
                   onClick={() => onRename(session.id)}
                   aria-label="Переименовать чат"
@@ -193,7 +197,7 @@ export function Sidebar({
                   ✎
                 </button>
                 <button
-                  className="session-mini-button"
+                  className={styles["session-mini-button"]}
                   type="button"
                   onClick={() => onDelete(session.id)}
                   aria-label="Удалить чат"
@@ -210,7 +214,7 @@ export function Sidebar({
         createPortal(
           <div
             ref={menu}
-            className="session-context-menu"
+            className={styles["session-context-menu"]}
             role="menu"
             aria-label="Действия с диалогом"
             style={{ left: context.x, top: context.y }}
@@ -231,7 +235,7 @@ export function Sidebar({
           >
             <button
               ref={menuButton}
-              className="session-context-menu__item"
+              className={styles["session-context-menu__item"]}
               type="button"
               role="menuitem"
               tabIndex={-1}

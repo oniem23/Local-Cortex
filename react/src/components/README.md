@@ -14,8 +14,11 @@ import { WindowShell, SidebarPanel, Select, FilePicker } from "../../components"
 | `FilePicker`               | Кнопка выбора файлов            | `buttonLabel`, `accept`, `multiple`, `disabled`, `onChange`                               |
 | `ToastStack` / `useToasts` | Уведомления                     | `useToasts()` возвращает `items`, `notify`, `dismiss`; stack получает `items`/`onDismiss` |
 
-Реализация каждого элемента находится в одноимённом `.tsx`; общие стили пока
-в `react/src/styles.css` и импортируемых shared CSS. Изменения компонента
+Реализация каждого элемента находится в одноимённом `.tsx`, оформление —
+в соседнем `*.module.css`. Общие поля оформлены в `Fields.module.css`, временно
+общие стили native actions и typography — в `../shared/*.module.css` (замена
+всех потребителей на Button относится к A03). Глобально подключены только
+`styles/tokens.css` и `styles/base.css`; legacy CSS React не импортирует. Изменения компонента
 затрагивают всех его потребителей. Перед добавлением нового элемента проверьте
 эту таблицу, экспортируйте его из `index.ts` и добавьте пример/контракт здесь.
 
@@ -31,7 +34,7 @@ import { WindowShell, SidebarPanel, Select, FilePicker } from "../../components"
   onClose={close}
   onMinimize={minimize}
 >
-  <div className="react-tool-body">{/* Содержимое */}</div>
+  <div>{/* Содержимое со стилями модуля вызывающего компонента */}</div>
 </WindowShell>
 ```
 
@@ -70,3 +73,23 @@ ASR/TTS используют fullscreen shell без drag, resize и перек�
 Проверки контрактов: `tests/frontend/react_sidebar_panel.test.mjs`,
 `react_select_keyboard.test.mjs`, `react_dialog_keyboard.test.mjs`,
 `react_window_shell.test.mjs`.
+
+
+## Новые элементы (внедрение продолжается)
+
+`Button` экспортируется через `components/index.ts`. Props: native button props,
+`variant="primary|ghost|danger"`, `size="regular|compact"`, `fullWidth`.
+По умолчанию `type="button"`; для отправки формы явно задайте `type="submit"`.
+Оформление принадлежит Button.module.css и не использует legacy button-классы.
+Tabs и Checkbox также экспортированы, но внедрение и браузерная проверка
+новых примитивов ещё не завершены; Switch теперь доступен: native input props, role=switch, внешняя или оборачивающая label; оформление в Switch.module.css. Checkbox предназначен для выбора элементов и поддерживает ref для indeterminate.
+
+Tabs: controlled `items/value/onChange`, `label`, `idPrefix`; item поддерживает
+`disabled` и `panelId`. Стрелки/Home/End активируют доступную вкладку; если
+текущий value отсутствует или disabled, первая доступная остаётся Tab-entry.
+Содержимое panel и его aria-labelledby задаёт потребитель. Direct contracts:
+`react_tabs.test.mjs`, `react_button.test.mjs`, `react_selection_controls.test.mjs`.
+
+Select теперь владеет Select.module.css: trigger/menu/options, темы и responsive overrides. Динамические координаты portal остаются inline; feature-контейнеры пока заданы через :global.
+
+WindowShell: fullscreen geometry принадлежит WindowShell.module.css; inline geometry удалена. Остальной каскад оболочки пока мигрирует.

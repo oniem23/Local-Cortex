@@ -1,3 +1,5 @@
+import dialogStyles from "./ToolDialogs.module.css";
+import workspaceStyles from "./ToolsWorkspace.module.css";
 import { Dialog } from "./Dialog";
 import { useEffect, useState } from "react";
 import { OcrTool } from "./OcrTool";
@@ -67,16 +69,16 @@ export function ToolsWorkspace({
       }
       className={
         activeTool === "ocr"
-          ? "settings-panel--compact ocr-panel"
+          ? `${dialogStyles["settings-panel--compact"]} ${workspaceStyles.ocrPanel}`
           : activeTool === "rag" || activeTool === "vision"
-            ? "settings-panel--compact"
+            ? dialogStyles["settings-panel--compact"]
             : ""
       }
     >
       <div hidden={activeTool !== "ocr"}>
         {mounted("ocr") && <OcrTool onTextReady={onTextReady} onSendText={onSendText} />}
       </div>
-      <div className="react-asr-workspace" hidden={activeTool !== "asr"}>
+      <div className={workspaceStyles.asrWorkspace} hidden={activeTool !== "asr"}>
         {mounted("asr") && (
           <AsrTool
             visible={activeTool === "asr"}

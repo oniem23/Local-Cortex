@@ -1,3 +1,11 @@
+import settingsCards from "./SettingsCards.module.css";
+import typography from "./../../shared/Typography.module.css";
+import controls from "../../shared/Controls.module.css";
+import settingsExtras from "./SettingsExtras.module.css";
+import fields from "../../components/Fields.module.css";
+import pluginStyles from "./PluginSettings.module.css";
+import settingsGroup from "./SettingsGroup.module.css";
+import { Switch } from "../../components/Switch";
 import { useEffect, useRef, useState } from "react";
 import { errorMessage, privilegedRequest, request } from "../../shared/api";
 import { McpTechnicalDetails } from "./McpTechnicalDetails";
@@ -140,21 +148,21 @@ export function PluginSettings({ profileId, sessionId }: PluginSettingsProps) {
     if (scopeRef.current === scope) await loadActions();
   };
   return (
-    <section className="settings-group">
-      <div className="settings-group__header">
+    <section className={[settingsGroup["settings-group"]].join(" ")}>
+      <div className={[settingsGroup["settings-group__header"]].join(" ")}>
         <div>
-          <p className="eyebrow">Расширения</p>
+          <p className={[typography["eyebrow"]].join(" ")}>Расширения</p>
           <h4>Plugins</h4>
         </div>
         <button
-          className="button button--ghost"
+          className={[controls["button"], controls["button--ghost"]].join(" ")}
           disabled={busy}
           onClick={() => void run(loadPlugins)}
         >
           Обновить
         </button>
       </div>
-      <div className="plugins-summary">
+      <div className={[pluginStyles["plugins-summary"]].join(" ")}>
         <span>
           Installed: <strong>{plugins.length}</strong>
         </span>
@@ -165,10 +173,10 @@ export function PluginSettings({ profileId, sessionId }: PluginSettingsProps) {
           Trusted ids: <strong>{trustedIds.join(", ") || "none"}</strong>
         </span>
       </div>
-      <div className="plugins-list">
+      <div className={[pluginStyles["plugins-list"]].join(" ")}>
         {plugins.map((plugin) => (
-          <article className="plugin-card" key={plugin.id}>
-            <div className="plugin-card__title-row">
+          <article className={[pluginStyles["plugin-card"]].join(" ")} key={plugin.id}>
+            <div className={[pluginStyles["plugin-card__title-row"]].join(" ")}>
               <div>
                 <strong>{plugin.name || plugin.title || plugin.id}</strong>
                 <span>
@@ -176,7 +184,12 @@ export function PluginSettings({ profileId, sessionId }: PluginSettingsProps) {
                 </span>
               </div>
               <span
-                className={`plugin-status plugin-status--${!plugin.trusted ? "untrusted" : plugin.enabled && plugin.effective_enabled ? "enabled" : "disabled"}`}
+                className={[
+                  pluginStyles["plugin-status"],
+                  pluginStyles[
+                    `plugin-status--${!plugin.trusted ? "untrusted" : plugin.enabled && plugin.effective_enabled ? "enabled" : "disabled"}`
+                  ],
+                ].join(" ")}
               >
                 {!plugin.trusted
                   ? "Detected, not trusted"
@@ -186,50 +199,74 @@ export function PluginSettings({ profileId, sessionId }: PluginSettingsProps) {
               </span>
             </div>
             <p>{plugin.description}</p>
-            <div className="plugin-meta-row">
-              <span className="plugin-meta-row__label">Permissions</span>
+            <div className={[pluginStyles["plugin-meta-row"]].join(" ")}>
+              <span className={[pluginStyles["plugin-meta-row__label"]].join(" ")}>
+                Permissions
+              </span>
               <span>
                 {plugin.permissions?.length ? (
                   plugin.permissions.map((permission) => (
-                    <span className="plugin-pill" key={permission}>
+                    <span className={[pluginStyles["plugin-pill"]].join(" ")} key={permission}>
                       {permission}
                     </span>
                   ))
                 ) : (
-                  <span className="plugin-pill plugin-pill--muted">none</span>
+                  <span
+                    className={[
+                      pluginStyles["plugin-pill"],
+                      pluginStyles["plugin-pill--muted"],
+                    ].join(" ")}
+                  >
+                    none
+                  </span>
                 )}
               </span>
             </div>
             {!!plugin.dangerous_permissions?.length && (
-              <div className="plugin-warning">
+              <div className={[pluginStyles["plugin-warning"]].join(" ")}>
                 Dangerous permissions:{" "}
                 {plugin.dangerous_permissions.map((permission) => (
-                  <span className="plugin-pill plugin-pill--danger" key={permission}>
+                  <span
+                    className={[
+                      pluginStyles["plugin-pill"],
+                      pluginStyles["plugin-pill--danger"],
+                    ].join(" ")}
+                    key={permission}
+                  >
                     {permission}
                   </span>
                 ))}
               </div>
             )}
             {!!(plugin.security_warnings || plugin.handler_status?.security_warnings)?.length && (
-              <div className="plugin-warning">
+              <div className={[pluginStyles["plugin-warning"]].join(" ")}>
                 Security warnings:{" "}
                 {(plugin.security_warnings || plugin.handler_status?.security_warnings)!.map(
                   (warning) => (
-                    <span className="plugin-pill plugin-pill--danger" key={warning}>
+                    <span
+                      className={[
+                        pluginStyles["plugin-pill"],
+                        pluginStyles["plugin-pill--danger"],
+                      ].join(" ")}
+                      key={warning}
+                    >
                       {warning}
                     </span>
                   ),
                 )}
               </div>
             )}
-            <div className="plugin-meta-row">
-              <span className="plugin-meta-row__label">Docs</span>
+            <div className={[pluginStyles["plugin-meta-row"]].join(" ")}>
+              <span className={[pluginStyles["plugin-meta-row__label"]].join(" ")}>Docs</span>
               <span>
                 {plugin.docs_status?.length ? (
                   plugin.docs_status.map((doc) =>
                     doc.available ? (
                       <a
-                        className="plugin-pill plugin-doc-link"
+                        className={[
+                          pluginStyles["plugin-pill"],
+                          pluginStyles["plugin-doc-link"],
+                        ].join(" ")}
                         target="_blank"
                         rel="noopener noreferrer"
                         key={doc.path}
@@ -241,25 +278,37 @@ export function PluginSettings({ profileId, sessionId }: PluginSettingsProps) {
                         {doc.path}
                       </a>
                     ) : (
-                      <span className="plugin-pill plugin-pill--muted" key={doc.path}>
+                      <span
+                        className={[
+                          pluginStyles["plugin-pill"],
+                          pluginStyles["plugin-pill--muted"],
+                        ].join(" ")}
+                        key={doc.path}
+                      >
                         {doc.path} (missing)
                       </span>
                     ),
                   )
                 ) : (
-                  <span className="plugin-pill plugin-pill--muted">no docs</span>
+                  <span
+                    className={[
+                      pluginStyles["plugin-pill"],
+                      pluginStyles["plugin-pill--muted"],
+                    ].join(" ")}
+                  >
+                    no docs
+                  </span>
                 )}
               </span>
             </div>
-            <p className="plugin-note">
+            <p className={[pluginStyles["plugin-note"]].join(" ")}>
               {plugin.security_note ||
                 (plugin.trusted
                   ? "Trusted backend handler available."
                   : "Detected, but not trusted. Execution unavailable.")}
             </p>
-            <label className="field field--checkbox">
-              <input
-                type="checkbox"
+            <label className={[fields["field"], fields["field--checkbox"]].join(" ")}>
+              <Switch
                 checked={Boolean(plugin.trusted && plugin.enabled)}
                 disabled={busy || !plugin.trusted}
                 onChange={(event) => {
@@ -278,18 +327,20 @@ export function PluginSettings({ profileId, sessionId }: PluginSettingsProps) {
           </article>
         ))}
         {invalid.map((plugin, index) => (
-          <article className="plugin-card" key={plugin.id || index}>
+          <article className={[pluginStyles["plugin-card"]].join(" ")} key={plugin.id || index}>
             <h5>{plugin.plugin_dir || plugin.name || plugin.id}</h5>
             <p>{plugin.manifest_path}</p>
             <p role="alert">{plugin.errors?.join("; ") || plugin.error || "Некорректный plugin"}</p>
           </article>
         ))}
-        {!plugins.length && !invalid.length && <p className="subtle">Plugins не установлены.</p>}
+        {!plugins.length && !invalid.length && (
+          <p className={[typography["subtle"]].join(" ")}>Plugins не установлены.</p>
+        )}
       </div>
-      <div className="settings-group__header">
+      <div className={[settingsGroup["settings-group__header"]].join(" ")}>
         <h4>MCP-серверы</h4>
         <button
-          className="button button--ghost"
+          className={[controls["button"], controls["button--ghost"]].join(" ")}
           disabled={busy}
           onClick={() => void run(loadServers)}
         >
@@ -297,7 +348,7 @@ export function PluginSettings({ profileId, sessionId }: PluginSettingsProps) {
         </button>
       </div>
       <form
-        className="mcp-server-form"
+        className={[settingsExtras["mcp-server-form"]].join(" ")}
         onSubmit={(event) => {
           event.preventDefault();
           void run(async () => {
@@ -312,33 +363,33 @@ export function PluginSettings({ profileId, sessionId }: PluginSettingsProps) {
           });
         }}
       >
-        <label className="field">
-          <span className="field__label">Название</span>
+        <label className={[fields["field"]].join(" ")}>
+          <span className={[fields["field__label"]].join(" ")}>Название</span>
           <input
-            className="field__control"
+            className={[fields["field__control"]].join(" ")}
             value={name}
             onChange={(event) => setName(event.target.value)}
             required
             maxLength={80}
           />
         </label>
-        <label className="field">
-          <span className="field__label">URL</span>
+        <label className={[fields["field"]].join(" ")}>
+          <span className={[fields["field__label"]].join(" ")}>URL</span>
           <input
             type="url"
-            className="field__control"
+            className={[fields["field__control"]].join(" ")}
             value={url}
             onChange={(event) => setUrl(event.target.value)}
             required
           />
         </label>
-        <div className="button-row">
-          <button className="button" disabled={busy}>
+        <div className={[controls["button-row"]].join(" ")}>
+          <button className={[controls["button"]].join(" ")} disabled={busy}>
             {editing ? "Сохранить" : "Добавить MCP"}
           </button>
           {editing && (
             <button
-              className="button button--ghost"
+              className={[controls["button"], controls["button--ghost"]].join(" ")}
               type="button"
               onClick={() => {
                 setEditing(null);
@@ -351,18 +402,18 @@ export function PluginSettings({ profileId, sessionId }: PluginSettingsProps) {
           )}
         </div>
       </form>
-      <div className="plugins-list">
+      <div className={[pluginStyles["plugins-list"]].join(" ")}>
         {servers.map((server) => (
-          <article className="plugin-card" key={server.id}>
+          <article className={[pluginStyles["plugin-card"]].join(" ")} key={server.id}>
             <h5>{server.name}</h5>
             <McpTechnicalDetails server={server} />
             <p>Статус: {server.status}</p>
             {(server.last_error || server.error) && (
               <p role="alert">{server.last_error || server.error?.message || server.error?.code}</p>
             )}
-            <div className="button-row">
+            <div className={[controls["button-row"]].join(" ")}>
               <button
-                className="button button--ghost"
+                className={[controls["button"], controls["button--ghost"]].join(" ")}
                 disabled={busy}
                 onClick={() => {
                   setEditing(server.id);
@@ -373,7 +424,7 @@ export function PluginSettings({ profileId, sessionId }: PluginSettingsProps) {
                 Изменить
               </button>
               <button
-                className="button button--ghost"
+                className={[controls["button"], controls["button--ghost"]].join(" ")}
                 disabled={busy}
                 onClick={() =>
                   void run(async () => {
@@ -388,7 +439,7 @@ export function PluginSettings({ profileId, sessionId }: PluginSettingsProps) {
                 Проверить
               </button>
               <button
-                className="button button--danger"
+                className={[controls["button"], controls["button--danger"]].join(" ")}
                 disabled={busy}
                 onClick={() => {
                   if (window.confirm(`Удалить MCP-сервер «${server.name}»?`))
@@ -403,9 +454,8 @@ export function PluginSettings({ profileId, sessionId }: PluginSettingsProps) {
                 Удалить
               </button>
             </div>
-            <label className="field field--checkbox">
-              <input
-                type="checkbox"
+            <label className={[fields["field"], fields["field--checkbox"]].join(" ")}>
+              <Switch
                 checked={Boolean(profileId && server.enabled_profile_ids?.includes(profileId))}
                 disabled={busy || !profileId || server.status !== "connected"}
                 onChange={(event) => {
@@ -421,9 +471,8 @@ export function PluginSettings({ profileId, sessionId }: PluginSettingsProps) {
               />
               <span>Разрешить инструменты для текущего профиля</span>
             </label>
-            <label className="field field--checkbox">
-              <input
-                type="checkbox"
+            <label className={[fields["field"], fields["field--checkbox"]].join(" ")}>
+              <Switch
                 checked={Boolean(
                   profileId && server.write_enabled_profile_ids?.includes(profileId),
                 )}
@@ -454,7 +503,7 @@ export function PluginSettings({ profileId, sessionId }: PluginSettingsProps) {
               <span>Разрешить предложения записи</span>
             </label>
             {server.tools?.map((tool) => (
-              <p className="subtle" key={tool.name}>
+              <p className={[typography["subtle"]].join(" ")} key={tool.name}>
                 {tool.name}: {tool.description}
               </p>
             ))}
@@ -463,7 +512,7 @@ export function PluginSettings({ profileId, sessionId }: PluginSettingsProps) {
       </div>
       <h5>Ожидающие подтверждения</h5>
       <button
-        className="button button--ghost"
+        className={[controls["button"], controls["button--ghost"]].join(" ")}
         disabled={busy || !profileId || !sessionId}
         onClick={() => void run(loadActions)}
       >
@@ -472,12 +521,15 @@ export function PluginSettings({ profileId, sessionId }: PluginSettingsProps) {
       {actions
         .filter((action) => action.profile_id === profileId && action.session_id === sessionId)
         .map((action) => (
-          <article className="plugin-card" key={action.id}>
+          <article className={[pluginStyles["plugin-card"]].join(" ")} key={action.id}>
             <strong>{action.operation}</strong>
             <p>
               {action.status} · {action.expires_at}
             </p>
-            <button className="button button--ghost" onClick={() => setSelectedAction(action)}>
+            <button
+              className={[controls["button"], controls["button--ghost"]].join(" ")}
+              onClick={() => setSelectedAction(action)}
+            >
               Просмотреть
             </button>
           </article>
@@ -485,7 +537,7 @@ export function PluginSettings({ profileId, sessionId }: PluginSettingsProps) {
       {selectedAction &&
         selectedAction.profile_id === profileId &&
         selectedAction.session_id === sessionId && (
-          <div className="info-card">
+          <div className={[settingsCards["info-card"]].join(" ")}>
             <h5>{selectedAction.operation}</h5>
             <pre>{selectedAction.preview || "Предпросмотр недоступен."}</pre>
             {selectedAction.result != null && (
@@ -495,11 +547,14 @@ export function PluginSettings({ profileId, sessionId }: PluginSettingsProps) {
                   : JSON.stringify(selectedAction.result, null, 2)}
               </pre>
             )}
-            <div className="button-row">
+            <div className={[controls["button-row"]].join(" ")}>
               {selectedAction.status === "pending" &&
                 ["confirm", "cancel"].map((decision) => (
                   <button
-                    className={`button ${decision === "confirm" ? "button--primary" : "button--danger"}`}
+                    className={[
+                      controls["button"],
+                      controls[decision === "confirm" ? "button--primary" : "button--danger"],
+                    ].join(" ")}
                     key={decision}
                     disabled={
                       busy ||
@@ -535,13 +590,16 @@ export function PluginSettings({ profileId, sessionId }: PluginSettingsProps) {
                     {decision === "confirm" ? "Подтвердить действие" : "Отменить действие"}
                   </button>
                 ))}
-              <button className="button button--ghost" onClick={() => setSelectedAction(null)}>
+              <button
+                className={[controls["button"], controls["button--ghost"]].join(" ")}
+                onClick={() => setSelectedAction(null)}
+              >
                 Закрыть
               </button>
             </div>
           </div>
         )}
-      <p className="inline-status" role="status">
+      <p className={[typography["inline-status"]].join(" ")} role="status">
         {status}
       </p>
     </section>

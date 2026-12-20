@@ -1,3 +1,5 @@
+import typography from "../../shared/Typography.module.css";
+import styles from "./ThinkingControl.module.css";
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { errorMessage, request } from "../../shared/api";
@@ -154,12 +156,12 @@ export function ThinkingControl({
   };
   return (
     <div
-      className={`thinking-mode-control react-thinking-control${mode !== "off" && mode !== "auto" ? " thinking-mode-control--enabled" : ""}`}
+      className={`${styles.control}${mode !== "off" && mode !== "auto" ? ` ${styles.enabled}` : ""}`}
       data-thinking-mode={mode}
       title="Режим рассуждения модели. Trace открывается отдельно у ответа."
     >
       <div
-        className="thinking-segments"
+        className={styles.segments}
         style={
           {
             "--thinking-segment-count": choices.length,
@@ -176,7 +178,7 @@ export function ThinkingControl({
         {choices.map((choice) => (
           <button
             type="button"
-            className={`thinking-segments__option${mode === choice.value ? " thinking-segments__option--active" : ""}`}
+            className={styles.option}
             key={choice.value}
             role="radio"
             aria-checked={mode === choice.value}
@@ -188,7 +190,7 @@ export function ThinkingControl({
         ))}
       </div>
       {error && (
-        <span className="inline-status" role="status">
+        <span className={typography["inline-status"]} role="status">
           {error}
         </span>
       )}

@@ -1,6 +1,24 @@
-import { WindowShell } from "../../components";
+import settingsCards from "./SettingsCards.module.css";
+import typography from "./../../shared/Typography.module.css";
+import controls from "../../shared/Controls.module.css";
+import settingsPanel from "./SettingsPanel.module.css";
+import fields from "../../components/Fields.module.css";
+import settingsTabs from "./SettingsTabs.module.css";
+import styles from "./AsrSettings.module.css";
+import {
+  saveModelSettings,
+  resetModelSettings,
+  savePipelineSettings,
+  type ModelSettings,
+  type PipelineStage,
+} from "./settingsModelPersistence";
+import { useProfilePreferencesSave } from "./useProfilePreferencesSave";
+import { useSettingsInventory, type SettingsProfile } from "./useSettingsInventory";
+import { Switch } from "../../components/Switch";
+import { WindowShell, Tabs, Checkbox } from "../../components";
 import { readStored, writeStored } from "../../shared/storage";
-import { watchModelExport, type TransferTask } from "./modelTransfer";
+import type { TransferTask } from "./modelTransfer";
+import { useModelExportTask } from "./useModelExportTask";
 import { buildSelectableChatModels } from "../../../../frontend/js/chat_model_catalog.mjs";
 import { parseOllamaInstallInput } from "../../../../frontend/js/ollama_install.mjs";
 import { Select } from "../../components/Select";
@@ -28,8 +46,6 @@ import {
   asrFields,
   defaults,
   fieldPatch,
-  keepAliveFields,
-  keepAlivePatch,
   keepAliveValues,
   modelFields,
   profileFields,
@@ -38,36 +54,9 @@ import {
   visionFields,
 } from "./settingsFields";
 import type { FieldValue, FieldValues, SettingsPanelProps } from "./types";
-import { SettingsDraft } from "./settingsDraft";
+import { useSettingsDrafts } from "./useSettingsDrafts";
 import { downloadActive, downloadKey, downloadTarget, mergeDownloads } from "./modelOperations";
 
-interface SettingsProfile {
-  id: number;
-  name: string;
-  description?: string | null;
-  system_prompt?: string | null;
-  preferences?: Record<string, Record<string, unknown>>;
-}
-interface Inventory {
-  error?: string | null;
-  installed?: LibraryModel[];
-  catalog?: LibraryModel[];
-  recommended?: LibraryModel[];
-  utility?: LibraryModel[];
-  vision_catalog?: LibraryModel[];
-  downloads?: Download[];
-}
-interface ModelSettings {
-  defaults?: Record<string, unknown>;
-  effective?: Record<string, unknown>;
-  overrides?: Record<string, unknown>;
-}
-interface PipelineStage {
-  enabled: boolean;
-  model: string;
-  temperature: number;
-  max_tokens: number;
-}
 interface ExportModel {
   id: string;
   name?: string;
@@ -268,8 +257,6 @@ export function SettingsDialog({
       /* Browser storage can be disabled. */
     }
   }, [tab]);
-  const [profiles, setProfiles] = useState<SettingsProfile[]>([]);
-  const [profilesView, setProfilesView] = useState(-1);
   const [managedProfile, setManagedProfile] = useState<number | null>(profileId);
   const [values, setValues] = useState<FieldValues>({
     ...defaults,
@@ -288,30 +275,6 @@ export function SettingsDialog({
       writeStored(storage, expanded[key] ? "1" : "");
   }, [expanded]);
   const [text, setText] = useState<Record<string, string>>({});
-  const [inventory, setInventory] = useState<Inventory>({});
-  const [extraDownloads, setExtraDownloads] = useState<{ asr: Download[]; tts: Download[] }>({
-    asr: [],
-    tts: [],
-  });
-  const [acceptedDownloads, setAcceptedDownloads] = useState<Download[]>([]);
-  const [inventoryError, setInventoryError] = useState("");
-  const modelsChanged = useRef(onModelsChanged);
-  modelsChanged.current = onModelsChanged;
-  const inventorySignatures = useRef(new Map<string, string>());
-  const notifyInventory = (kind: "chat" | "asr" | "tts", entries: unknown[]) => {
-    const signature = JSON.stringify(entries.map((entry) => JSON.stringify(entry)).sort());
-    if (inventorySignatures.current.get(kind) === signature) return;
-    inventorySignatures.current.set(kind, signature);
-    modelsChanged.current(kind);
-  };
-  const observeDownloads = (items: Download[]) => {
-    const observed = new Set(items.map(downloadKey));
-    setAcceptedDownloads((current) => current.filter((item) => !observed.has(downloadKey(item))));
-  };
-  const [asrModels, setAsrModels] = useState<LibraryModel[]>([]);
-  const [ttsModels, setTtsModels] = useState<LibraryModel[]>([]);
-  const [voices, setVoices] = useState<LibraryModel[]>([]);
-  const [ttsVoicesView, setTtsVoicesView] = useState(-1);
   const [pipeline, setPipeline] = useState(initialPipeline);
   const [modelOverrides, setModelOverrides] = useState<Record<string, unknown>>({});
   const [loadedModelScope, setLoadedModelScope] = useState("");
@@ -332,9 +295,6 @@ export function SettingsDialog({
   const runtimeController = useRef<AbortController | null>(null);
   useEffect(() => () => runtimeController.current?.abort(), []);
   const [exportSelected, setExportSelected] = useState<string[]>([]);
-  const [transferId, setTransferId] = useState<string | null>(null);
-  const stopTransferPoll = useRef<(() => void) | null>(null);
-  const [transferRevision, setTransferRevision] = useState(0);
   const transferView = useRef({ open, revision: 0 });
   if (transferView.current.open !== open)
     transferView.current = { open, revision: transferView.current.revision + 1 };
@@ -344,18 +304,34 @@ export function SettingsDialog({
       transferView.current = { open: false, revision: transferView.current.revision + 1 };
     };
   }, []);
+  const {
+    profiles,
+    profilesView,
+    inventory,
+    extraDownloads,
+    acceptedDownloads,
+    setAcceptedDownloads,
+    inventoryError,
+    setInventoryError,
+    asrModels,
+    ttsModels,
+    voices,
+    ttsVoicesView,
+    loadProfiles,
+    loadModels,
+    loadAsr,
+    loadTts,
+  } = useSettingsInventory(transferView, onModelsChanged);
   const importInput = useRef<HTMLInputElement>(null);
   const id = managedProfile;
   const model = String(values.llmModelSelect || "");
-  const profileDraft = useRef(new SettingsDraft()).current;
-  const modelDraft = useRef(new SettingsDraft()).current;
-  const pipelineDraft = useRef(new SettingsDraft()).current;
-  const profileScope = `${transferView.current.revision}:${id}:${!!expanded.profileNameField}`;
-  const modelScope = `${transferView.current.revision}:${id}:${model}`;
-  const pipelineScope = `${transferView.current.revision}:${id}`;
-  profileDraft.enter(profileScope);
-  modelDraft.enter(modelScope);
-  pipelineDraft.enter(pipelineScope);
+  const { profileDraft, modelDraft, pipelineDraft, profileScope, modelScope, pipelineScope } =
+    useSettingsDrafts({
+      viewRevision: transferView.current.revision,
+      profileId: id,
+      model,
+      creatingProfile: Boolean(expanded.profileNameField),
+    });
   const profilesReady = profilesView === transferView.current.revision;
   const selectedCatalogModel = [
     ...(inventory.catalog || inventory.recommended || []),
@@ -376,6 +352,7 @@ export function SettingsDialog({
   const patch = (next: FieldValues) => setValues((current) => ({ ...current, ...next }));
   const putText = (key: string, value: string) =>
     setText((current) => ({ ...current, [key]: value }));
+  const { transferId, setTransferId, cancelExport } = useModelExportTask(open, putText);
   const applyPipelineSettings = (data: ModelSettings, scope: string, accepted = false) => {
     if (!pipelineDraft.matches(scope)) return;
     const snapshot = pipelineFormValues(data);
@@ -400,94 +377,7 @@ export function SettingsDialog({
         ) as Record<string, PipelineStage>,
     );
   };
-  const inventoryRequests = useRef({ profiles: 0, models: 0, asr: 0, tts: 0 });
-  const loadProfiles = useCallback(async () => {
-    const view = transferView.current.revision;
-    const revision = ++inventoryRequests.current.profiles;
-    const data = await request<{ profiles?: SettingsProfile[] }>("/profiles");
-    if (revision !== inventoryRequests.current.profiles) return;
-    setProfiles(data.profiles || []);
-    setProfilesView(view);
-  }, []);
-  const loadModels = useCallback(async () => {
-    const revision = ++inventoryRequests.current.models;
-    const data = await request<Inventory>("/models", { signal: AbortSignal.timeout(15000) });
-    if (revision !== inventoryRequests.current.models) return;
-    if (data.error)
-      throw new Error(
-        "Не удалось получить список моделей Ollama. Проверьте подключение и обновите список.",
-      );
-    setInventory(data);
-    observeDownloads((data.downloads || []).map((item) => ({ ...item, source: "chat" })));
-    notifyInventory(
-      "chat",
-      (data.installed || []).map((item) => [
-        item.name || item.id,
-        item.id,
-        item.thinking,
-        item.runtime?.thinking,
-      ]),
-    );
-  }, []);
-  const loadAsr = useCallback(async () => {
-    const revision = ++inventoryRequests.current.asr;
-    const data = await request<{ items?: LibraryModel[]; downloads?: Download[] }>(
-      "/whisper/models",
-      { signal: AbortSignal.timeout(15000) },
-    );
-    if (revision !== inventoryRequests.current.asr) return;
-    setAsrModels(data.items || []);
-    observeDownloads((data.downloads || []).map((item) => ({ ...item, source: "asr" })));
-    notifyInventory(
-      "asr",
-      (data.items || []).map((item) => [
-        modelId(item),
-        item.installed,
-        item.ready,
-        item.runtime_installed,
-      ]),
-    );
-    setExtraDownloads((current) => ({
-      ...current,
-      asr: (data.downloads || []).map((item) => ({ ...item, source: "asr" })),
-    }));
-  }, []);
-  const loadTts = useCallback(async (forceCatalog = false) => {
-    const view = transferView.current.revision;
-    const revision = ++inventoryRequests.current.tts;
-    const results = await Promise.allSettled([
-      request<{ items?: LibraryModel[] }>(
-        forceCatalog ? "/tts/voice-library?force_refresh=true" : "/tts/voice-library",
-        {
-          signal: AbortSignal.timeout(15000),
-        },
-      ),
-      request<{ items?: LibraryModel[] }>("/tts/voices", { signal: AbortSignal.timeout(15000) }),
-      request<{ items?: Download[] }>("/tts/voice-library/downloads", {
-        signal: AbortSignal.timeout(15000),
-      }),
-    ]);
-    if (revision !== inventoryRequests.current.tts) return;
-    const [library, local, downloads] = results;
-    if (library.status === "fulfilled") setTtsModels(library.value.items || []);
-    if (local.status === "fulfilled") {
-      setVoices(local.value.items || []);
-      setTtsVoicesView(view);
-      notifyInventory("tts", local.value.items || []);
-    } else setTtsVoicesView(-1);
-    if (downloads.status === "fulfilled") {
-      observeDownloads((downloads.value.items || []).map((item) => ({ ...item, source: "tts" })));
-      setExtraDownloads((current) => ({
-        ...current,
-        tts: (downloads.value.items || []).map((item) => ({ ...item, source: "tts" })),
-      }));
-    }
-    const failures = results.filter(
-      (result): result is PromiseRejectedResult => result.status === "rejected",
-    );
-    if (failures.length)
-      throw new Error(failures.map((result) => errorMessage(result.reason)).join("; "));
-  }, []);
+  // Inventory loading is owned by useSettingsInventory.
   const loadCache = useCallback(
     async (signal?: AbortSignal) => {
       if (!id) return;
@@ -613,38 +503,7 @@ export function SettingsDialog({
       });
     return () => controller.abort();
   }, [open, id, tab, pipelineScope, pipelineDraft]);
-  useEffect(() => {
-    if (!open || !transferId) return;
-    const stop = watchModelExport(transferId, {
-      progress: (task) =>
-        putText(
-          "modelTransferStatus",
-          `Упаковка: ${task.processed_files || 0}/${task.total_files ?? "?"}`,
-        ),
-      done: (task) => {
-        setTransferId((current) => (current === transferId ? null : current));
-        if (task.status === "completed")
-          window.location.assign(
-            `/model-transfer/exports/${encodeURIComponent(transferId)}/download`,
-          );
-        else
-          putText(
-            "modelTransferStatus",
-            task.status === "cancelled" ? "Экспорт отменён." : task.error_code || task.status,
-          );
-      },
-      error: (error) =>
-        putText(
-          "modelTransferStatus",
-          `Наблюдение экспорта: ${errorMessage(error)}. При временной ошибке запрос повторится; окно можно закрыть и открыть снова.`,
-        ),
-    });
-    stopTransferPoll.current = stop;
-    return () => {
-      stop();
-      if (stopTransferPoll.current === stop) stopTransferPoll.current = null;
-    };
-  }, [open, transferId, transferRevision]);
+  // Export observation is owned by useModelExportTask.
   const downloads = mergeDownloads(
     [
       ...(inventory.downloads || []).map((item) => ({ ...item, source: "chat" })),
@@ -731,28 +590,13 @@ export function SettingsDialog({
       setBusy(false);
     }
   };
-  const savePreferences = async (body: Record<string, unknown>) => {
-    if (!id) throw new Error("Сначала выберите профиль.");
-    await request(`/profiles/${id}/preferences`, { method: "PATCH", body });
-    const savedFields = Object.entries(body).flatMap(([group, entries]) => {
-      const mapping =
-        group === "asr"
-          ? asrFields
-          : group === "tts"
-            ? ttsFields
-            : { ...profileFields, ...visionFields, ...keepAliveFields };
-      return Object.entries(mapping).flatMap(([field, key]) =>
-        Object.hasOwn(entries as object, key)
-          ? Object.hasOwn(keepAliveFields, field)
-            ? [`${field}Input`, `${field}UnitSelect`]
-            : [field]
-          : [],
-      );
-    });
-    profileDraft.accept(profileScope, savedFields);
-    await loadProfiles();
-    onProfilesChanged();
-  };
+  const savePreferences = useProfilePreferencesSave({
+    profileId: id,
+    draft: profileDraft,
+    scope: profileScope,
+    loadProfiles,
+    onProfilesChanged,
+  });
   const selectModel = (next: string) => {
     setStatus("");
     patch({ llmModelSelect: next });
@@ -1045,23 +889,13 @@ export function SettingsDialog({
             )
           )
             return;
-          const ka = keepAlivePatch(values);
-          const saved = await request<ModelSettings>("/model_settings", {
-            method: "POST",
-            body: {
-              ...modelOverrides,
-              profile_id: id,
-              model_name: model,
-              ...Object.fromEntries(
-                Object.entries(fieldPatch(modelFields, values)).map(([key, value]) => [
-                  key,
-                  value === "" ? null : value,
-                ]),
-              ),
-              ollama_keep_alive: ka.ollama_keep_alive,
-              ollama_think: thinking ? values.ollamaThinkSelect : null,
-            },
-          });
+          const { saved, keepAlive: ka } = await saveModelSettings(
+            id,
+            model,
+            values,
+            modelOverrides,
+            Boolean(thinking),
+          );
           if (modelDraft.matches(modelScope)) {
             modelDraft.accept(modelScope, [
               ...Object.keys(modelFields),
@@ -1081,10 +915,7 @@ export function SettingsDialog({
         }
         case "resetModelSettingsButton":
           if (id && model) {
-            const reset = await request<ModelSettings>("/model_settings/reset_to_defaults", {
-              method: "POST",
-              body: { profile_id: id, model_name: model },
-            });
+            const reset = await resetModelSettings(id, model);
             if (modelDraft.matches(modelScope)) {
               modelDraft.accept(modelScope, [
                 ...Object.keys(modelFields),
@@ -1114,37 +945,18 @@ export function SettingsDialog({
           }
           break;
         case "saveAsrPipelineSettingsButton": {
-          for (const [key, label] of stages) {
-            const stage = pipeline[key];
-            if (
-              !Number.isFinite(stage.temperature) ||
-              stage.temperature < 0 ||
-              stage.temperature > 2 ||
-              !Number.isInteger(stage.max_tokens) ||
-              stage.max_tokens < 1
-            )
-              throw new Error(
-                `${label}: temperature должна быть от 0 до 2, max tokens — положительным целым числом.`,
-              );
-          }
-          const saved = await request<ModelSettings>("/model_settings", {
-            method: "POST",
-            body: {
-              profile_id: id,
-              model_name: "__asr_pipeline__",
-              ollama_think: values.asrPipelineThinkSelect,
-              pipeline,
-            },
-          });
+          const saved = await savePipelineSettings(
+            id,
+            values.asrPipelineThinkSelect,
+            pipeline,
+            stages,
+          );
           applyPipelineSettings(saved, pipelineScope, true);
           break;
         }
         case "resetAsrPipelineSettingsButton":
           if (id) {
-            const reset = await request<ModelSettings>("/model_settings/reset_to_defaults", {
-              method: "POST",
-              body: { profile_id: id, model_name: "__asr_pipeline__" },
-            });
+            const reset = await resetModelSettings(id, "__asr_pipeline__");
             applyPipelineSettings(reset, pipelineScope, true);
           }
           break;
@@ -1252,20 +1064,7 @@ export function SettingsDialog({
           break;
         }
         case "cancelModelTransferButton":
-          if (transferId) {
-            stopTransferPoll.current?.();
-            try {
-              await request(`/model-transfer/tasks/${encodeURIComponent(transferId)}/cancel`, {
-                method: "POST",
-                body: {},
-              });
-              setTransferId((current) => (current === transferId ? null : current));
-              putText("modelTransferStatus", "Отмена экспорта запрошена.");
-            } catch (error) {
-              setTransferRevision((value) => value + 1);
-              throw error;
-            }
-          }
+          await cancelExport();
           break;
         default:
           throw new Error(`Действие ещё переносится: ${action}`);
@@ -1481,10 +1280,7 @@ export function SettingsDialog({
       ttsDownloads: renderDownloads("tts"),
       visionDownloads: renderDownloads("chat"),
       asrPipelineSettingsGrid: (
-        <fieldset
-          disabled={loadedPipelineProfile !== id || !id}
-          style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}
-        >
+        <fieldset disabled={loadedPipelineProfile !== id || !id} className={fields.fieldset}>
           {stages.map(([key, label]) => {
             const stage = pipeline[key] || initialPipeline[key];
             const update = (change: Partial<PipelineStage>) => {
@@ -1492,20 +1288,30 @@ export function SettingsDialog({
               setPipeline((current) => ({ ...current, [key]: { ...current[key], ...change } }));
             };
             return (
-              <article className="pipeline-stage-row" key={key} data-asr-pipeline-stage={key}>
-                <div className="pipeline-stage-row__title">
+              <article
+                data-pipeline-stage-row
+                className={styles.pipeline_stage_row}
+                key={key}
+                data-asr-pipeline-stage={key}
+              >
+                <div className={styles.pipeline_stage_row__title}>
                   <strong>{label}</strong>
                   <span>{key}</span>
                 </div>
-                <label className="field field--checkbox">
-                  <input
-                    type="checkbox"
+                <label
+                  className={[
+                    fields["field"],
+                    styles.pipelineField,
+                    fields["field--checkbox"],
+                  ].join(" ")}
+                >
+                  <Switch
                     checked={stage.enabled}
                     onChange={(event) => update({ enabled: event.target.checked })}
                   />
                   <span>Включён</span>
                 </label>
-                <p className="pipeline-stage-row__recommendation">
+                <p className={styles.pipeline_stage_row__recommendation}>
                   {stage.enabled ? (
                     <>
                       <strong>{initialPipeline[key].model}</strong> {pipelineRecommendations[key]}
@@ -1517,10 +1323,12 @@ export function SettingsDialog({
                     <strong>Стадия выключена.</strong>
                   )}
                 </p>
-                <label className="field">
-                  <span className="field__label">Модель</span>
+                <label className={[fields["field"], styles.pipelineField].join(" ")}>
+                  <span className={[fields["field__label"], styles.pipelineLabel].join(" ")}>
+                    Модель
+                  </span>
                   <Select
-                    className="field__control"
+                    className={[fields["field__control"], styles.pipelineControl].join(" ")}
                     value={stage.model}
                     onChange={(event) => update({ model: event.target.value })}
                   >
@@ -1537,11 +1345,13 @@ export function SettingsDialog({
                     ))}
                   </Select>
                 </label>
-                <label className="field">
-                  <span className="field__label">Temperature</span>
+                <label className={[fields["field"], styles.pipelineField].join(" ")}>
+                  <span className={[fields["field__label"], styles.pipelineLabel].join(" ")}>
+                    Temperature
+                  </span>
                   <input
                     type="number"
-                    className="field__control"
+                    className={[fields["field__control"], styles.pipelineControl].join(" ")}
                     min="0"
                     max="2"
                     step="0.05"
@@ -1550,11 +1360,13 @@ export function SettingsDialog({
                     onChange={(event) => update({ temperature: Number(event.target.value) })}
                   />
                 </label>
-                <label className="field">
-                  <span className="field__label">Max tokens</span>
+                <label className={[fields["field"], styles.pipelineField].join(" ")}>
+                  <span className={[fields["field__label"], styles.pipelineLabel].join(" ")}>
+                    Max tokens
+                  </span>
                   <input
                     type="number"
-                    className="field__control"
+                    className={[fields["field__control"], styles.pipelineControl].join(" ")}
                     min="1"
                     disabled={!stage.enabled}
                     value={stage.max_tokens}
@@ -1580,73 +1392,31 @@ export function SettingsDialog({
       eyebrow="Параметры"
       onClose={onClose}
     >
-      <nav
-        className="settings-tabs"
-        role="tablist"
-        aria-label="Разделы настроек"
-        onKeyDown={(event) => {
-          if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
-          event.preventDefault();
-          const buttons = Array.from(
-            event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]'),
-          );
-          const index = buttons.indexOf(event.target as HTMLButtonElement);
-          const next =
-            event.key === "Home"
-              ? 0
-              : event.key === "End"
-                ? buttons.length - 1
-                : (index + (event.key === "ArrowLeft" ? -1 : 1) + buttons.length) % buttons.length;
-          const button = buttons[next];
-          button?.focus({ preventScroll: true });
-          button?.click();
-          if (button) {
-            const parent = event.currentTarget;
-            const left =
-              button.getBoundingClientRect().left -
-              parent.getBoundingClientRect().left +
-              parent.scrollLeft;
-            if (left < parent.scrollLeft) parent.scrollLeft = left;
-            else if (left + button.offsetWidth > parent.scrollLeft + parent.clientWidth)
-              parent.scrollLeft = left + button.offsetWidth - parent.clientWidth;
-          }
-        }}
-      >
-        {tabs.map(([key, label]) => (
-          <button
-            key={key}
-            id={`react-settings-tab-${key}`}
-            className={`settings-tab${tab === key ? " settings-tab--active" : ""}`}
-            type="button"
-            role="tab"
-            aria-selected={tab === key}
-            aria-controls="react-settings-content"
-            tabIndex={tab === key ? 0 : -1}
-            onClick={() => setTab(key)}
-          >
-            {label}
-          </button>
-        ))}
-      </nav>
+      <Tabs
+        label="Разделы настроек"
+        className={[settingsTabs["settings-tabs"]].join(" ")}
+        idPrefix="react-settings-tab"
+        value={tab}
+        onChange={setTab}
+        items={tabs.map(([id, label]) => ({ id, label, panelId: "react-settings-content" }))}
+      />
       <div
-        className="settings-panel__content"
+        data-window-content
+        className={[settingsPanel["settings-panel__content"]].join(" ")}
         role="tabpanel"
         id="react-settings-content"
         aria-labelledby={`react-settings-tab-${tab}`}
       >
         {previewUrl && <audio src={previewUrl} controls autoPlay />}
-        <p className="inline-status" role="status" aria-live="polite">
+        <p className={[typography["inline-status"]].join(" ")} role="status" aria-live="polite">
           {status}
         </p>
         {inventoryError && (
-          <p className="inline-status" role="alert">
+          <p className={[typography["inline-status"]].join(" ")} role="alert">
             Не удалось обновить состояние моделей: {inventoryError}. Повторяем запрос.
           </p>
         )}
-        <fieldset
-          disabled={busy || !profilesReady}
-          style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}
-        >
+        <fieldset disabled={busy || !profilesReady} className={fields.fieldset}>
           {tab === "profile" && <ProfileSettings {...panel} />}{" "}
           {tab === "models" && <LlmSettings {...panel} />}{" "}
           {tab === "vision" && <VisionSettings {...panel} />}{" "}
@@ -1722,16 +1492,23 @@ export function SettingsDialog({
           }}
         />
         {resetOpen && (
-          <section className="info-card" role="alertdialog" aria-labelledby="reset-database-title">
+          <section
+            className={[settingsCards["info-card"]].join(" ")}
+            role="alertdialog"
+            aria-labelledby="reset-database-title"
+          >
             <h4 id="reset-database-title">Сбросить LocalCortex до заводского состояния?</h4>
             <p>
               Будут удалены все профили, чаты, транскрипты, RAG-файлы, вложения, история и аудио
               TTS, временные файлы и артефакты. Выберите, удалять ли скачанные модели.
             </p>
-            <div className="button-row">
+            <div className={[controls["button-row"]].join(" ")}>
               {[true, false].map((deleteModels) => (
                 <button
-                  className={`button ${deleteModels ? "button--danger" : "button--ghost"}`}
+                  className={[
+                    controls["button"],
+                    controls[deleteModels ? "button--danger" : "button--ghost"],
+                  ].join(" ")}
                   type="button"
                   key={String(deleteModels)}
                   disabled={busy}
@@ -1762,7 +1539,7 @@ export function SettingsDialog({
                 </button>
               ))}
               <button
-                className="button button--ghost"
+                className={[controls["button"], controls["button--ghost"]].join(" ")}
                 type="button"
                 disabled={busy}
                 onClick={() => setResetOpen(false)}
@@ -1773,62 +1550,59 @@ export function SettingsDialog({
           </section>
         )}
         {exportModels && (
-          <section className="info-card">
+          <section className={[settingsCards["info-card"]].join(" ")}>
             <h4>Экспорт моделей</h4>
-            <label className="field field--checkbox">
-              <input
-                type="checkbox"
-                disabled={busy || !exportModels.some((item) => item.selectable)}
-                checked={
-                  exportModels.some((item) => item.selectable) &&
-                  exportSelected.length === exportModels.filter((item) => item.selectable).length
-                }
-                ref={(element) => {
-                  if (element)
-                    element.indeterminate =
-                      exportSelected.length > 0 &&
-                      exportSelected.length < exportModels.filter((item) => item.selectable).length;
-                }}
-                onChange={(event) =>
-                  setExportSelected(
-                    event.target.checked
-                      ? exportModels.filter((item) => item.selectable).map((item) => item.id)
-                      : [],
-                  )
-                }
-              />
-              <span>Выбрать все готовые модели</span>
-            </label>
-            <p className="subtle">
+            <Checkbox
+              disabled={busy || !exportModels.some((item) => item.selectable)}
+              checked={
+                exportModels.some((item) => item.selectable) &&
+                exportSelected.length === exportModels.filter((item) => item.selectable).length
+              }
+              ref={(element) => {
+                if (element)
+                  element.indeterminate =
+                    exportSelected.length > 0 &&
+                    exportSelected.length < exportModels.filter((item) => item.selectable).length;
+              }}
+              onChange={(event) =>
+                setExportSelected(
+                  event.target.checked
+                    ? exportModels.filter((item) => item.selectable).map((item) => item.id)
+                    : [],
+                )
+              }
+              label="Выбрать все готовые модели"
+            />
+            <p className={[typography["subtle"]].join(" ")}>
               Выбрано {exportSelected.length} из{" "}
               {exportModels.filter((item) => item.selectable).length}
               {exportSize ? ` · весь набор ${formatBytes(exportSize)}` : ""}
             </p>
             {exportModels.map((item) => (
-              <label className="field field--checkbox" key={item.id}>
-                <input
-                  type="checkbox"
-                  disabled={!item.selectable || busy}
-                  checked={exportSelected.includes(item.id)}
-                  onChange={(event) =>
-                    setExportSelected((current) =>
-                      event.target.checked
-                        ? [...current, item.id]
-                        : current.filter((value) => value !== item.id),
-                    )
-                  }
-                />
-                <span>
-                  {item.title || item.model_id || item.name || item.id}
-                  {item.family ? ` · ${item.family}` : ""}
-                  {item.size ? ` · ${formatBytes(item.size)}` : ""}
-                  {item.reason ? ` · ${item.reason}` : ""}
-                </span>
-              </label>
+              <Checkbox
+                key={item.id}
+                disabled={!item.selectable || busy}
+                checked={exportSelected.includes(item.id)}
+                onChange={(event) =>
+                  setExportSelected((current) =>
+                    event.target.checked
+                      ? [...current, item.id]
+                      : current.filter((value) => value !== item.id),
+                  )
+                }
+                label={
+                  <>
+                    {item.title || item.model_id || item.name || item.id}
+                    {item.family ? ` · ${item.family}` : ""}
+                    {item.size ? ` · ${formatBytes(item.size)}` : ""}
+                    {item.reason ? ` · ${item.reason}` : ""}
+                  </>
+                }
+              />
             ))}
-            <div className="button-row">
+            <div className={[controls["button-row"]].join(" ")}>
               <button
-                className="button button--primary"
+                className={[controls["button"], controls["button--primary"]].join(" ")}
                 disabled={busy || Boolean(transferId) || !exportSelected.length}
                 onClick={() =>
                   void run(async () => {
@@ -1843,7 +1617,10 @@ export function SettingsDialog({
               >
                 Создать архив
               </button>
-              <button className="button button--ghost" onClick={() => setExportModels(null)}>
+              <button
+                className={[controls["button"], controls["button--ghost"]].join(" ")}
+                onClick={() => setExportModels(null)}
+              >
                 Отмена
               </button>
             </div>

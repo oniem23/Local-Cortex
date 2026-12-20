@@ -6,8 +6,8 @@ import { transformWithOxc } from "vite";
 import * as hooks from "../helpers/react_hook_harness.mjs";
 const moduleUrl = (code) => `data:text/javascript;base64,${Buffer.from(code).toString("base64")}`;
 const fixturesUrl =
-  moduleUrl(`let handler;export const setRequest=fn=>handler=fn;export const request=(...args)=>handler(...args);
-export const McpTechnicalDetails=()=>null;export const privilegedRequest=request;export const jsx=(type,props,key)=>({type,props,key});export const jsxs=jsx;export const Fragment='fragment';export const errorMessage=e=>e.message;
+  moduleUrl(`export default new Proxy({}, {get:(_,key)=>key});let handler;export const setRequest=fn=>handler=fn;export const request=(...args)=>handler(...args);
+export const McpTechnicalDetails=()=>null;export const privilegedRequest=request;export const Switch="input";export const jsx=(type,props,key)=>({type,props,key});export const jsxs=jsx;export const Fragment='fragment';export const errorMessage=e=>e.message;
 export const delay=(_ms,signal)=>new Promise((_resolve,reject)=>signal.addEventListener('abort',()=>reject(new DOMException('aborted','AbortError'))));`);
 let code = (
   await transformWithOxc(

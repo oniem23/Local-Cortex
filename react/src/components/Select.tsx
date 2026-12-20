@@ -1,3 +1,4 @@
+import styles from "./Select.module.css";
 import {
   useId,
   useLayoutEffect,
@@ -153,7 +154,7 @@ export function Select({
   }
   return (
     <div
-      className={`app-select${open ? " app-select--open" : ""}`}
+      className={`${styles["app-select"]}${open ? ` ${styles["app-select--open"]}` : ""}`}
       onKeyDown={(event) => {
         if (event.key === "Escape" && open) {
           event.preventDefault();
@@ -225,7 +226,7 @@ export function Select({
     >
       <select
         {...props}
-        className={`${className} app-select__native`}
+        className={`${className} ${styles["app-select__native"]}`}
         ref={native}
         tabIndex={-1}
         hidden
@@ -238,7 +239,7 @@ export function Select({
         ref={trigger}
         type="button"
         role="combobox"
-        className={`app-select__button ${className}`}
+        className={`${styles["app-select__button"]} ${className}`}
         disabled={props.disabled || !options.some((option) => !option.disabled)}
         aria-label={label}
         aria-haspopup="listbox"
@@ -262,17 +263,17 @@ export function Select({
           setOpen(!open);
         }}
       >
-        <span className="app-select__value">
+        <span className={styles["app-select__value"]}>
           {options[selected]?.label || options[0]?.label || "Не выбрано"}
         </span>
-        <span className="app-select__caret" aria-hidden="true" />
+        <span className={styles["app-select__caret"]} aria-hidden="true" />
       </button>
       {open &&
         !props.disabled &&
         createPortal(
           <div
             ref={menu}
-            className="app-select__menu"
+            className={styles["app-select__menu"]}
             id={id}
             role="listbox"
             aria-label={label}
@@ -288,16 +289,16 @@ export function Select({
                 aria-selected={index === selected}
                 disabled={option.disabled}
                 data-active={index === active}
-                className={`app-select__option${index === selected ? " app-select__option--active" : ""}`}
+                className={`${styles["app-select__option"]}${index === selected ? ` ${styles["app-select__option--active"]}` : ""}`}
                 onPointerMove={() => {
                   if (!option.disabled) activate(index);
                 }}
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => choose(index)}
               >
-                <span className="app-select__option-label">{option.label}</span>
+                <span className={styles["app-select__option-label"]}>{option.label}</span>
                 {option.help && (
-                  <span className="app-select__help" title={option.help}>
+                  <span className={styles["app-select__help"]} title={option.help}>
                     ?
                   </span>
                 )}

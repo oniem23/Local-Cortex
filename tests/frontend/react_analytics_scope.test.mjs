@@ -6,7 +6,7 @@ import { transformWithOxc } from "vite";
 import * as hooks from "../helpers/react_hook_harness.mjs";
 const moduleUrl = (code) => `data:text/javascript;base64,${Buffer.from(code).toString("base64")}`;
 const fixtures = moduleUrl(
-  `let handler;export const setRequest=fn=>handler=fn;export const request=(...args)=>handler(...args);export const scopeQuery=(p,s)=>'profile_id='+p+'&session_id='+s;export const jsx=(type,props)=>({type,props});export const jsxs=jsx;export const Fragment="fragment";export const Select="synthetic-select";export const errorMessage=e=>e.message;`,
+  `export default new Proxy({}, {get:(_,key)=>key});let handler;export const setRequest=fn=>handler=fn;export const request=(...args)=>handler(...args);export const scopeQuery=(p,s)=>'profile_id='+p+'&session_id='+s;export const jsx=(type,props)=>({type,props});export const jsxs=jsx;export const Fragment="fragment";export const Select="synthetic-select";export const Button="button";export const errorMessage=e=>e.message;`,
 );
 let code = (
   await transformWithOxc(
@@ -137,6 +137,44 @@ test("React analytics switches a single report and offers all sections for the s
     tree = render();
     assert.match(text(tree), /С 01.12.2026 \(UTC\)/);
     assert.ok(calls.at(-1).includes("date_from=2026-12-01"));
+  } finally {
+    hooks.cleanup();
+  }
+});
+
+test("React analytics reset clears profile and both dates and requests all-time totals", async () => {
+  hooks.reset();
+  const calls = [];
+  setRequest(async (url) => {
+    calls.push(url);
+    return { totals: { requests: 3 } };
+  });
+  const reset = (tree) =>
+    nodes(tree).find((n) => n.type === "button" && n.props.children === "Сбросить фильтры");
+  try {
+    let tree = render();
+    assert.equal(reset(tree).props.disabled, true);
+    nodes(tree)
+      .find((n) => n.type === "synthetic-select")
+      .props.onChange({ target: { value: "7001" } });
+    const dates = nodes(tree).filter((n) => n.type === "input" && n.props.type === "date");
+    dates[0].props.onChange({ target: { value: "2026-12-01" } });
+    dates[1].props.onChange({ target: { value: "2026-12-02" } });
+    tree = render();
+    assert.equal(reset(tree).props.disabled, false);
+    assert.match(calls.at(-1), /profile_id=7001.*date_from=2026-12-01.*date_to=2026-12-02/);
+    reset(tree).props.onClick();
+    tree = render();
+    assert.equal(nodes(tree).find((n) => n.type === "synthetic-select").props.value, "");
+    assert.ok(
+      nodes(tree)
+        .filter((n) => n.type === "input" && n.props.type === "date")
+        .every((n) => n.props.value === ""),
+    );
+    assert.equal(calls.at(-1), "/analytics/usage?");
+    assert.equal(reset(tree).props.disabled, true);
+    assert.match(text(tree), /За весь период/);
+    await setImmediate();
   } finally {
     hooks.cleanup();
   }

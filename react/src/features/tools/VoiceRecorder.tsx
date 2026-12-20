@@ -1,3 +1,6 @@
+import typography from "../../shared/Typography.module.css";
+import controls from "../../shared/Controls.module.css";
+import styles from "./VoiceRecorder.module.css";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { request } from "../../shared/api";
 import { delay } from "./poll";
@@ -263,7 +266,7 @@ export function VoiceRecorder({
       <>
         <button
           type="button"
-          className={`input-mic-button${recording ? " is-recording" : ""}${busy ? " is-transcribing" : ""}`}
+          className={`${styles["input-mic-button"]}${recording ? ` ${styles["is-recording"]}` : ""}`}
           aria-label={
             busy ? "Отменить распознавание" : recording ? "Остановить запись" : "Записать голос"
           }
@@ -282,7 +285,7 @@ export function VoiceRecorder({
             }
           }}
         >
-          {busy && <span className="input-mic-spinner" aria-hidden="true" />}
+          {busy && <span className={styles["input-mic-spinner"]} aria-hidden="true" />}
           {busy || recording ? (
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <rect x="7" y="7" width="10" height="10" rx="1" />
@@ -319,29 +322,17 @@ export function VoiceRecorder({
             onClose={() => setMenuPosition(null)}
           />
         )}
-        <span
-          role="status"
-          style={{
-            position: "absolute",
-            width: 1,
-            height: 1,
-            padding: 0,
-            margin: -1,
-            overflow: "hidden",
-            clipPath: "inset(50%)",
-            whiteSpace: "nowrap",
-            border: 0,
-          }}
-        >
+        <span role="status" className={styles.status}>
           {status}
         </span>
       </>
     );
   return (
-    <div className="button-row">
+    <div data-control="button-row" className={controls["button-row"]}>
       <button
+        data-control="button"
         type="button"
-        className={`button ${recording ? "button--primary" : "button--ghost"}`}
+        className={`${controls["button"]} ${recording ? controls["button--primary"] : controls["button--ghost"]}`}
         aria-label={recording ? "Остановить запись" : "Записать голос"}
         disabled={disabled || busy}
         aria-pressed={recording}
@@ -359,7 +350,8 @@ export function VoiceRecorder({
       </button>
       {!onRecordingReady && (
         <button
-          className="button button--ghost"
+          data-control="button"
+          className={controls["button"] + " " + controls["button--ghost"]}
           type="button"
           disabled={disabled || busy || recording}
           aria-label="Выбрать модель диктовки"
@@ -384,11 +376,16 @@ export function VoiceRecorder({
         />
       )}
       {busy && (
-        <button type="button" className="button button--ghost" onClick={() => void cancel()}>
+        <button
+          data-control="button"
+          type="button"
+          className={controls["button"] + " " + controls["button--ghost"]}
+          onClick={() => void cancel()}
+        >
           Отменить распознавание
         </button>
       )}
-      <span className="inline-status" role="status">
+      <span className={typography["inline-status"]} role="status">
         {status}
       </span>
     </div>

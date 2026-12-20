@@ -1,3 +1,5 @@
+import controls from "../../shared/Controls.module.css";
+import studio from "./ToolDialogs.module.css";
 import { Dialog } from "./Dialog";
 export interface ConfirmDialogProps {
   open: boolean;
@@ -21,14 +23,25 @@ export function ConfirmDialog({
       title={title}
       eyebrow="Подтверждение"
       onClose={onClose}
-      className="settings-panel--confirm"
+      className={studio["settings-panel--confirm"]}
     >
-      <p className="confirm-message">{message}</p>
-      <div className="button-row button-row--end">
-        <button className="button button--ghost" onClick={onClose}>
+      <p className={studio["confirm-message"]}>{message}</p>
+      <div
+        data-control="button-row"
+        className={controls["button-row"] + " " + studio[controls["button-row--end"]]}
+      >
+        <button
+          data-control="button"
+          className={controls["button"] + " " + controls["button--ghost"]}
+          onClick={onClose}
+        >
           Отмена
         </button>
-        <button className="button button--primary" onClick={onConfirm}>
+        <button
+          data-control="button"
+          className={controls["button"] + " " + controls["button--primary"]}
+          onClick={onConfirm}
+        >
           {confirmLabel}
         </button>
       </div>

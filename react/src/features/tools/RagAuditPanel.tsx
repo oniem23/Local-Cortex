@@ -1,3 +1,4 @@
+import typography from "../../shared/Typography.module.css";
 import type { RagAudit } from "./ragTypes";
 export function RagAuditPanel({ audit }: { audit: RagAudit }) {
   const groups: [string, string[] | undefined][] = [
@@ -19,7 +20,7 @@ export function RagAuditPanel({ audit }: { audit: RagAudit }) {
         Источников: {audit.source_count || 0}; доля дубликатов и шаблонного текста:{" "}
         {Math.round((audit.duplicate_ratio || 0) * 100)}%.
       </p>
-      <p className="subtle">Это предварительный отчёт. Источники не изменены.</p>
+      <p className={typography["subtle"]}>Это предварительный отчёт. Источники не изменены.</p>
       {duplicates.map(([label, values]) => (
         <details key={label}>
           <summary>

@@ -1,3 +1,7 @@
+import typography from "../../shared/Typography.module.css";
+import controls from "../../shared/Controls.module.css";
+import studio from "./Studio.module.css";
+import fields from "../../components/Fields.module.css";
 import { SidebarPanel } from "../../components/SidebarPanel";
 import { readStored, writeStored, storageKeys } from "../../shared/storage";
 import { classifyDrop } from "../chat/fileDrop";
@@ -566,7 +570,8 @@ export function AsrTool({
   }
   return (
     <div
-      className={`react-asr-layout${historyCollapsed ? " react-asr-layout--history-collapsed" : ""}`}
+      data-asr-layout
+      className={`${studio["react-asr-layout"]}${historyCollapsed ? ` ${studio["react-asr-layout--history-collapsed"]}` : ""}`}
       onDragOver={(event) => {
         if (event.dataTransfer.types.includes("Files")) {
           event.preventDefault();
@@ -594,7 +599,7 @@ export function AsrTool({
           void transcribe(payload.file);
       }}
     >
-      <aside className="react-tool-controls">
+      <aside data-tool-controls className={studio["react-tool-controls"]}>
         <VoiceRecorder
           profileId={profileId}
           sessionId={sessionId}
@@ -604,15 +609,15 @@ export function AsrTool({
           }}
         />
         {modelReadiness[model] === false && (
-          <p className="inline-status" role="status">
+          <p className={typography["inline-status"]} role="status">
             Модель не готова к распознаванию. Завершите подготовку в настройках ASR.
           </p>
         )}
-        <div className="button-row">
-          <label className="field">
+        <div data-control="button-row" data-tool-field-row className={controls["button-row"]}>
+          <label className={fields["field"]}>
             <span>Модель Whisper</span>
             <Select
-              className="field__control"
+              className={fields["field__control"]}
               value={model}
               onChange={(event) => setModel(event.target.value)}
             >
@@ -624,10 +629,10 @@ export function AsrTool({
               ))}
             </Select>
           </label>
-          <label className="field">
+          <label className={fields["field"]}>
             <span>Язык</span>
             <Select
-              className="field__control"
+              className={fields["field__control"]}
               value={language}
               onChange={(event) => setLanguage(event.target.value)}
             >
@@ -648,7 +653,7 @@ export function AsrTool({
           }}
         />
         {sourceFile && (
-          <section className="react-asr-source">
+          <section className={studio["react-asr-source"]}>
             <strong>{sourceFile.name}</strong>
             {sourceUrl && (
               <audio
@@ -660,16 +665,18 @@ export function AsrTool({
             )}
           </section>
         )}
-        <div className="button-row">
+        <div data-control="button-row" data-tool-field-row className={controls["button-row"]}>
           <button
-            className="button button--ghost"
+            data-control="button"
+            className={controls["button"] + " " + controls["button--ghost"]}
             disabled={busy || !lastFile.current}
             onClick={() => void transcribe(lastFile.current || undefined)}
           >
             Распознать файл / повторить
           </button>
           <button
-            className="button button--ghost"
+            data-control="button"
+            className={controls["button"] + " " + controls["button--ghost"]}
             disabled={busy}
             onClick={() => {
               selectionVersion.current += 1;
@@ -686,11 +693,11 @@ export function AsrTool({
         </div>
         <details>
           <summary>Параметры распознавания</summary>
-          <div className="button-row">
-            <label className="field">
+          <div data-control="button-row" data-tool-field-row className={controls["button-row"]}>
+            <label className={fields["field"]}>
               <span>Подсказка языка</span>
               <Select
-                className="field__control"
+                className={fields["field__control"]}
                 value={promptPreset}
                 onChange={(event) => setPromptPreset(event.target.value)}
               >
@@ -699,10 +706,10 @@ export function AsrTool({
                 <option value="en">English</option>
               </Select>
             </label>
-            <label className="field">
+            <label className={fields["field"]}>
               <span>Beam size</span>
               <input
-                className="field__control"
+                className={fields["field__control"]}
                 type="number"
                 min="1"
                 max="10"
@@ -710,10 +717,10 @@ export function AsrTool({
                 onChange={(event) => setBeamSize(Number(event.target.value))}
               />
             </label>
-            <label className="field">
+            <label className={fields["field"]}>
               <span>Потоки (0 = авто)</span>
               <input
-                className="field__control"
+                className={fields["field__control"]}
                 type="number"
                 min="0"
                 max="32"
@@ -722,7 +729,8 @@ export function AsrTool({
               />
             </label>
             <button
-              className="button button--ghost"
+              data-control="button"
+              className={controls["button"] + " " + controls["button--ghost"]}
               disabled={!profileId}
               onClick={() => void savePreferences()}
             >
@@ -731,28 +739,32 @@ export function AsrTool({
           </div>
         </details>
         {busy && (
-          <button className="button button--ghost" onClick={() => void cancel()}>
+          <button
+            data-control="button"
+            className={controls["button"] + " " + controls["button--ghost"]}
+            onClick={() => void cancel()}
+          >
             Остановить
           </button>
         )}
-        <p className="inline-status" role="status">
+        <p className={typography["inline-status"]} role="status">
           {status}
         </p>
       </aside>
-      <section className="react-tool-editor">
-        <label className="field">
+      <section data-tool-editor className={studio["react-tool-editor"]}>
+        <label className={fields["field"]}>
           <span>Название</span>
           <input
-            className="field__control"
+            className={fields["field__control"]}
             value={name}
             onChange={(event) => setName(event.target.value)}
           />
         </label>
-        <div className="button-row">
-          <label className="field">
+        <div data-control="button-row" data-tool-field-row className={controls["button-row"]}>
+          <label className={fields["field"]}>
             <span>Режим анализа</span>
             <Select
-              className="field__control"
+              className={fields["field__control"]}
               value={analysisMode}
               disabled={busy || !profileId}
               onChange={(event) => setAnalysisMode(event.target.value as typeof analysisMode)}
@@ -764,10 +776,10 @@ export function AsrTool({
               </option>
             </Select>
           </label>
-          <label className="field">
-            <span className="field__label">Язык анализа</span>
+          <label className={fields["field"]}>
+            <span className={fields["field__label"]}>Язык анализа</span>
             <Select
-              className="field__control"
+              className={fields["field__control"]}
               value={analysisLanguage}
               disabled={busy || !profileId}
               onChange={(event) => {
@@ -796,14 +808,19 @@ export function AsrTool({
             </Select>
           </label>
           <button
-            className="button button--primary"
+            data-control="button"
+            className={controls["button"] + " " + controls["button--primary"]}
             disabled={busy || !text.trim()}
             onClick={() => void run(analysisMode)}
           >
             Запустить анализ
           </button>
         </div>
-        <nav className="button-row" aria-label="Результаты ASR">
+        <nav
+          data-control="button-row"
+          className={controls["button-row"]}
+          aria-label="Результаты ASR"
+        >
           {(
             [
               ["text", "Текст"],
@@ -813,8 +830,9 @@ export function AsrTool({
             ] as const
           ).map(([tab, label]) => (
             <button
+              data-control="button"
               key={tab}
-              className={`button ${activeTab === tab ? "button--primary" : "button--ghost"}`}
+              className={`${controls["button"]} ${activeTab === tab ? controls["button--primary"] : controls["button--ghost"]}`}
               aria-pressed={activeTab === tab}
               onClick={() => setActiveTab(tab)}
             >
@@ -822,22 +840,27 @@ export function AsrTool({
             </button>
           ))}
         </nav>
-        <div className="button-row">
+        <div data-control="button-row" data-tool-field-row className={controls["button-row"]}>
           <input
-            className="field__control"
+            className={fields["field__control"]}
             aria-label="Поиск в транскрипте"
             value={textSearch}
             onChange={(event) => setTextSearch(event.target.value)}
             placeholder="Поиск в тексте"
           />
-          <button className="button button--ghost" disabled={!textSearch} onClick={findNext}>
+          <button
+            data-control="button"
+            className={controls["button"] + " " + controls["button--ghost"]}
+            disabled={!textSearch}
+            onClick={findNext}
+          >
             Следующее совпадение
           </button>
         </div>
         <textarea
           ref={editor}
           hidden={activeTab !== "text"}
-          className="tool-textarea"
+          className={studio["tool-textarea"]}
           rows={12}
           value={text}
           aria-label="Транскрипт"
@@ -849,44 +872,50 @@ export function AsrTool({
             setOverrides({});
           }}
         />
-        <div className="button-row">
+        <div data-control="button-row" data-tool-field-row className={controls["button-row"]}>
           <button
-            className="button button--primary"
+            data-control="button"
+            className={controls["button"] + " " + controls["button--primary"]}
             disabled={busy || !profileId || !text.trim()}
             onClick={() => void run("save")}
           >
             Сохранить
           </button>
           <button
-            className="button button--ghost"
+            data-control="button"
+            className={controls["button"] + " " + controls["button--ghost"]}
             disabled={!selectedOutput.trim() || !onTextReady}
             onClick={() => onTextReady?.(selectedOutput)}
           >
             Вставить в чат
           </button>
           <button
-            className="button button--ghost"
+            data-control="button"
+            className={controls["button"] + " " + controls["button--ghost"]}
             disabled={!selectedOutput.trim() || !onSendText}
             onClick={() => onSendText?.(selectedOutput)}
           >
             Отправить
           </button>
           <button
-            className="button button--ghost"
+            data-control="button"
+            className={controls["button"] + " " + controls["button--ghost"]}
             disabled={!selectedOutput.trim()}
             onClick={download}
           >
             Скачать TXT
           </button>
           <button
-            className="button button--ghost"
+            data-control="button"
+            className={controls["button"] + " " + controls["button--ghost"]}
             disabled={busy || !text.trim()}
             onClick={() => void run("clean")}
           >
             Очистить текст
           </button>
           <button
-            className="button button--ghost"
+            data-control="button"
+            className={controls["button"] + " " + controls["button--ghost"]}
             disabled={busy || !text.trim()}
             onClick={() => void run("summary")}
           >
@@ -901,8 +930,9 @@ export function AsrTool({
             ] as const
           ).map(([action, label]) => (
             <button
+              data-control="button"
               key={action}
-              className="button button--ghost"
+              className={controls["button"] + " " + controls["button--ghost"]}
               disabled={
                 busy || !profileId || !text.trim() || (action === "full" && !fullAnalysisEnabled)
               }
@@ -912,7 +942,8 @@ export function AsrTool({
             </button>
           ))}
           <button
-            className="button button--ghost"
+            data-control="button"
+            className={controls["button"] + " " + controls["button--ghost"]}
             disabled={!selectedOutput.trim()}
             onClick={() => {
               void copyText(selectedOutput)
@@ -924,7 +955,8 @@ export function AsrTool({
           </button>
           {selected && (
             <button
-              className="button button--ghost"
+              data-control="button"
+              className={controls["button"] + " " + controls["button--ghost"]}
               disabled={busy}
               onClick={() => void run("delete")}
             >
@@ -935,7 +967,7 @@ export function AsrTool({
         {summary && (
           <section hidden={activeTab !== "summary"}>
             <h4>Сводка</h4>
-            <pre style={{ whiteSpace: "pre-wrap" }}>
+            <pre className={studio.preformatted}>
               <HighlightedText text={summary} query={textSearch} />
             </pre>
           </section>
@@ -943,7 +975,7 @@ export function AsrTool({
         {pipeline?.structured_json != null && (
           <section hidden={activeTab !== "summary"}>
             <h4>Структурированные данные / задачи</h4>
-            <pre style={{ whiteSpace: "pre-wrap" }}>
+            <pre className={studio.preformatted}>
               <HighlightedText
                 text={
                   formatAsrStructured(pipeline.structured_json) ||
@@ -958,12 +990,12 @@ export function AsrTool({
           <section hidden={activeTab !== "roles"}>
             <h4>Роли</h4>
             {pipeline.speaker_mapping.map((item) => (
-              <label key={item.segment_id} className="field">
+              <label key={item.segment_id} className={fields["field"]}>
                 <span>
                   <HighlightedText text={item.text || ""} query={textSearch} />
                 </span>
                 <input
-                  className="field__control"
+                  className={fields["field__control"]}
                   aria-label={`Роль сегмента ${item.segment_id}`}
                   value={overrides[String(item.segment_id)] ?? item.speaker}
                   onChange={(event) =>
@@ -976,7 +1008,8 @@ export function AsrTool({
               </label>
             ))}
             <button
-              className="button button--primary"
+              data-control="button"
+              className={controls["button"] + " " + controls["button--primary"]}
               disabled={busy}
               onClick={() => void updatePipeline(true)}
             >
@@ -986,7 +1019,8 @@ export function AsrTool({
         )}
         {pipeline && (
           <button
-            className="button button--ghost"
+            data-control="button"
+            className={controls["button"] + " " + controls["button--ghost"]}
             disabled={busy}
             onClick={() => void updatePipeline(false)}
           >
@@ -994,12 +1028,12 @@ export function AsrTool({
           </button>
         )}
         {pipeline?.warnings?.map((warning) => (
-          <p className="inline-status" key={warning}>
+          <p className={typography["inline-status"]} key={warning}>
             {warning}
           </p>
         ))}
         {activeTab === "tasks" && (
-          <pre style={{ whiteSpace: "pre-wrap" }}>
+          <pre className={studio.preformatted}>
             <HighlightedText
               text={taskOutput || "Задачи появятся после анализа транскрипта."}
               query={textSearch}
@@ -1019,14 +1053,15 @@ export function AsrTool({
         )}
       </section>
       <SidebarPanel
-        className="react-tool-history"
+        data-tool-history
+        className={studio["react-tool-history"]}
         id="asr-history-sidebar"
         title="История транскриптов"
         collapsed={historyCollapsed}
         onToggle={() => setHistoryCollapsed((value) => !value)}
         search={
           <input
-            className="field__control"
+            className={fields["field__control"]}
             aria-label="Поиск в истории транскриптов"
             placeholder="Поиск в истории"
             value={search}
@@ -1036,14 +1071,16 @@ export function AsrTool({
         actions={
           <>
             <button
-              className="button button--ghost"
+              data-control="button"
+              className={controls["button"] + " " + controls["button--ghost"]}
               disabled={busy}
               onClick={() => void load().catch((error) => setStatus(errorMessage(error)))}
             >
               Обновить
             </button>
             <button
-              className="button button--ghost"
+              data-control="button"
+              className={controls["button"] + " " + controls["button--ghost"]}
               disabled={busy || !history.length}
               onClick={() => void clearHistory()}
             >

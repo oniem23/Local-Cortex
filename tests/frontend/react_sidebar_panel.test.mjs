@@ -4,7 +4,7 @@ import test from "node:test";
 import { transformWithOxc } from "vite";
 const data = (code) => `data:text/javascript;base64,${Buffer.from(code).toString("base64")}`;
 const jsx = data(
-  'export const jsx=(type,props)=>({type,props});export const jsxs=jsx;export const Fragment="fragment";',
+  'export default new Proxy({}, {get:(_,key)=>key});export const jsx=(type,props)=>({type,props});export const jsxs=jsx;export const Fragment="fragment";',
 );
 const source = (
   await transformWithOxc(
@@ -14,7 +14,11 @@ const source = (
   )
 ).code;
 const { SidebarPanel } = await import(
-  data(source.replace(/from "react\/jsx-runtime"/g, `from ${JSON.stringify(jsx)}`))
+  data(
+    source
+      .replace(/from "[^"\n]+\.module\.css"/g, `from ${JSON.stringify(jsx)}`)
+      .replace(/from "react\/jsx-runtime"/g, `from ${JSON.stringify(jsx)}`),
+  )
 );
 const nodes = (n) =>
   !n || typeof n !== "object" ? [] : [n, ...[n.props?.children].flat(Infinity).flatMap(nodes)];

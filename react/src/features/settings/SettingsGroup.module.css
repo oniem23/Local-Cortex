@@ -1,0 +1,164 @@
+:global(#settingsBackdrop) .settings-group[hidden] {
+  display: none;
+}
+
+.settings-group {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+:global(#settingsBackdrop) .settings-group {
+  position: relative;
+  grid-column: 1 / -1;
+  align-content: start;
+  min-width: 0;
+  padding: 16px;
+  border-radius: 16px;
+  background:
+    linear-gradient(180deg, rgba(27, 36, 48, 0.72), rgba(18, 24, 31, 0.84)),
+    rgba(255, 255, 255, 0.02);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
+}
+
+:global(#settingsBackdrop) .settings-group--asr {
+  grid-column: 1 / -1;
+}
+
+:global(#settingsBackdrop) .settings-group--maintenance {
+  grid-column: 1 / -1;
+}
+
+:global(#settingsBackdrop) .settings-group--plugins {
+  grid-column: 1 / -1;
+}
+
+.settings-group__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+:global(#settingsBackdrop) .settings-group__header {
+  align-items: center;
+  margin: -16px -16px 0;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.008));
+}
+
+:global(#settingsBackdrop) .settings-group__header::before {
+  content: counter(settings-section);
+  counter-increment: settings-section;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: linear-gradient(145deg, #5b91ff, #2f69dc);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow:
+    0 0 0 1px rgba(133, 176, 255, 0.24),
+    0 10px 24px rgba(49, 104, 220, 0.24);
+}
+
+:global(#settingsBackdrop) .settings-group__header > div {
+  min-width: 0;
+}
+
+:global(#settingsBackdrop) .settings-group__header p {
+  display: none;
+}
+
+:global(#settingsBackdrop) .settings-group__header h4 {
+  font-size: 15px;
+}
+
+:global(#settingsBackdrop) .settings-group__header--inner {
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  border-bottom: 0;
+  background: transparent;
+}
+
+:global(#settingsBackdrop) .settings-group__header--inner::before {
+  display: none;
+}
+
+:global(#settingsBackdrop) .settings-group__header--inner p {
+  display: block;
+}
+
+body:global(.theme-light) :global(#settingsBackdrop) .settings-group__header {
+  border-bottom-color: rgba(31, 41, 55, 0.055);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.12));
+}
+
+body:global(.theme-light) .settings-group,
+body:global(.theme-light) :global(#settingsBackdrop) .settings-group {
+  background: rgba(255, 255, 255, 0.58);
+  border-color: rgba(31, 41, 55, 0.06);
+  box-shadow:
+    0 14px 38px rgba(31, 41, 55, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+body:global(.theme-light) :global(#settingsBackdrop) .settings-group__header::before {
+  background: linear-gradient(145deg, #7c5cff, #9f7cff);
+  box-shadow: 0 12px 24px rgba(124, 92, 255, 0.22);
+}
+
+@media (max-width: 768px), (max-width: 960px) and (max-height: 480px) {
+  :global(#settingsBackdrop) .settings-group {
+    gap: 12px;
+    min-width: 0;
+    padding: 14px;
+    border-radius: 14px;
+  }
+
+  :global(#settingsBackdrop) .settings-group__header {
+    align-items: flex-start;
+    gap: 10px;
+    margin: -14px -14px 0;
+    padding: 12px;
+  }
+
+  :global(#settingsBackdrop) .settings-group__header::before {
+    width: 28px;
+    height: 28px;
+  }
+
+  :global(#settingsBackdrop) .settings-group__header > button,
+  :global(#settingsBackdrop) .settings-group__header button {
+    min-height: var(--mobile-touch-target);
+    height: auto;
+    padding: 8px 12px;
+    white-space: normal;
+  }
+}
+
+@media (max-width: 1180px) {
+  :global(#settingsBackdrop) .settings-group,
+  :global(#settingsBackdrop) .settings-group:nth-of-type(n + 5) {
+    grid-column: 1 / -1;
+  }
+
+  :global(#settingsBackdrop) .settings-group--asr {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 760px) {
+  :global(#settingsBackdrop) .settings-group,
+  :global(#settingsBackdrop) .settings-group:nth-of-type(n + 5) {
+    grid-column: 1 / -1;
+  }
+}

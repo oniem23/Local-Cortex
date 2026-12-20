@@ -1,0 +1,117 @@
+.voice-model-menu {
+  position: fixed;
+  z-index: var(--z-dropdown);
+  min-width: 220px;
+  max-width: min(280px, calc(100vw - 24px));
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: rgba(19, 24, 30, 0.98);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.32);
+  backdrop-filter: blur(18px);
+}
+
+.voice-model-menu[hidden] {
+  display: none;
+}
+
+.voice-model-menu__header {
+  padding: 6px 10px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+
+.voice-model-menu__item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.voice-model-menu__item:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.voice-model-menu__item--active {
+  background: rgba(124, 92, 255, 0.18);
+  color: #efe8ff;
+}
+
+.voice-model-menu__name {
+  font-weight: 600;
+}
+
+.voice-model-menu__meta {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--text-soft);
+}
+
+.voice-model-menu__item--active .voice-model-menu__meta {
+  color: rgba(219, 233, 255, 0.86);
+}
+
+.voice-model-menu__hint {
+  padding: 10px 12px 4px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-soft);
+}
+
+body:global(.theme-light) .voice-model-menu {
+  background: rgba(255, 255, 255, 0.86);
+  border-color: rgba(124, 92, 255, 0.14);
+  box-shadow:
+    0 18px 48px rgba(31, 41, 55, 0.12),
+    0 0 26px rgba(124, 92, 255, 0.1);
+}
+
+body:global(.theme-light) .voice-model-menu__item:hover {
+  background: rgba(124, 92, 255, 0.08);
+}
+
+body:global(.theme-light) .voice-model-menu__item--active {
+  background: rgba(124, 92, 255, 0.13);
+  color: var(--accent-primary);
+}
+
+@media (max-width: 768px), (max-width: 960px) and (max-height: 480px) {
+  .voice-model-menu__item {
+    min-height: var(--mobile-touch-target);
+  }
+
+  .voice-model-menu {
+    max-width: calc(100vw - 24px);
+    backdrop-filter: none;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .voice-model-menu__item:hover {
+    transform: none;
+  }
+}
+.voice-model-menu__item:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: -2px;
+  background: rgba(139, 92, 246, 0.14);
+}
+.voice-model-menu {
+  overscroll-behavior: contain;
+}
+.voice-model-menu__item {
+  min-height: 44px;
+  overflow-wrap: anywhere;
+}

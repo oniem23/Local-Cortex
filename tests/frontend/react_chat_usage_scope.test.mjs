@@ -6,7 +6,7 @@ import { transformWithOxc } from "vite";
 import * as hooks from "../helpers/react_hook_harness.mjs";
 const moduleUrl = (code) => `data:text/javascript;base64,${Buffer.from(code).toString("base64")}`;
 const fixtures = moduleUrl(
-  `let handler;export const setRequest=fn=>handler=fn;export const request=(...args)=>handler(...args);export const scopeQuery=(p,s)=>'profile_id='+p+'&session_id='+s;export const jsx=(type,props)=>({type,props});export const jsxs=jsx;export const Fragment="fragment";export const createPortal=node=>node;export const popupPosition=()=>({});export const popupViewport=()=>({});`,
+  `export default new Proxy({}, {get:(_,key)=>key});let handler;export const setRequest=fn=>handler=fn;export const request=(...args)=>handler(...args);export const scopeQuery=(p,s)=>'profile_id='+p+'&session_id='+s;export const jsx=(type,props)=>({type,props});export const jsxs=jsx;export const Fragment="fragment";export const createPortal=node=>node;export const popupPosition=()=>({});export const popupViewport=()=>({});`,
 );
 let code = (
   await transformWithOxc(
@@ -99,13 +99,13 @@ test("React context chart loads without hover and retains data after popup close
     const tree = render();
     assert.equal(calls, 1);
     assert.equal(
-      nodes(tree).find((n) => n.props?.className === "chat-usage__chart").props.style[
+      nodes(tree).find((n) => n.props?.style?.["--context-progress"] !== undefined).props.style[
         "--context-progress"
       ],
       "25%",
     );
     assert.equal(
-      nodes(tree).some((n) => n.props?.className === "chat-usage__popover"),
+      nodes(tree).some((n) => n.props?.role === "status"),
       false,
     );
   } finally {

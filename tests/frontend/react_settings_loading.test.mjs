@@ -22,11 +22,11 @@ const helpers = source.slice(
 );
 const effects = source.slice(
   source.indexOf('  useEffect(() => {\n    setLoadedModelScope("");'),
-  source.indexOf("  useEffect(() => {\n    if (!open || !transferId)"),
+  source.indexOf("  // Export observation is owned by useModelExportTask."),
 );
 const pipelineApply = source.slice(
   source.indexOf("  const applyPipelineSettings ="),
-  source.indexOf("  const inventoryRequests ="),
+  source.indexOf("  // Inventory loading is owned by useSettingsInventory."),
 );
 // Execute the actual loading effects, including their AbortControllers, against
 // deferred synthetic HTTP. This harness does not mount React or render a browser.

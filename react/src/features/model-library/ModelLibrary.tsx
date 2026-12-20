@@ -1,3 +1,7 @@
+import typography from "../../shared/Typography.module.css";
+import controls from "../../shared/Controls.module.css";
+import fields from "../../components/Fields.module.css";
+import styles from "./ModelLibrary.module.css";
 import { useState } from "react";
 
 export interface ThinkingMetadata {
@@ -113,27 +117,27 @@ export function ModelLibrary({
   return (
     <>
       {searchable && (
-        <label className="field">
-          <span className="field__label">Поиск моделей</span>
+        <label className={fields["field"]}>
+          <span className={fields["field__label"]}>Поиск моделей</span>
           <input
-            className="field__control"
+            className={fields["field__control"]}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
         </label>
       )}
-      <div className="model-library">
-        {!matches.length && <p className="subtle">Модели не найдены.</p>}
+      <div className={styles["model-library"]}>
+        {!matches.length && <p className={typography["subtle"]}>Модели не найдены.</p>}
         {[true, false].map((local) => {
           const group = matches.filter((item) => Boolean(isInstalled(item)) === local);
           if (!group.length) return null;
           return (
-            <section className="model-library__group" key={String(local)}>
-              <h4 className="model-library__group-title">
+            <section className={styles["model-library__group"]} key={String(local)}>
+              <h4 className={styles["model-library__group-title"]}>
                 <span>{local ? "Установлены" : "Каталог"}</span>
-                <span className="model-library__count">{group.length}</span>
+                <span className={styles["model-library__count"]}>{group.length}</span>
               </h4>
-              <div className="model-library__list">
+              <div className={styles["model-library__list"]}>
                 {group.map((item) => {
                   const id = modelId(item);
                   const ready = isReady(item);
@@ -143,14 +147,16 @@ export function ModelLibrary({
                     Boolean(selected && item.installed_voice_ids?.includes(selected));
                   return (
                     <article
-                      className={`model-row${local ? " model-row--installed" : ""}${active ? " model-row--selected" : ""}`}
+                      className={`${styles["model-row"]}${local ? ` ${styles["model-row--installed"]}` : ""}${active ? ` ${styles["model-row--selected"]}` : ""}`}
                       key={id}
                     >
-                      <div className="model-row__copy">
-                        <div className="model-row__title-line">
-                          <h5 className="model-row__title">{item.title || item.label || id}</h5>
+                      <div className={styles["model-row__copy"]}>
+                        <div data-model-title-line className={styles["model-row__title-line"]}>
+                          <h5 className={styles["model-row__title"]}>
+                            {item.title || item.label || id}
+                          </h5>
                           <span
-                            className={`status-badge status-badge--${local ? "success" : "muted"}`}
+                            className={`${controls["status-badge"]} ${controls[local ? "status-badge--success" : "status-badge--muted"]}`}
                           >
                             {downloading
                               ? "Загружается"
@@ -163,10 +169,16 @@ export function ModelLibrary({
                                 : "Не установлена"}
                           </span>
                           {(item.active || item.runtime?.active) && (
-                            <span className="status-badge status-badge--active">В памяти</span>
+                            <span
+                              className={
+                                controls["status-badge"] + " " + controls["status-badge--active"]
+                              }
+                            >
+                              В памяти
+                            </span>
                           )}
                         </div>
-                        <p className="model-row__meta">
+                        <p className={styles["model-row__meta"]}>
                           {[
                             categories[item.category || ""] || item.category,
                             item.language,
@@ -176,15 +188,15 @@ export function ModelLibrary({
                             .join(" · ")}
                         </p>
                         {item.description && (
-                          <p className="model-row__description">{item.description}</p>
+                          <p className={styles["model-row__description"]}>{item.description}</p>
                         )}
                       </div>
-                      <div className="model-row__actions">
+                      <div className={styles["model-row__actions"]}>
                         {item.utility ? (
-                          <span className="model-row__utility">Служебная модель</span>
+                          <span className={styles["model-row__utility"]}>Служебная модель</span>
                         ) : local && ready && onSelect ? (
                           <button
-                            className={`button ${active ? "button--primary" : "button--ghost"}`}
+                            className={`${controls["button"]} ${active ? controls["button--primary"] : controls["button--ghost"]}`}
                             type="button"
                             disabled={busy || active || downloading || item.available === false}
                             onClick={() => onSelect(item.installed_voice_ids?.[0] || id)}
@@ -194,7 +206,7 @@ export function ModelLibrary({
                         ) : null}
                         {(!local || !ready) && onDownload && (
                           <button
-                            className="button button--primary"
+                            className={controls["button"] + " " + controls["button--primary"]}
                             disabled={busy || downloading}
                             type="button"
                             onClick={() => onDownload(id)}
@@ -204,7 +216,7 @@ export function ModelLibrary({
                         )}
                         {local && onPreview && (
                           <button
-                            className="button button--ghost"
+                            className={controls["button"] + " " + controls["button--ghost"]}
                             disabled={busy || downloading}
                             onClick={() => onPreview(id)}
                           >
@@ -213,7 +225,7 @@ export function ModelLibrary({
                         )}
                         {local && ready && onUpdate && (
                           <button
-                            className="button button--ghost"
+                            className={controls["button"] + " " + controls["button--ghost"]}
                             disabled={busy || downloading}
                             type="button"
                             onClick={() => onUpdate(id)}
@@ -223,7 +235,7 @@ export function ModelLibrary({
                         )}
                         {local && onDelete && (
                           <button
-                            className="button button--danger"
+                            className={controls["button"] + " " + controls["button--danger"]}
                             disabled={busy || downloading}
                             type="button"
                             onClick={() => onDelete(id)}

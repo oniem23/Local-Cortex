@@ -1,3 +1,5 @@
+import typography from "../../shared/Typography.module.css";
+import studio from "./ToolDialogs.module.css";
 import { Dialog } from "./Dialog";
 export function ReasoningDialog({ text, onClose }: { text: string; onClose: () => void }) {
   return (
@@ -5,12 +7,14 @@ export function ReasoningDialog({ text, onClose }: { text: string; onClose: () =
       title="Reasoning ответа"
       eyebrow="localCortex"
       onClose={onClose}
-      className="settings-panel--compact reasoning-dialog"
+      className={studio["settings-panel--compact"]}
     >
-      <pre className="reasoning-dialog__content" tabIndex={0}>
+      <pre className={studio["reasoning-dialog__content"]} tabIndex={0}>
         {text}
       </pre>
-      <p className="inline-status">Внутреннее рассуждение хранится отдельно от ответа.</p>
+      <p className={typography["inline-status"]}>
+        Внутреннее рассуждение хранится отдельно от ответа.
+      </p>
     </Dialog>
   );
 }

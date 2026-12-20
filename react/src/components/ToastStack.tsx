@@ -1,3 +1,4 @@
+import styles from "./ToastStack.module.css";
 import { useCallback, useEffect, useRef, useState } from "react";
 type Tone = "info" | "success" | "warning" | "error";
 interface Toast {
@@ -55,16 +56,16 @@ export function ToastStack({
   onDismiss: (id: number) => void;
 }) {
   return (
-    <div className="toast-stack" aria-live="polite" aria-atomic="false">
+    <div className={styles["toast-stack"]} aria-live="polite" aria-atomic="false">
       {items.map((item) => (
-        <div key={item.id} className={`toast toast--${item.tone}`}>
-          <span className="toast__mark" aria-hidden="true" />
-          <span className="toast__content">
-            <strong className="toast__title">{item.title}</strong>
-            <span className="toast__message">{item.message}</span>
+        <div key={item.id} className={`${styles.toast} ${styles[`toast--${item.tone}`]}`}>
+          <span className={styles["toast__mark"]} aria-hidden="true" />
+          <span className={styles["toast__content"]}>
+            <strong className={styles["toast__title"]}>{item.title}</strong>
+            <span className={styles["toast__message"]}>{item.message}</span>
           </span>
           <button
-            className="toast__close"
+            className={styles["toast__close"]}
             type="button"
             aria-label="Закрыть уведомление"
             onClick={() => onDismiss(item.id)}

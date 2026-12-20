@@ -1,3 +1,5 @@
+import styles from "./FilePicker.module.css";
+import { Button } from "./Button";
 import { useRef, useState, type InputHTMLAttributes } from "react";
 
 export interface FilePickerProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "type"> {
@@ -9,7 +11,7 @@ export function FilePicker({ buttonLabel, onChange, disabled, ...props }: FilePi
   const input = useRef<HTMLInputElement>(null);
   const [selection, setSelection] = useState("");
   return (
-    <div className="file-picker">
+    <div className={styles.root}>
       <input
         {...props}
         ref={input}
@@ -22,16 +24,11 @@ export function FilePicker({ buttonLabel, onChange, disabled, ...props }: FilePi
           onChange?.(event);
         }}
       />
-      <button
-        className="button button--ghost"
-        type="button"
-        disabled={disabled}
-        onClick={() => input.current?.click()}
-      >
+      <Button type="button" disabled={disabled} onClick={() => input.current?.click()}>
         {buttonLabel}
-      </button>
+      </Button>
       {selection && (
-        <span className="file-picker__selection subtle" title={selection} aria-live="polite">
+        <span className={`${styles.selection} subtle`} title={selection} aria-live="polite">
           {selection}
         </span>
       )}

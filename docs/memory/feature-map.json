@@ -103,11 +103,25 @@
         "react/src/shared/storage.ts",
         "react/src/components/SidebarPanel.tsx",
         "react/src/components/index.ts",
-        "react/src/components/WindowShell.tsx"
+        "react/src/components/WindowShell.tsx",
+        "react/src/useAppController.ts",
+        "react/src/ApplicationView.tsx",
+        "react/src/features/settings/useSettingsInventory.ts",
+        "react/src/features/settings/useProfilePreferencesSave.ts",
+        "react/src/features/settings/useSettingsDrafts.ts",
+        "react/src/features/settings/settingsModelPersistence.ts",
+        "react/src/features/settings/useModelExportTask.ts",
+        "react/src/styles/tokens.css",
+        "react/src/styles/base.css",
+        "react/src/components/Select.module.css",
+        "react/src/shared/Controls.module.css",
+        "react/src/shared/richText.ts",
+        "react/src/shared/RichText.module.css"
       ],
       "docs": [
         "docs/subsystems/ui.md",
         "docs/memory/react-migration.md",
+        "docs/memory/react-structure-audit.md",
         "react/src/components/README.md"
       ],
       "tests": [
@@ -149,7 +163,9 @@
         "tests/frontend/react_api_errors.test.mjs",
         "tests/backend/test_whisper_setup_offline.py",
         "tests/frontend/react_sidebar_panel.test.mjs",
-        "tests/frontend/react_window_shell.test.mjs"
+        "tests/frontend/react_window_shell.test.mjs",
+        "tests/frontend/react_style_ownership.test.mjs",
+        "tests/frontend/react_rich_text_styles.test.mjs"
       ]
     },
     {
