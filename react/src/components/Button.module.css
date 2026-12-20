@@ -3,6 +3,8 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
+  min-height: 44px;
+  padding: 10px 16px;
   cursor: pointer;
   font: inherit;
   box-sizing: border-box;
@@ -60,4 +62,68 @@
 .danger:hover:not(:disabled) {
   border-color: rgba(215, 103, 103, 0.58);
   background: rgba(215, 103, 103, 0.16);
+}
+
+.icon {
+  width: 36px;
+  min-width: 36px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0;
+}
+.root:active:not(:disabled) {
+  transform: translateY(1px);
+}
+:global(body.theme-light) .root {
+  background: rgba(255, 255, 255, 0.58);
+  border-color: rgba(31, 41, 55, 0.07);
+  color: var(--text);
+}
+:global(body.theme-light) .root:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.78);
+  border-color: rgba(124, 92, 255, 0.28);
+}
+:global(body.theme-light) .primary {
+  background: linear-gradient(135deg, #7c5cff, #9f7cff);
+  border-color: transparent;
+  color: #fff;
+}
+:global(body.theme-light) .primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #8f6bff, #ad91ff);
+}
+:global(body.theme-light) .danger {
+  border-color: rgba(217, 79, 99, 0.24);
+  background: rgba(217, 79, 99, 0.08);
+  color: #be123c;
+}
+:global(body.theme-light) .danger:hover:not(:disabled) {
+  border-color: rgba(217, 79, 99, 0.36);
+  background: rgba(217, 79, 99, 0.12);
+}
+:global(#settingsBackdrop) .root {
+  border-radius: 10px;
+}
+[data-rag-actions] > .root {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+@media (max-width: 768px), (max-width: 960px) and (max-height: 480px) {
+  .compact,
+  .icon {
+    min-height: 44px;
+  }
+  .icon {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+  }
+  :global(#settingsBackdrop) [data-control="button-row"] .root {
+    width: 100%;
+    min-width: 0;
+  }
+}
+@media (max-width: 480px) {
+  [data-rag-actions] > .root {
+    width: 100%;
+  }
 }

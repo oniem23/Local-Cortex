@@ -7,7 +7,7 @@ import { transformWithOxc } from "vite";
 import * as hooks from "../helpers/react_hook_harness.mjs";
 const moduleUrl = (code) => `data:text/javascript;base64,${Buffer.from(code).toString("base64")}`;
 const fixturesUrl =
-  moduleUrl(`export default new Proxy({}, {get:(_,key)=>key});let handler;export const setRequest=fn=>handler=fn;export const request=(...args)=>handler(...args);
+  moduleUrl(`export default new Proxy({}, {get:(_,key)=>key});export const Button="button";let handler;export const setRequest=fn=>handler=fn;export const request=(...args)=>handler(...args);
 export const Switch="input";export const jsx=(type,props,key)=>({type,props,key});export const jsxs=jsx;export const Fragment='fragment';
 export const FilePicker=()=>null;export const RagGeneration=()=>null;export const RagAuditPanel=()=>null;
 export const ragError=code=>code;export const errorMessage=e=>e.message;

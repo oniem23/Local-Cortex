@@ -1,4 +1,4 @@
-import controls from "../../shared/Controls.module.css";
+import { Button } from "../../components/Button";
 import fields from "../../components/Fields.module.css";
 import styles from "./ChatHeader.module.css";
 import { Select } from "../../components/Select";
@@ -43,7 +43,8 @@ export function ChatHeader({
   return (
     <header className={styles["topbar"] + " " + styles["react-topbar"]}>
       <div className={styles["topbar__main"]}>
-        <button
+        <Button
+          size="icon"
           className={styles["icon-button"]}
           id="toggleSidebarButton"
           type="button"
@@ -55,7 +56,7 @@ export function ChatHeader({
           <span />
           <span />
           <span />
-        </button>
+        </Button>
         <div className={styles["topbar__titles"]}>
           <div className={styles["topbar__row"]}>
             <h2>{title}</h2>
@@ -89,37 +90,34 @@ export function ChatHeader({
           {contextText && (
             <div className={styles["topbar__meta"]}>
               <p className={styles["subtle"]}>{contextText}</p>
-              <button
+              <Button
+                size="compact"
                 className={styles["context-clear-button"]}
                 type="button"
                 onClick={onClearContext}
               >
                 Удалить context
-              </button>
+              </Button>
             </div>
           )}
         </div>
       </div>
       <div data-topbar-actions className={styles["topbar__actions"]}>
-        <button
+        <Button
+          size="icon"
           data-control="button"
           data-topbar-icon
-          className={
-            controls["button"] +
-            " " +
-            controls["button--ghost"] +
-            " " +
-            styles["topbar-icon-button"]
-          }
+          className={styles["topbar-icon-button"]}
           type="button"
           aria-label="Открыть RAG"
           onClick={onRagOpen}
         >
           RAG
-        </button>
-        <button
+        </Button>
+        <Button
+          size="icon"
           data-control="button"
-          className={`${controls["button"]} ${controls["button--ghost"]} ${styles["theme-toggle-button"]} ${styles[`theme-toggle-button--${theme}`] || ""}`}
+          className={`${styles["theme-toggle-button"]} ${styles[`theme-toggle-button--${theme}`] || ""}`}
           type="button"
           aria-pressed={theme === "light"}
           aria-label={theme === "light" ? "Включить тёмную тему" : "Включить светлую тему"}
@@ -145,19 +143,12 @@ export function ChatHeader({
           >
             <path d="M20.25 14.5A7.8 7.8 0 0 1 9.5 3.75 8.25 8.25 0 1 0 20.25 14.5Z" />
           </svg>
-        </button>
-        <button
+        </Button>
+        <Button
+          size="icon"
           data-control="button"
           data-topbar-icon
-          className={
-            controls["button"] +
-            " " +
-            controls["button--ghost"] +
-            " " +
-            styles["topbar-icon-button"] +
-            " " +
-            styles["settings-icon-button"]
-          }
+          className={styles["topbar-icon-button"] + " " + styles["settings-icon-button"]}
           type="button"
           aria-label="Открыть настройки"
           title="Открыть настройки"
@@ -174,7 +165,7 @@ export function ChatHeader({
             <circle className={styles["settings-slider-knob"]} cx="10.5" cy="12" r="2.25" />
             <circle className={styles["settings-slider-knob"]} cx="8.5" cy="18.5" r="2.25" />
           </svg>
-        </button>
+        </Button>
       </div>
     </header>
   );

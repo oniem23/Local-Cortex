@@ -1,3 +1,4 @@
+import { Button } from "../../components/Button";
 import typography from "../../shared/Typography.module.css";
 import controls from "../../shared/Controls.module.css";
 import fields from "../../components/Fields.module.css";
@@ -195,53 +196,53 @@ export function ModelLibrary({
                         {item.utility ? (
                           <span className={styles["model-row__utility"]}>Служебная модель</span>
                         ) : local && ready && onSelect ? (
-                          <button
-                            className={`${controls["button"]} ${active ? controls["button--primary"] : controls["button--ghost"]}`}
+                          <Button
+                            variant={active ? "primary" : "ghost"}
                             type="button"
                             disabled={busy || active || downloading || item.available === false}
                             onClick={() => onSelect(item.installed_voice_ids?.[0] || id)}
                           >
                             {active ? "Выбрана" : "Выбрать"}
-                          </button>
+                          </Button>
                         ) : null}
                         {(!local || !ready) && onDownload && (
-                          <button
-                            className={controls["button"] + " " + controls["button--primary"]}
+                          <Button
+                            variant="primary"
                             disabled={busy || downloading}
                             type="button"
                             onClick={() => onDownload(id)}
                           >
                             {local ? "Подготовить" : "Скачать"}
-                          </button>
+                          </Button>
                         )}
                         {local && onPreview && (
-                          <button
-                            className={controls["button"] + " " + controls["button--ghost"]}
+                          <Button
+                            variant="ghost"
                             disabled={busy || downloading}
                             onClick={() => onPreview(id)}
                           >
                             Превью
-                          </button>
+                          </Button>
                         )}
                         {local && ready && onUpdate && (
-                          <button
-                            className={controls["button"] + " " + controls["button--ghost"]}
+                          <Button
+                            variant="ghost"
                             disabled={busy || downloading}
                             type="button"
                             onClick={() => onUpdate(id)}
                           >
                             Обновить
-                          </button>
+                          </Button>
                         )}
                         {local && onDelete && (
-                          <button
-                            className={controls["button"] + " " + controls["button--danger"]}
+                          <Button
+                            variant="danger"
                             disabled={busy || downloading}
                             type="button"
                             onClick={() => onDelete(id)}
                           >
                             Удалить
-                          </button>
+                          </Button>
                         )}
                       </div>
                     </article>

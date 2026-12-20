@@ -322,12 +322,6 @@
   gap: 6px;
 }
 
-[data-window-kind="asr"] .tool-window__actions button {
-  font-size: 12px;
-  padding: 8px 12px;
-  min-height: 36px;
-}
-
 .react-tool-window.fullscreen {
   left: 0 !important;
   right: 0 !important;

@@ -1,4 +1,4 @@
-import controls from "../../shared/Controls.module.css";
+import { Button } from "../../components/Button";
 import settingsExtras from "./SettingsExtras.module.css";
 import { useRef } from "react";
 export interface McpTechnicalServer {
@@ -14,14 +14,14 @@ export function McpTechnicalDetails({ server }: { server: McpTechnicalServer }) 
   const dialog = useRef<HTMLDialogElement>(null);
   return (
     <>
-      <button
-        className={[controls["button"], controls["button--ghost"]].join(" ")}
+      <Button
+        variant="ghost"
         type="button"
         aria-haspopup="dialog"
         onClick={() => dialog.current?.showModal()}
       >
         Техническая информация · инструментов: {server.tools?.length || 0}
-      </button>
+      </Button>
       <dialog
         ref={dialog}
         className={[settingsExtras["mcp-technical-dialog"]].join(" ")}
@@ -30,13 +30,9 @@ export function McpTechnicalDetails({ server }: { server: McpTechnicalServer }) 
       >
         <header className={[settingsExtras["mcp-technical-dialog__header"]].join(" ")}>
           <h3>Техническая информация</h3>
-          <button
-            className={[controls["button"], controls["button--ghost"]].join(" ")}
-            type="button"
-            onClick={() => dialog.current?.close()}
-          >
+          <Button variant="ghost" type="button" onClick={() => dialog.current?.close()}>
             Закрыть
-          </button>
+          </Button>
         </header>
         <p>{server.url}</p>
         {server.checked_at && <p>Последняя проверка: {server.checked_at}</p>}

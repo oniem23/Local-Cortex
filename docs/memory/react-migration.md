@@ -1,5 +1,12 @@
 # React migration: карта и границы доказательств
 
+A03 action Button, 2026-12-21: обычные actions переведены на общий Button с native
+props/ref, variant и regular/compact/icon. Submit Chat/RAG/MCP форм явный;
+отдельно проверены click/Enter/Space/disabled и отсутствие лишних запросов.
+Сохранён список специализированных native controls; ASR view tabs ждут A04.
+[Критерии и проверки A03](react-structure-audit.md#a03--завершено-2026-12-21).
+
+
 A02 selection controls, 2026-12-20: Checkbox и Switch разделены по назначению;
 проверены actual browser select-all/indeterminate/disabled/Space/labels и mocked
 export payload/preferences saves в light/dark и desktop/mobile. Focus-visible

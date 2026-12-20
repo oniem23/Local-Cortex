@@ -1,3 +1,4 @@
+import { Button } from "../../components/Button";
 import typography from "./../../shared/Typography.module.css";
 import controls from "../../shared/Controls.module.css";
 import downloadStyles from "./SettingsDownloads.module.css";
@@ -70,32 +71,32 @@ export function TtsSettings({
             )}
           </Select>
         </label>
-        <div className={[controls["button-row"]].join(" ")}>
-          <button
-            className={[controls["button"], controls["button--primary"]].join(" ")}
+        <div data-control="button-row" className={[controls["button-row"]].join(" ")}>
+          <Button
+            variant="primary"
             id="saveTtsPreferencesButton"
             type="button"
             disabled={!expanded.ttsVoicesReady}
             onClick={() => onAction("saveTtsPreferencesButton")}
           >
             Сохранить параметры TTS
-          </button>
-          <button
-            className={[controls["button"], controls["button--ghost"]].join(" ")}
+          </Button>
+          <Button
+            variant="ghost"
             id="refreshTtsVoicesButton"
             type="button"
             onClick={() => onAction("refreshTtsVoicesButton")}
           >
             {"Обновить голоса"}
-          </button>
-          <button
-            className={[controls["button"], controls["button--ghost"]].join(" ")}
+          </Button>
+          <Button
+            variant="ghost"
             id="refreshTtsLibraryButton"
             type="button"
             onClick={() => onAction("refreshTtsLibraryButton")}
           >
             {"Обновить библиотеку"}
-          </button>
+          </Button>
         </div>
         <p className={[typography["inline-status"]].join(" ")} id="ttsSettingsStatus">
           {text["ttsSettingsStatus"] ?? (
@@ -121,7 +122,7 @@ export function TtsSettings({
           />
         </label>
         <div className={[libraryControls["library-block"]].join(" ")}>
-          <button
+          <Button
             className={[libraryControls["library-toggle"]].join(" ")}
             id="ttsLibraryToggle"
             type="button"
@@ -146,7 +147,7 @@ export function TtsSettings({
             >
               {"⌄"}
             </span>
-          </button>
+          </Button>
           <div
             className={[libraryControls["library-panel"]].join(" ")}
             id="ttsLibraryPanel"

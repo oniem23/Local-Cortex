@@ -1,3 +1,4 @@
+import { Button } from "../../components/Button";
 import settingsCards from "./SettingsCards.module.css";
 import typography from "./../../shared/Typography.module.css";
 import controls from "../../shared/Controls.module.css";
@@ -154,13 +155,9 @@ export function PluginSettings({ profileId, sessionId }: PluginSettingsProps) {
           <p className={[typography["eyebrow"]].join(" ")}>Расширения</p>
           <h4>Plugins</h4>
         </div>
-        <button
-          className={[controls["button"], controls["button--ghost"]].join(" ")}
-          disabled={busy}
-          onClick={() => void run(loadPlugins)}
-        >
+        <Button variant="ghost" disabled={busy} onClick={() => void run(loadPlugins)}>
           Обновить
-        </button>
+        </Button>
       </div>
       <div className={[pluginStyles["plugins-summary"]].join(" ")}>
         <span>
@@ -339,13 +336,9 @@ export function PluginSettings({ profileId, sessionId }: PluginSettingsProps) {
       </div>
       <div className={[settingsGroup["settings-group__header"]].join(" ")}>
         <h4>MCP-серверы</h4>
-        <button
-          className={[controls["button"], controls["button--ghost"]].join(" ")}
-          disabled={busy}
-          onClick={() => void run(loadServers)}
-        >
+        <Button variant="ghost" disabled={busy} onClick={() => void run(loadServers)}>
           Загрузить MCP-серверы
-        </button>
+        </Button>
       </div>
       <form
         className={[settingsExtras["mcp-server-form"]].join(" ")}
@@ -383,13 +376,13 @@ export function PluginSettings({ profileId, sessionId }: PluginSettingsProps) {
             required
           />
         </label>
-        <div className={[controls["button-row"]].join(" ")}>
-          <button className={[controls["button"]].join(" ")} disabled={busy}>
+        <div data-control="button-row" className={[controls["button-row"]].join(" ")}>
+          <Button type="submit" disabled={busy}>
             {editing ? "Сохранить" : "Добавить MCP"}
-          </button>
+          </Button>
           {editing && (
-            <button
-              className={[controls["button"], controls["button--ghost"]].join(" ")}
+            <Button
+              variant="ghost"
               type="button"
               onClick={() => {
                 setEditing(null);
@@ -398,7 +391,7 @@ export function PluginSettings({ profileId, sessionId }: PluginSettingsProps) {
               }}
             >
               Отмена
-            </button>
+            </Button>
           )}
         </div>
       </form>
@@ -411,9 +404,9 @@ export function PluginSettings({ profileId, sessionId }: PluginSettingsProps) {
             {(server.last_error || server.error) && (
               <p role="alert">{server.last_error || server.error?.message || server.error?.code}</p>
             )}
-            <div className={[controls["button-row"]].join(" ")}>
-              <button
-                className={[controls["button"], controls["button--ghost"]].join(" ")}
+            <div data-control="button-row" className={[controls["button-row"]].join(" ")}>
+              <Button
+                variant="ghost"
                 disabled={busy}
                 onClick={() => {
                   setEditing(server.id);
@@ -422,9 +415,9 @@ export function PluginSettings({ profileId, sessionId }: PluginSettingsProps) {
                 }}
               >
                 Изменить
-              </button>
-              <button
-                className={[controls["button"], controls["button--ghost"]].join(" ")}
+              </Button>
+              <Button
+                variant="ghost"
                 disabled={busy}
                 onClick={() =>
                   void run(async () => {
@@ -437,9 +430,9 @@ export function PluginSettings({ profileId, sessionId }: PluginSettingsProps) {
                 }
               >
                 Проверить
-              </button>
-              <button
-                className={[controls["button"], controls["button--danger"]].join(" ")}
+              </Button>
+              <Button
+                variant="danger"
                 disabled={busy}
                 onClick={() => {
                   if (window.confirm(`Удалить MCP-сервер «${server.name}»?`))
@@ -452,7 +445,7 @@ export function PluginSettings({ profileId, sessionId }: PluginSettingsProps) {
                 }}
               >
                 Удалить
-              </button>
+              </Button>
             </div>
             <label className={[fields["field"], fields["field--checkbox"]].join(" ")}>
               <Switch
@@ -511,13 +504,13 @@ export function PluginSettings({ profileId, sessionId }: PluginSettingsProps) {
         ))}
       </div>
       <h5>Ожидающие подтверждения</h5>
-      <button
-        className={[controls["button"], controls["button--ghost"]].join(" ")}
+      <Button
+        variant="ghost"
         disabled={busy || !profileId || !sessionId}
         onClick={() => void run(loadActions)}
       >
         Обновить действия
-      </button>
+      </Button>
       {actions
         .filter((action) => action.profile_id === profileId && action.session_id === sessionId)
         .map((action) => (
@@ -526,12 +519,9 @@ export function PluginSettings({ profileId, sessionId }: PluginSettingsProps) {
             <p>
               {action.status} · {action.expires_at}
             </p>
-            <button
-              className={[controls["button"], controls["button--ghost"]].join(" ")}
-              onClick={() => setSelectedAction(action)}
-            >
+            <Button variant="ghost" onClick={() => setSelectedAction(action)}>
               Просмотреть
-            </button>
+            </Button>
           </article>
         ))}
       {selectedAction &&
@@ -547,14 +537,11 @@ export function PluginSettings({ profileId, sessionId }: PluginSettingsProps) {
                   : JSON.stringify(selectedAction.result, null, 2)}
               </pre>
             )}
-            <div className={[controls["button-row"]].join(" ")}>
+            <div data-control="button-row" className={[controls["button-row"]].join(" ")}>
               {selectedAction.status === "pending" &&
                 ["confirm", "cancel"].map((decision) => (
-                  <button
-                    className={[
-                      controls["button"],
-                      controls[decision === "confirm" ? "button--primary" : "button--danger"],
-                    ].join(" ")}
+                  <Button
+                    variant={decision === "confirm" ? "primary" : "danger"}
                     key={decision}
                     disabled={
                       busy ||
@@ -588,14 +575,11 @@ export function PluginSettings({ profileId, sessionId }: PluginSettingsProps) {
                     }
                   >
                     {decision === "confirm" ? "Подтвердить действие" : "Отменить действие"}
-                  </button>
+                  </Button>
                 ))}
-              <button
-                className={[controls["button"], controls["button--ghost"]].join(" ")}
-                onClick={() => setSelectedAction(null)}
-              >
+              <Button variant="ghost" onClick={() => setSelectedAction(null)}>
                 Закрыть
-              </button>
+              </Button>
             </div>
           </div>
         )}

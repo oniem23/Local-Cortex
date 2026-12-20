@@ -1,3 +1,4 @@
+import { Button } from "../../components/Button";
 import typography from "../../shared/Typography.module.css";
 import controls from "../../shared/Controls.module.css";
 import studio from "./OcrTool.module.css";
@@ -82,33 +83,29 @@ export function OcrTool({ onTextReady, onSendText }: TextToolProps) {
       </label>
       <div data-control="button-row" className={controls["button-row"]}>
         {busy && (
-          <button
-            data-control="button"
-            className={controls["button"] + " " + controls["button--ghost"]}
-            onClick={stopWaiting}
-          >
+          <Button data-control="button" variant="ghost" onClick={stopWaiting}>
             Прекратить ожидание
-          </button>
+          </Button>
         )}
-        <button
+        <Button
           data-control="button"
-          className={controls["button"] + " " + controls["button--primary"]}
+          variant="primary"
           disabled={busy || !text.trim() || !onTextReady}
           onClick={() => onTextReady?.(text.trim())}
         >
           Вставить в промпт
-        </button>
-        <button
+        </Button>
+        <Button
           data-control="button"
-          className={controls["button"] + " " + controls["button--ghost"]}
+          variant="ghost"
           disabled={busy || !text.trim() || !onSendText}
           onClick={() => onSendText?.(text.trim())}
         >
           Отправить в чат
-        </button>
-        <button
+        </Button>
+        <Button
           data-control="button"
-          className={controls["button"] + " " + controls["button--ghost"]}
+          variant="ghost"
           disabled={busy}
           onClick={() => {
             setText("");
@@ -117,7 +114,7 @@ export function OcrTool({ onTextReady, onSendText }: TextToolProps) {
           }}
         >
           Очистить
-        </button>
+        </Button>
       </div>
     </div>
   );

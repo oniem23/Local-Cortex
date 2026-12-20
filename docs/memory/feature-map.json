@@ -120,7 +120,9 @@
         "react/src/components/Checkbox.tsx",
         "react/src/components/Checkbox.module.css",
         "react/src/components/Switch.tsx",
-        "react/src/components/Switch.module.css"
+        "react/src/components/Switch.module.css",
+        "react/src/components/Button.tsx",
+        "react/src/components/Button.module.css"
       ],
       "docs": [
         "docs/subsystems/ui.md",
@@ -170,7 +172,9 @@
         "tests/frontend/react_window_shell.test.mjs",
         "tests/frontend/react_style_ownership.test.mjs",
         "tests/frontend/react_rich_text_styles.test.mjs",
-        "tests/frontend/react_selection_controls.test.mjs"
+        "tests/frontend/react_selection_controls.test.mjs",
+        "tests/frontend/react_button.test.mjs",
+        "tests/frontend/react_action_forms.test.mjs"
       ]
     },
     {

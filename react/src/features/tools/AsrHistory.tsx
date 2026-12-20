@@ -1,3 +1,4 @@
+import { Button } from "../../components/Button";
 import studio from "./Studio.module.css";
 import historyStyles from "./AsrHistory.module.css";
 import typography from "../../shared/Typography.module.css";
@@ -33,6 +34,7 @@ export function AsrHistory({
           }}
         >
           <button
+            type="button"
             className={studio["tool-history__content"]}
             title={item.name || "Транскрипт"}
             disabled={busy}
@@ -56,7 +58,8 @@ export function AsrHistory({
               {(item.summary || item.content || "Нет превью").replace(/<[^>]*>/g, "")}
             </span>
           </button>
-          <button
+          <Button
+            size="icon"
             className={studio["tool-history__delete"]}
             disabled={busy}
             aria-label={`Действия: ${item.name}`}
@@ -64,7 +67,7 @@ export function AsrHistory({
             onClick={() => setMenuId((previous) => (previous === item.id ? null : item.id))}
           >
             ⋯
-          </button>
+          </Button>
           {menuId === item.id && (
             <div
               data-control="button-row"
@@ -77,9 +80,10 @@ export function AsrHistory({
                 }
               }}
             >
-              <button
+              <Button
+                size="compact"
                 data-control="button"
-                className={controls["button"] + " " + controls["button--ghost"]}
+                variant="ghost"
                 disabled={busy}
                 onClick={() => {
                   setMenuId(null);
@@ -87,10 +91,11 @@ export function AsrHistory({
                 }}
               >
                 Переименовать
-              </button>
-              <button
+              </Button>
+              <Button
+                size="compact"
                 data-control="button"
-                className={controls["button"] + " " + controls["button--ghost"]}
+                variant="ghost"
                 disabled={busy}
                 onClick={() => {
                   setMenuId(null);
@@ -98,7 +103,7 @@ export function AsrHistory({
                 }}
               >
                 Удалить
-              </button>
+              </Button>
             </div>
           )}
         </article>

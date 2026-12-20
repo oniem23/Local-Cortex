@@ -1,3 +1,4 @@
+import { Button } from "../../components/Button";
 import modelLibraryStyles from "../model-library/ModelLibrary.module.css";
 import settingsCards from "./SettingsCards.module.css";
 import typography from "./../../shared/Typography.module.css";
@@ -29,14 +30,14 @@ export function VisionSettings({
             <p className={[typography["eyebrow"]].join(" ")}>{"Vision · изображения"}</p>
             <h4>{"Vision-модели и изображения в чате"}</h4>
           </div>
-          <button
-            className={[controls["button"], controls["button--ghost"]].join(" ")}
+          <Button
+            variant="ghost"
             id="refreshVisionButton"
             type="button"
             onClick={() => onAction("refreshVisionButton")}
           >
             {"Обновить"}
-          </button>
+          </Button>
         </div>
         <div className={[settingsCards["info-card"]].join(" ")}>
           <span className={[settingsCards["info-card__label"]].join(" ")}>
@@ -246,23 +247,23 @@ export function VisionSettings({
             />
           </label>
         </div>
-        <div className={[controls["button-row"]].join(" ")}>
-          <button
-            className={[controls["button"], controls["button--primary"]].join(" ")}
+        <div data-control="button-row" className={[controls["button-row"]].join(" ")}>
+          <Button
+            variant="primary"
             id="saveVisionSettingsButton"
             type="button"
             onClick={() => onAction("saveVisionSettingsButton")}
           >
             {"Сохранить Vision"}
-          </button>
-          <button
-            className={[controls["button"], controls["button--ghost"]].join(" ")}
+          </Button>
+          <Button
+            variant="ghost"
             id="resetVisionSettingsButton"
             type="button"
             onClick={() => onAction("resetVisionSettingsButton")}
           >
             {"Сбросить"}
-          </button>
+          </Button>
         </div>
         <p className={[typography["inline-status"]].join(" ")} id="visionSettingsStatus">
           {text["visionSettingsStatus"] ?? <></>}
@@ -275,31 +276,31 @@ export function VisionSettings({
             {text["visionCacheSummary"] ?? <>{"Нет данных"}</>}
           </strong>
         </div>
-        <div className={[controls["button-row"]].join(" ")}>
-          <button
-            className={[controls["button"], controls["button--ghost"]].join(" ")}
+        <div data-control="button-row" className={[controls["button-row"]].join(" ")}>
+          <Button
+            variant="ghost"
             id="refreshVisionCacheButton"
             type="button"
             onClick={() => onAction("refreshVisionCacheButton")}
           >
             {"Обновить кэш"}
-          </button>
-          <button
-            className={[controls["button"], controls["button--ghost"]].join(" ")}
+          </Button>
+          <Button
+            variant="ghost"
             id="cleanupVisionOrphansButton"
             type="button"
             onClick={() => onAction("cleanupVisionOrphansButton")}
           >
             {"Удалить orphan-файлы"}
-          </button>
-          <button
-            className={[controls["button"], controls["button--ghost"]].join(" ")}
+          </Button>
+          <Button
+            variant="ghost"
             id="cleanupVisionCacheButton"
             type="button"
             onClick={() => onAction("cleanupVisionCacheButton")}
           >
             {"Очистить кэш профиля"}
-          </button>
+          </Button>
         </div>
         <p className={[typography["subtle"]].join(" ")}>
           {"Активные задачи пропускаются при очистке. История сообщений не получает binary/base64."}

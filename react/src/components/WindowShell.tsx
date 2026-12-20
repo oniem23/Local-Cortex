@@ -62,8 +62,14 @@ export function WindowShell({
             <h3 id={titleId}>{title}</h3>
           </div>
           <div data-window-actions className={styles["tool-window__actions"]}>
-            {onMinimize && <Button onClick={onMinimize}>Свернуть</Button>}
-            <Button onClick={onClose}>Закрыть</Button>
+            {onMinimize && (
+              <Button size={app ? "compact" : "regular"} onClick={onMinimize}>
+                Свернуть
+              </Button>
+            )}
+            <Button size={app ? "compact" : "regular"} onClick={onClose}>
+              Закрыть
+            </Button>
           </div>
         </header>
         {children}

@@ -1,13 +1,14 @@
 # UI-библиотека Local-Cortex
 
-Единая точка импорта — `react/src/components/index.ts`:
+Публичные экспорты — `react/src/components/index.ts`:
 
 ```tsx
-import { WindowShell, SidebarPanel, Select, FilePicker } from "../../components";
+import { Button, WindowShell, SidebarPanel, Select, FilePicker } from "../../components";
 ```
 
 | Компонент                  | Назначение                      | Основной контракт                                                                         |
 | -------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------- |
+| `Button`                   | Обычное действие                | Native props/ref, `type`, `variant`, `size`, `fullWidth`, `className`                     |
 | `WindowShell`              | Оболочка приложения или диалога | `title`, `titleId`, `open`, `onClose`, `onMinimize?`, `fullscreen`, `app`, `children`     |
 | `SidebarPanel`             | Боковая панель с ярлычком       | `id`, `title`, `collapsed`, `onToggle`, `search?`, `actions?`, `children`, `variant`      |
 | `Select`                   | Выбор с клавиатурой и popup     | Native select props: `value`, `onChange`, `disabled`, `option` children                   |
@@ -15,9 +16,10 @@ import { WindowShell, SidebarPanel, Select, FilePicker } from "../../components"
 | `ToastStack` / `useToasts` | Уведомления                     | `useToasts()` возвращает `items`, `notify`, `dismiss`; stack получает `items`/`onDismiss` |
 
 Реализация каждого элемента находится в одноимённом `.tsx`, оформление —
-в соседнем `*.module.css`. Общие поля оформлены в `Fields.module.css`, временно
-общие стили native actions и typography — в `../shared/*.module.css` (замена
-всех потребителей на Button относится к A03). Глобально подключены только
+в соседнем `*.module.css`. Общие поля оформлены в `Fields.module.css`,
+rows/status badges/typography — в `../shared/*.module.css`, кнопки действий —
+в `Button.module.css`. Controls хранит лишь CSS aliases для ASR view tabs и semantic
+anchors (A03); обычные actions используют Button. Глобально подключены только
 `styles/tokens.css` и `styles/base.css`; legacy CSS React не импортирует. Изменения компонента
 затрагивают всех его потребителей. Перед добавлением нового элемента проверьте
 эту таблицу, экспортируйте его из `index.ts` и добавьте пример/контракт здесь.
@@ -74,13 +76,26 @@ ASR/TTS используют fullscreen shell без drag, resize и перек�
 `react_select_keyboard.test.mjs`, `react_dialog_keyboard.test.mjs`,
 `react_window_shell.test.mjs`.
 
-
-## Новые элементы (внедрение продолжается)
+## Элементы действий и выбора
 
 `Button` экспортируется через `components/index.ts`. Props: native button props,
-`variant="primary|ghost|danger"`, `size="regular|compact"`, `fullWidth`.
+`variant="primary|ghost|danger"`, `size="regular|compact|icon"`, `fullWidth`.
+Native props/ref React19, aria/data, disabled, form/name/value передаются button.
+Regular min44px, compact min32px, icon min36px square; mobile compact/icon min44px.
+Feature className может дополнять layout. Busy/текст состояния принадлежат consumer.
 По умолчанию `type="button"`; для отправки формы явно задайте `type="submit"`.
 Оформление принадлежит Button.module.css и не использует legacy button-классы.
+Внедрение обычных actions завершено в A03; tabs/menu/radio/selection controls
+не подменяются action-кнопками. Пример:
+
+```tsx
+<Button variant="primary" type="submit" disabled={saving}>Сохранить</Button>
+<Button size="compact" onClick={reset}>Сбросить</Button>
+<Button size="icon" aria-label="Закрыть" onClick={close}>×</Button>
+```
+
+Проверки: `react_button.test.mjs`, `react_action_forms.test.mjs`; реальные формы
+и действия также проверены Chrome с synthetic HTTP (см. A03 в аудите).
 Checkbox и Switch внедрены и проверены в браузере на synthetic services (A02):
 Checkbox — выбор элементов, обязательная оборачивающая label и native ref для
 indeterminate; Switch — native input props, role=switch, внешняя или оборачивающая

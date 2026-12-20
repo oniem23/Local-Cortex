@@ -1,3 +1,4 @@
+import { Button } from "../../components/Button";
 import typography from "../../shared/Typography.module.css";
 import controls from "../../shared/Controls.module.css";
 import studio from "./Studio.module.css";
@@ -340,58 +341,53 @@ export function TtsTool({
           </p>
         )}
         <div data-control="button-row" data-tool-field-row className={controls["button-row"]}>
-          <button
+          <Button
             data-control="button"
-            className={controls["button"] + " " + controls["button--primary"]}
+            variant="primary"
             disabled={busy || !voiceReady || !text.trim() || tooLong}
             onClick={() => void generate()}
           >
             Озвучить
-          </button>
+          </Button>
           {busy && (
-            <button
-              data-control="button"
-              className={controls["button"] + " " + controls["button--ghost"]}
-              type="button"
-              onClick={stopWaiting}
-            >
+            <Button data-control="button" variant="ghost" type="button" onClick={stopWaiting}>
               Прекратить ожидание
-            </button>
+            </Button>
           )}
-          <button
+          <Button
             data-control="button"
-            className={controls["button"] + " " + controls["button--ghost"]}
+            variant="ghost"
             disabled={!profileId || !voiceReady}
             onClick={() => void savePreferences()}
           >
             Сохранить голос и скорость
-          </button>
-          <button
+          </Button>
+          <Button
             data-control="button"
-            className={controls["button"] + " " + controls["button--ghost"]}
+            variant="ghost"
             disabled={!latestAssistantText}
             onClick={() => setText(latestAssistantText)}
           >
             Последний ответ
-          </button>
-          <button
+          </Button>
+          <Button
             data-control="button"
-            className={controls["button"] + " " + controls["button--ghost"]}
+            variant="ghost"
             disabled={busy}
             onClick={() => {
               void load().catch((error) => setStatus(errorMessage(error)));
             }}
           >
             Обновить голоса и историю
-          </button>
-          <button
+          </Button>
+          <Button
             data-control="button"
-            className={controls["button"] + " " + controls["button--ghost"]}
+            variant="ghost"
             disabled={busy || !history.length}
             onClick={() => void clearHistory()}
           >
             Очистить историю
-          </button>
+          </Button>
         </div>
         <p className={typography["inline-status"]} role="status">
           {status}
@@ -409,27 +405,27 @@ export function TtsTool({
                 Скачать аудио
               </a>
             )}
-            <button
+            <Button
               data-control="button"
-              className={controls["button"] + " " + controls["button--ghost"]}
+              variant="ghost"
               disabled={busy}
               onClick={() => void generate(true)}
             >
               Применить скорость
-            </button>
+            </Button>
           </div>
         )}
       </section>
       <aside data-tool-history className={studio["react-tool-history"]}>
         <div data-control="button-row" data-tool-field-row className={controls["button-row"]}>
           <h4>История озвучивания</h4>
-          <button
+          <Button
             data-control="button"
-            className={controls["button"] + " " + controls["button--ghost"]}
+            variant="ghost"
             onClick={() => setHistoryCollapsed((value) => !value)}
           >
             {historyCollapsed ? "Показать" : "Скрыть"}
-          </button>
+          </Button>
         </div>
         <div hidden={historyCollapsed} className={studio["tool-history"]}>
           {!history.length && <p className={typography["subtle"]}>Записей озвучки пока нет.</p>}
@@ -439,6 +435,7 @@ export function TtsTool({
               className={`${studio["tool-history__item"]}${selected?.id === item.id ? ` ${studio["tool-history__item--active"]}` : ""}`}
             >
               <button
+                type="button"
                 className={studio["tool-history__content"]}
                 disabled={busy}
                 onClick={() => {
@@ -460,14 +457,15 @@ export function TtsTool({
                     .join(" • ")}
                 </span>
               </button>
-              <button
+              <Button
+                size="icon"
                 className={studio["tool-history__delete"]}
                 aria-label="Удалить запись озвучивания"
                 disabled={busy}
                 onClick={() => void remove(item.id)}
               >
                 ×
-              </button>
+              </Button>
             </article>
           ))}
         </div>

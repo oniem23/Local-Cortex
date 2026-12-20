@@ -1,3 +1,4 @@
+import { Button } from "../../components/Button";
 import typography from "../../shared/Typography.module.css";
 import controls from "../../shared/Controls.module.css";
 import studio from "./RagTools.module.css";
@@ -342,17 +343,17 @@ export function RagTool({
             }}
           />
         </div>
-        <button
+        <Button
           data-control="button"
-          className={controls["button"] + " " + controls["button--primary"]}
+          variant="primary"
           disabled={busy || reindexActive || !profileId}
           onClick={() => void run("ingest")}
         >
           Обновить индекс
-        </button>
-        <button
+        </Button>
+        <Button
           data-control="button"
-          className={controls["button"] + " " + controls["button--ghost"]}
+          variant="ghost"
           disabled={
             busy ||
             reindexActive ||
@@ -362,33 +363,28 @@ export function RagTool({
           onClick={() => void run("reindex")}
         >
           Переиндексировать
-        </button>
-        <button
+        </Button>
+        <Button
           data-control="button"
-          className={controls["button"] + " " + controls["button--ghost"]}
+          variant="ghost"
           disabled={busy || !profileId}
           onClick={() => void run("refresh")}
         >
           Обновить статус
-        </button>
-        <button
+        </Button>
+        <Button
           data-control="button"
-          className={controls["button"] + " " + controls["button--ghost"]}
+          variant="ghost"
           disabled={busy || !profileId}
           onClick={() => void run("audit")}
         >
           Проверить качество источников
-        </button>
+        </Button>
       </div>
       {(busy || (reindexActive && watchReindex)) && (
-        <button
-          data-control="button"
-          className={controls["button"] + " " + controls["button--ghost"]}
-          type="button"
-          onClick={stopWaiting}
-        >
+        <Button data-control="button" variant="ghost" type="button" onClick={stopWaiting}>
           Прекратить ожидание
-        </button>
+        </Button>
       )}
       {reindexActive && !watchReindex && (
         <p className={typography["subtle"]}>
@@ -409,32 +405,32 @@ export function RagTool({
         />
       )}
       <div data-control="button-row" className={controls["button-row"]}>
-        <button
+        <Button
           data-control="button"
-          className={controls["button"] + " " + controls["button--ghost"]}
+          variant="ghost"
           disabled={busy || reindexActive || downloading || !!setup?.active || !profileId}
           onClick={() => void run(setup?.installed ? "activate" : "install")}
         >
           {setup?.installed ? "Активировать" : "Установить модель"}
-        </button>
+        </Button>
         {downloading && (
-          <button
+          <Button
             data-control="button"
-            className={controls["button"] + " " + controls["button--ghost"]}
+            variant="ghost"
             disabled={busy}
             onClick={() => void run("cancel-download")}
           >
             Отменить загрузку
-          </button>
+          </Button>
         )}
-        <button
+        <Button
           data-control="button"
-          className={controls["button"] + " " + controls["button--ghost"]}
+          variant="ghost"
           disabled={busy || reindexActive || !profileId}
           onClick={() => void run("lexical")}
         >
           Поиск по словам
-        </button>
+        </Button>
       </div>
       <p className={typography["inline-status"]} role="status">
         {status}
@@ -465,27 +461,27 @@ export function RagTool({
       {snapshot?.files?.map((path) => (
         <div className={studio["rag-file-list__item"]} key={path}>
           <span>{path}</span>
-          <button
+          <Button
             data-control="button"
-            className={controls["button"] + " " + controls["button--ghost"]}
+            variant="ghost"
             disabled={busy}
             onClick={() => void remove(path)}
           >
             Удалить
-          </button>
+          </Button>
         </div>
       ))}
       {snapshot?.contexts?.map((item) => (
         <div className={studio["rag-file-list__item"]} key={item.source_id}>
           <span>{item.title || item.source_id}</span>
-          <button
+          <Button
             data-control="button"
-            className={controls["button"] + " " + controls["button--ghost"]}
+            variant="ghost"
             disabled={busy || !sessionId}
             onClick={() => void remove(item.source_id, true)}
           >
             Удалить контекст
-          </button>
+          </Button>
         </div>
       ))}
       <details data-rag-search-section className={studio["rag-search-section"]} open>
@@ -512,13 +508,14 @@ export function RagTool({
               onChange={(event) => setQuery(event.target.value)}
             />
           </label>
-          <button
+          <Button
+            type="submit"
             data-control="button"
-            className={controls["button"] + " " + controls["button--primary"]}
+            variant="primary"
             disabled={busy || !profileId || !query.trim()}
           >
             Найти
-          </button>
+          </Button>
         </form>
         <div className={studio["rag-search-results"]}>
           {results.map((item, index) => (

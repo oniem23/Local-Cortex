@@ -1,3 +1,4 @@
+import { Button } from "../../components/Button";
 import settingsCards from "./SettingsCards.module.css";
 import typography from "./../../shared/Typography.module.css";
 import controls from "../../shared/Controls.module.css";
@@ -139,14 +140,14 @@ export function AsrSettings({
             </span>
           </label>
         </div>
-        <button
-          className={[controls["button"], controls["button--primary"]].join(" ")}
+        <Button
+          variant="primary"
           id="saveAsrPreferencesButton"
           type="button"
           onClick={() => onAction("saveAsrPreferencesButton")}
         >
           Сохранить параметры ASR
-        </button>
+        </Button>
         <section className={styles.pipeline_settings_panel} id="asrPipelineSettingsPanel">
           <div
             className={[
@@ -158,7 +159,7 @@ export function AsrSettings({
               <p className={[typography["eyebrow"]].join(" ")}>{"Pipeline"}</p>
               <h4>{"Анализ после транскрибации"}</h4>
             </div>
-            <button
+            <Button
               className={styles.toggle}
               id="asrPipelineSettingsToggleButton"
               type="button"
@@ -170,7 +171,7 @@ export function AsrSettings({
               <span className={styles.icon} aria-hidden="true">
                 {"⌄"}
               </span>
-            </button>
+            </Button>
           </div>
           <div
             className={styles.pipeline_settings_body}
@@ -242,40 +243,40 @@ export function AsrSettings({
             <div className={styles.pipeline_stage_settings} id="asrPipelineSettingsGrid">
               {slots["asrPipelineSettingsGrid"]}
             </div>
-            <div className={[controls["button-row"]].join(" ")}>
-              <button
-                className={[controls["button"], controls["button--primary"]].join(" ")}
+            <div data-control="button-row" className={[controls["button-row"]].join(" ")}>
+              <Button
+                variant="primary"
                 id="saveAsrPipelineSettingsButton"
                 disabled={!expanded.asrPipelineSettingsReady}
                 type="button"
                 onClick={() => onAction("saveAsrPipelineSettingsButton")}
               >
                 {"Сохранить анализ"}
-              </button>
-              <button
-                className={[controls["button"], controls["button--ghost"]].join(" ")}
+              </Button>
+              <Button
+                variant="ghost"
                 id="resetAsrPipelineSettingsButton"
                 disabled={!expanded.asrPipelineSettingsReady}
                 type="button"
                 onClick={() => onAction("resetAsrPipelineSettingsButton")}
               >
                 {"Сбросить стадии"}
-              </button>
+              </Button>
             </div>
             <p className={[typography["inline-status"]].join(" ")} id="asrPipelineSettingsStatus">
               {text["asrPipelineSettingsStatus"] ?? <></>}
             </p>
           </div>
         </section>
-        <div className={[controls["button-row"]].join(" ")}>
-          <button
-            className={[controls["button"], controls["button--ghost"]].join(" ")}
+        <div data-control="button-row" className={[controls["button-row"]].join(" ")}>
+          <Button
+            variant="ghost"
             id="refreshAsrModelsButton"
             type="button"
             onClick={() => onAction("refreshAsrModelsButton")}
           >
             {"Обновить модели"}
-          </button>
+          </Button>
         </div>
         <div className={[downloadStyles["download-list"]].join(" ")}>{slots.asrDownloads}</div>
         <p className={[typography["inline-status"]].join(" ")} id="asrSettingsStatus">
@@ -290,7 +291,7 @@ export function AsrSettings({
           )}
         </p>
         <div className={[libraryControls["library-block"]].join(" ")}>
-          <button
+          <Button
             className={[libraryControls["library-toggle"]].join(" ")}
             id="asrLibraryToggle"
             type="button"
@@ -315,7 +316,7 @@ export function AsrSettings({
             >
               {"⌄"}
             </span>
-          </button>
+          </Button>
           <div
             className={[libraryControls["library-panel"]].join(" ")}
             id="asrLibraryPanel"

@@ -1,5 +1,5 @@
+import { Button } from "./Button";
 import typography from "../shared/Typography.module.css";
-import controls from "../shared/Controls.module.css";
 import fields from "./Fields.module.css";
 import styles from "./Sidebar.module.css";
 import { SidebarPanel } from "./SidebarPanel";
@@ -112,14 +112,9 @@ export function Sidebar({
           <p className={typography["eyebrow"]}>localCortex</p>
           <h1>Диалоги</h1>
         </div>
-        <button
-          className={controls["button"] + " " + controls["button--primary"]}
-          type="button"
-          onClick={onNewChat}
-          disabled={!activeProfileId}
-        >
+        <Button variant="primary" type="button" onClick={onNewChat} disabled={!activeProfileId}>
           Новый чат
-        </button>
+        </Button>
       </div>
       <label className={fields["field"]}>
         <span className={fields["field__label"]}>Профиль</span>
@@ -188,22 +183,24 @@ export function Sidebar({
                 </p>
               </div>
               <div className={styles["session-card__actions"]}>
-                <button
+                <Button
+                  size="icon"
                   className={styles["session-mini-button"]}
                   type="button"
                   onClick={() => onRename(session.id)}
                   aria-label="Переименовать чат"
                 >
                   ✎
-                </button>
-                <button
+                </Button>
+                <Button
+                  size="icon"
                   className={styles["session-mini-button"]}
                   type="button"
                   onClick={() => onDelete(session.id)}
                   aria-label="Удалить чат"
                 >
                   ✕
-                </button>
+                </Button>
               </div>
             </div>
           </article>

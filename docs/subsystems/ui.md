@@ -1,5 +1,25 @@
 # Web UI
 
+## Общие кнопки действий (A03, 2026-12-21)
+
+`components/Button` — обычные save/reset/download/cancel и другие actions всех
+React features. Native props и ref передаются одному button DOM-элементу;
+по умолчанию type=button. Для отправки формы обязателен type=submit.
+Варианты primary/ghost/danger, размеры regular/compact/icon, fullWidth и className
+позволяют задавать назначение и layout. Busy controllers передают disabled и
+свой текст/status; отдельный loading prop не вводился.
+Base/variants/theme/focus — Button.module.css. Controls.module.css хранит rows,
+status badges и только временные CSS aliases на Button для ASR view tabs
+(предстоит A04) и semantic anchors. Специализированные Select/menu/radio/history/
+sidebar handle/microphone/dock controls сохраняют собственные native реализации;
+Markdown code-copy остаётся HTML из formatter с отдельным scoped оформлением.
+
+Chat/RAG/MCP submit и non-submit actions проверены с настоящим React DOM в Chrome
+и synthetic HTTP (light/dark,1200px/390px); дополнительно SSR тесты реальных форм
+исполняют реальный Button. Native form validation, Enter/Space, disabled и
+отмена MCP edit без отправки сохранены. Это не проверка реальных движков.
+
+
 ## Checkbox и Switch (A02, 2026-12-20)
 
 Выбор нескольких моделей для экспорта использует `components/Checkbox`:
@@ -28,7 +48,8 @@ light/dark на 1200px/390px. Это не проверка archive engine или
 `:global` разрешён для document theme и host IDs, не для legacy class names.
 `react/src/styles.css` удалён, `frontend/css/style.css` React не импортирует.
 Legacy assets обслуживают отдельный fallback и не определяют React cascade.
-Нативные action consumers ещё существуют: их замена общим Button — отдельный A03.
+A03 завершён: обычные actions используют Button; специализированные native
+controls и CSS aliases перечислены в контракте A03 выше.
 `shared/richText.ts` адаптирует классы HTML из formatter к `RichText.module.css`
 для чата и результатов RAG; formatter по-прежнему экранирует пользовательский текст
 и регистрирует code blocks для копирования.

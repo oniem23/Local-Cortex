@@ -129,7 +129,7 @@ export function AnalyticsSettings({ profiles }: AnalyticsSettingsProps) {
           />
         </label>
       </div>
-      <div className={[controls["button-row"]].join(" ")}>
+      <div data-control="button-row" className={[controls["button-row"]].join(" ")}>
         <Button
           disabled={!profile && !from && !to}
           onClick={() => {
@@ -167,7 +167,7 @@ export function AnalyticsSettings({ profiles }: AnalyticsSettingsProps) {
         >
           {[...groups, { id: "all", title: "Все разделы", rows: undefined, key: "" }].map(
             (group) => (
-              <button
+              <Button
                 type="button"
                 key={group.id}
                 className={[
@@ -184,7 +184,7 @@ export function AnalyticsSettings({ profiles }: AnalyticsSettingsProps) {
                     {group.rows.length}
                   </span>
                 )}
-              </button>
+              </Button>
             ),
           )}
         </nav>

@@ -11,7 +11,7 @@
 Уточнение пользователя: сначала устранить все A01–A10. Пакеты R пока не
 запускать; они остаются будущим планом, а не текущими выполненными этапами.
 Сначала A01 и связанные CSS-границы A07, затем остальные A по приоритету.
-Все ранее начатые изменения сохранены. A01 и A02 завершены; A03–A10
+Все ранее начатые изменения сохранены. A01–A03 завершены; A04–A10
 остаются незавершёнными, включая ранее начатые черновики.
 
 ## A01 — завершено, 2026-12-20
@@ -76,6 +76,50 @@ light/dark (4 набора). Подтверждены:
 Build TypeScript/Vite и 144 React tests прошли. API-проверки здесь синтетические:
 реальный export/archive, настройки реальных профилей и движки не запускались.
 A03–A10 и пакеты R не закрыты этим результатом.
+
+## A03 — завершено, 2026-12-21
+
+Обычные actions настроек, каталогов, чата, ASR/TTS/OCR/RAG, toast и оболочек
+используют общий `components/Button` (136 JSX sites в этом срезе).
+Props: native button props/ref React19, variant=primary/ghost/danger,
+size=regular/compact/icon, fullWidth. Default type=button; submit задаётся явно.
+Размеры: regular min44px, compact min32px, icon min36px; mobile compact/icon
+имеют min44px. Feature classes сохраняют layout, а base/variants/theme/focus
+принадлежат Button.module.css. ASR actions явно выбирают compact.
+
+`Controls.module.css` больше не определяет оформление кнопок: только @value
+aliases на Button для оставшихся специальных ASR view controls (A04) и двух
+semantic anchors (скачивание TTS, открытие RAG evidence). Rows/status badges
+остаются в Controls; контекст рядов обозначен data-control=button-row.
+
+Native специализированные кнопки сохранены намеренно: Select combobox/options,
+Tabs, radio segments Thinking, composer/sidebar menus, edge sidebar handle,
+usage popover, history/session selection, model options, compact microphone,
+ToolDock app cards и временная навигация результатов ASR. Это не обычные actions.
+Code-copy из чистого Markdown formatter остаётся native HTML с explicit
+button type, scoped RichText CSS и delegated handler; formatter не переписан.
+
+Формы: ChatComposer отправка/поиск/стоп, RAG поиск и MCP Add/Save явно submit;
+отмена редактирования, кнопки вложений и соседние actions не отправляют форму.
+На mobile CSS pseudo-content менял доступное имя submit-кнопки: теперь aria-label
+и подпись задаются одним submitLabel для Send/Search/Stop.
+
+Проверки: TypeScript/Vite build, 149 React tests (actual Button native/ref
+contract и SSR реальных форм с реальным Button; API/feature helpers синтетические).
+Chrome actual App + synthetic HTTP, light/dark,1200×900/390×900:
+
+- Chat submit click/Enter: по одному ожидаемому POST; draft menu не отправляет чат.
+- RAG submit click/Enter/Space: по одному POST; pending disables Find, повторный
+  Space не создаёт запрос. Empty query disabled.
+- MCP native required/url validation, Add click/Enter и Cancel edit без POST/PATCH.
+- 36 chat/settings observations без pageerrors/горизонтального overflow,
+  8 ASR/TTS minimize/restore/close + Select keyboard сценариев; повторён A02
+  selection/preferences сценарий в 4 комбинациях. Desktop ASR и mobile LLM
+  просмотрены визуально после согласования compact/regular размеров.
+
+Реальные генерация, поиск движком, установка MCP-сервера или создание архива
+не проверялись: HTTP responses синтетические (chat acceptance специально ошибочный,
+чтобы проверить только submit, без запуска worker). A04–A10 и R не закрыты.
 
 ## Результат исходного аудита (до реализации)
 

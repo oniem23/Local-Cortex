@@ -1,3 +1,4 @@
+import { Button } from "../../components/Button";
 import settingsCards from "./SettingsCards.module.css";
 import typography from "./../../shared/Typography.module.css";
 import controls from "../../shared/Controls.module.css";
@@ -1502,13 +1503,10 @@ export function SettingsDialog({
               Будут удалены все профили, чаты, транскрипты, RAG-файлы, вложения, история и аудио
               TTS, временные файлы и артефакты. Выберите, удалять ли скачанные модели.
             </p>
-            <div className={[controls["button-row"]].join(" ")}>
+            <div data-control="button-row" className={[controls["button-row"]].join(" ")}>
               {[true, false].map((deleteModels) => (
-                <button
-                  className={[
-                    controls["button"],
-                    controls[deleteModels ? "button--danger" : "button--ghost"],
-                  ].join(" ")}
+                <Button
+                  variant={deleteModels ? "danger" : "ghost"}
                   type="button"
                   key={String(deleteModels)}
                   disabled={busy}
@@ -1536,16 +1534,16 @@ export function SettingsDialog({
                   }
                 >
                   {deleteModels ? "Удалить модели" : "Сохранить модели"}
-                </button>
+                </Button>
               ))}
-              <button
-                className={[controls["button"], controls["button--ghost"]].join(" ")}
+              <Button
+                variant="ghost"
                 type="button"
                 disabled={busy}
                 onClick={() => setResetOpen(false)}
               >
                 Отмена
-              </button>
+              </Button>
             </div>
           </section>
         )}
@@ -1600,9 +1598,9 @@ export function SettingsDialog({
                 }
               />
             ))}
-            <div className={[controls["button-row"]].join(" ")}>
-              <button
-                className={[controls["button"], controls["button--primary"]].join(" ")}
+            <div data-control="button-row" className={[controls["button-row"]].join(" ")}>
+              <Button
+                variant="primary"
                 disabled={busy || Boolean(transferId) || !exportSelected.length}
                 onClick={() =>
                   void run(async () => {
@@ -1616,13 +1614,10 @@ export function SettingsDialog({
                 }
               >
                 Создать архив
-              </button>
-              <button
-                className={[controls["button"], controls["button--ghost"]].join(" ")}
-                onClick={() => setExportModels(null)}
-              >
+              </Button>
+              <Button variant="ghost" onClick={() => setExportModels(null)}>
                 Отмена
-              </button>
+              </Button>
             </div>
           </section>
         )}

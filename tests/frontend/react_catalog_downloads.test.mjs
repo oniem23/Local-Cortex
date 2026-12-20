@@ -11,7 +11,7 @@ import {
 } from "../../react/src/features/settings/modelOperations.ts";
 const url = (code) => `data:text/javascript;base64,${Buffer.from(code).toString("base64")}`;
 const fixtures = url(
-  `export default new Proxy({}, {get:(_,key)=>key});export const useState=value=>[value,()=>{}];export const jsx=(type,props)=>({type,props});export const jsxs=jsx;export const Fragment='fragment';`,
+  `export default new Proxy({}, {get:(_,key)=>key});export const Button="button";export const useState=value=>[value,()=>{}];export const jsx=(type,props)=>({type,props});export const jsxs=jsx;export const Fragment='fragment';`,
 );
 async function component(path) {
   let code = (
@@ -20,6 +20,7 @@ async function component(path) {
     })
   ).code;
   code = code
+    .replace('from "../../components/Button"', `from ${JSON.stringify(fixtures)}`)
     .replace(/from "[^"\n]+\.module\.css"/g, `from ${JSON.stringify(fixtures)}`)
     .replace(/from "(?:react|react\/jsx-runtime)"/g, `from ${JSON.stringify(fixtures)}`)
     .replace(

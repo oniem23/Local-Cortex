@@ -1,3 +1,4 @@
+import { Button } from "../../components/Button";
 import settingsCards from "./SettingsCards.module.css";
 import typography from "./../../shared/Typography.module.css";
 import controls from "../../shared/Controls.module.css";
@@ -59,37 +60,37 @@ export function ProfileSettings({
             )}
           </Select>
         </label>
-        <div className={[controls["button-row"]].join(" ")}>
+        <div data-control="button-row" className={[controls["button-row"]].join(" ")}>
           {creating ? (
-            <button
-              className={[controls["button"], controls["button--primary"]].join(" ")}
+            <Button
+              variant="primary"
               id="createProfileButton"
               type="button"
               disabled={!String(values.profileNameInput || "").trim()}
               onClick={() => onAction("createProfileButton")}
             >
               {"Создать профиль"}
-            </button>
+            </Button>
           ) : (
             <>
-              <button
-                className={[controls["button"], controls["button--ghost"]].join(" ")}
+              <Button
+                variant="ghost"
                 id="saveProfileSystemPromptButton"
                 type="button"
                 disabled={!selected}
                 onClick={() => onAction("saveProfileSystemPromptButton")}
               >
                 {"Сохранить профиль"}
-              </button>
-              <button
-                className={[controls["button"], controls["button--ghost"]].join(" ")}
+              </Button>
+              <Button
+                variant="ghost"
                 id="deleteProfileButton"
                 type="button"
                 disabled={!selected || profileCount <= 1}
                 onClick={() => onAction("deleteProfileButton")}
               >
                 {"Удалить текущий"}
-              </button>
+              </Button>
             </>
           )}
         </div>

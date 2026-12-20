@@ -1,3 +1,4 @@
+import { Button } from "../../components/Button";
 import typography from "../../shared/Typography.module.css";
 import controls from "../../shared/Controls.module.css";
 import studio from "./Studio.module.css";
@@ -666,17 +667,19 @@ export function AsrTool({
           </section>
         )}
         <div data-control="button-row" data-tool-field-row className={controls["button-row"]}>
-          <button
+          <Button
+            size="compact"
             data-control="button"
-            className={controls["button"] + " " + controls["button--ghost"]}
+            variant="ghost"
             disabled={busy || !lastFile.current}
             onClick={() => void transcribe(lastFile.current || undefined)}
           >
             Распознать файл / повторить
-          </button>
-          <button
+          </Button>
+          <Button
+            size="compact"
             data-control="button"
-            className={controls["button"] + " " + controls["button--ghost"]}
+            variant="ghost"
             disabled={busy}
             onClick={() => {
               selectionVersion.current += 1;
@@ -689,7 +692,7 @@ export function AsrTool({
             }}
           >
             Новый транскрипт
-          </button>
+          </Button>
         </div>
         <details>
           <summary>Параметры распознавания</summary>
@@ -728,24 +731,26 @@ export function AsrTool({
                 onChange={(event) => setThreads(Number(event.target.value))}
               />
             </label>
-            <button
+            <Button
+              size="compact"
               data-control="button"
-              className={controls["button"] + " " + controls["button--ghost"]}
+              variant="ghost"
               disabled={!profileId}
               onClick={() => void savePreferences()}
             >
               Сохранить параметры
-            </button>
+            </Button>
           </div>
         </details>
         {busy && (
-          <button
+          <Button
+            size="compact"
             data-control="button"
-            className={controls["button"] + " " + controls["button--ghost"]}
+            variant="ghost"
             onClick={() => void cancel()}
           >
             Остановить
-          </button>
+          </Button>
         )}
         <p className={typography["inline-status"]} role="status">
           {status}
@@ -807,14 +812,15 @@ export function AsrTool({
               <option value="en">English</option>
             </Select>
           </label>
-          <button
+          <Button
+            size="compact"
             data-control="button"
-            className={controls["button"] + " " + controls["button--primary"]}
+            variant="primary"
             disabled={busy || !text.trim()}
             onClick={() => void run(analysisMode)}
           >
             Запустить анализ
-          </button>
+          </Button>
         </div>
         <nav
           data-control="button-row"
@@ -830,6 +836,7 @@ export function AsrTool({
             ] as const
           ).map(([tab, label]) => (
             <button
+              type="button"
               data-control="button"
               key={tab}
               className={`${controls["button"]} ${activeTab === tab ? controls["button--primary"] : controls["button--ghost"]}`}
@@ -848,14 +855,15 @@ export function AsrTool({
             onChange={(event) => setTextSearch(event.target.value)}
             placeholder="Поиск в тексте"
           />
-          <button
+          <Button
+            size="compact"
             data-control="button"
-            className={controls["button"] + " " + controls["button--ghost"]}
+            variant="ghost"
             disabled={!textSearch}
             onClick={findNext}
           >
             Следующее совпадение
-          </button>
+          </Button>
         </div>
         <textarea
           ref={editor}
@@ -873,54 +881,60 @@ export function AsrTool({
           }}
         />
         <div data-control="button-row" data-tool-field-row className={controls["button-row"]}>
-          <button
+          <Button
+            size="compact"
             data-control="button"
-            className={controls["button"] + " " + controls["button--primary"]}
+            variant="primary"
             disabled={busy || !profileId || !text.trim()}
             onClick={() => void run("save")}
           >
             Сохранить
-          </button>
-          <button
+          </Button>
+          <Button
+            size="compact"
             data-control="button"
-            className={controls["button"] + " " + controls["button--ghost"]}
+            variant="ghost"
             disabled={!selectedOutput.trim() || !onTextReady}
             onClick={() => onTextReady?.(selectedOutput)}
           >
             Вставить в чат
-          </button>
-          <button
+          </Button>
+          <Button
+            size="compact"
             data-control="button"
-            className={controls["button"] + " " + controls["button--ghost"]}
+            variant="ghost"
             disabled={!selectedOutput.trim() || !onSendText}
             onClick={() => onSendText?.(selectedOutput)}
           >
             Отправить
-          </button>
-          <button
+          </Button>
+          <Button
+            size="compact"
             data-control="button"
-            className={controls["button"] + " " + controls["button--ghost"]}
+            variant="ghost"
             disabled={!selectedOutput.trim()}
             onClick={download}
           >
             Скачать TXT
-          </button>
-          <button
+          </Button>
+          <Button
+            size="compact"
             data-control="button"
-            className={controls["button"] + " " + controls["button--ghost"]}
+            variant="ghost"
             disabled={busy || !text.trim()}
             onClick={() => void run("clean")}
           >
             Очистить текст
-          </button>
-          <button
+          </Button>
+          <Button
+            size="compact"
             data-control="button"
-            className={controls["button"] + " " + controls["button--ghost"]}
+            variant="ghost"
             disabled={busy || !text.trim()}
             onClick={() => void run("summary")}
           >
             Сводка
-          </button>
+          </Button>
           {(
             [
               ["smart_summary", "Умная сводка"],
@@ -929,21 +943,23 @@ export function AsrTool({
               ["context", "Сохранить в контекст"],
             ] as const
           ).map(([action, label]) => (
-            <button
+            <Button
+              size="compact"
               data-control="button"
               key={action}
-              className={controls["button"] + " " + controls["button--ghost"]}
+              variant="ghost"
               disabled={
                 busy || !profileId || !text.trim() || (action === "full" && !fullAnalysisEnabled)
               }
               onClick={() => void run(action)}
             >
               {label}
-            </button>
+            </Button>
           ))}
-          <button
+          <Button
+            size="compact"
             data-control="button"
-            className={controls["button"] + " " + controls["button--ghost"]}
+            variant="ghost"
             disabled={!selectedOutput.trim()}
             onClick={() => {
               void copyText(selectedOutput)
@@ -952,16 +968,17 @@ export function AsrTool({
             }}
           >
             Копировать
-          </button>
+          </Button>
           {selected && (
-            <button
+            <Button
+              size="compact"
               data-control="button"
-              className={controls["button"] + " " + controls["button--ghost"]}
+              variant="ghost"
               disabled={busy}
               onClick={() => void run("delete")}
             >
               Удалить
-            </button>
+            </Button>
           )}
         </div>
         {summary && (
@@ -1007,25 +1024,27 @@ export function AsrTool({
                 />
               </label>
             ))}
-            <button
+            <Button
+              size="compact"
               data-control="button"
-              className={controls["button"] + " " + controls["button--primary"]}
+              variant="primary"
               disabled={busy}
               onClick={() => void updatePipeline(true)}
             >
               Сохранить роли
-            </button>
+            </Button>
           </section>
         )}
         {pipeline && (
-          <button
+          <Button
+            size="compact"
             data-control="button"
-            className={controls["button"] + " " + controls["button--ghost"]}
+            variant="ghost"
             disabled={busy}
             onClick={() => void updatePipeline(false)}
           >
             Пересобрать сводку
-          </button>
+          </Button>
         )}
         {pipeline?.warnings?.map((warning) => (
           <p className={typography["inline-status"]} key={warning}>
@@ -1070,22 +1089,24 @@ export function AsrTool({
         }
         actions={
           <>
-            <button
+            <Button
+              size="compact"
               data-control="button"
-              className={controls["button"] + " " + controls["button--ghost"]}
+              variant="ghost"
               disabled={busy}
               onClick={() => void load().catch((error) => setStatus(errorMessage(error)))}
             >
               Обновить
-            </button>
-            <button
+            </Button>
+            <Button
+              size="compact"
               data-control="button"
-              className={controls["button"] + " " + controls["button--ghost"]}
+              variant="ghost"
               disabled={busy || !history.length}
               onClick={() => void clearHistory()}
             >
               Очистить
-            </button>
+            </Button>
           </>
         }
       >

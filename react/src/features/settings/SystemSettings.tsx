@@ -1,3 +1,4 @@
+import { Button } from "../../components/Button";
 import typography from "./../../shared/Typography.module.css";
 import controls from "../../shared/Controls.module.css";
 import downloadStyles from "./SettingsDownloads.module.css";
@@ -61,40 +62,40 @@ export function SystemSettings({
             "Bundle переносит веса и provider-данные, но не платформенные runtime и исполняемые файлы. На новом устройстве Ollama, whisper.cpp/faster-whisper и Piper подготавливаются локально."
           }
         </p>
-        <div className={[controls["button-row"]].join(" ")}>
-          <button
-            className={[controls["button"], controls["button--primary"]].join(" ")}
+        <div data-control="button-row" className={[controls["button-row"]].join(" ")}>
+          <Button
+            variant="primary"
             id="exportModelsButton"
             disabled={expanded.modelTransferActive}
             type="button"
             onClick={() => onAction("exportModelsButton")}
           >
             {"Экспорт моделей"}
-          </button>
-          <button
-            className={[controls["button"], controls["button--ghost"]].join(" ")}
+          </Button>
+          <Button
+            variant="ghost"
             id="importModelsButton"
             disabled={expanded.modelTransferActive}
             type="button"
             onClick={() => onAction("importModelsButton")}
           >
             {"Импорт моделей"}
-          </button>
+          </Button>
           <input
             id="importModelsInput"
             type="file"
             accept=".localcortex-models"
             hidden={!expanded["importModelsInput"]}
           />
-          <button
-            className={[controls["button"], controls["button--ghost"]].join(" ")}
+          <Button
+            variant="ghost"
             id="cancelModelTransferButton"
             type="button"
             hidden={!expanded["cancelModelTransferButton"]}
             onClick={() => onAction("cancelModelTransferButton")}
           >
             {"Отменить"}
-          </button>
+          </Button>
         </div>
         <p
           className={[typography["inline-status"]].join(" ")}
@@ -114,15 +115,15 @@ export function SystemSettings({
               {text["modelTransferUploadsSummary"] ?? <>{"Проверяю хранилище…"}</>}
             </p>
           </div>
-          <button
-            className={[controls["button"], controls["button--ghost"]].join(" ")}
+          <Button
+            variant="ghost"
             id="cleanupModelTransferUploadsButton"
             disabled={expanded.modelTransferActive}
             type="button"
             onClick={() => onAction("cleanupModelTransferUploadsButton")}
           >
             {"Очистить архивы"}
-          </button>
+          </Button>
         </div>
         <p className={[typography["subtle"]].join(" ")}>
           {
@@ -153,23 +154,23 @@ export function SystemSettings({
             onChange={(event) => onChange("modelsDirInput", event.target.value)}
           />
         </label>
-        <div className={[controls["button-row"]].join(" ")}>
-          <button
-            className={[controls["button"], controls["button--ghost"]].join(" ")}
+        <div data-control="button-row" className={[controls["button-row"]].join(" ")}>
+          <Button
+            variant="ghost"
             id="applyModelsDirButton"
             type="button"
             onClick={() => onAction("applyModelsDirButton")}
           >
             {"Сохранить путь"}
-          </button>
-          <button
-            className={[controls["button"], controls["button--ghost"]].join(" ")}
+          </Button>
+          <Button
+            variant="ghost"
             id="moveModelsDirButton"
             type="button"
             onClick={() => onAction("moveModelsDirButton")}
           >
             {"Перенести данные"}
-          </button>
+          </Button>
         </div>
       </section>
       <section
@@ -218,22 +219,22 @@ export function SystemSettings({
                 maintenanceStyles["maintenance-panel__actions"],
               ].join(" ")}
             >
-              <button
-                className={[controls["button"], controls["button--ghost"]].join(" ")}
+              <Button
+                variant="ghost"
                 id="cleanupDatabaseButton"
                 type="button"
                 onClick={() => onAction("cleanupDatabaseButton")}
               >
                 {"Очистить мусор"}
-              </button>
-              <button
-                className={[controls["button"], controls["button--danger"]].join(" ")}
+              </Button>
+              <Button
+                variant="danger"
                 id="resetDatabaseButton"
                 type="button"
                 onClick={() => onAction("resetDatabaseButton")}
               >
                 {"Полная очистка"}
-              </button>
+              </Button>
             </div>
             <p className={[typography["inline-status"]].join(" ")} id="databaseStatus">
               {text["databaseStatus"] ?? <></>}
@@ -257,22 +258,22 @@ export function SystemSettings({
                 maintenanceStyles["maintenance-panel__actions"],
               ].join(" ")}
             >
-              <button
-                className={[controls["button"], controls["button--ghost"]].join(" ")}
+              <Button
+                variant="ghost"
                 id="restartBackendButton"
                 type="button"
                 onClick={() => onAction("restartBackendButton")}
               >
                 {"Перезапустить backend"}
-              </button>
-              <button
-                className={[controls["button"], controls["button--danger"]].join(" ")}
+              </Button>
+              <Button
+                variant="danger"
                 id="shutdownButton"
                 type="button"
                 onClick={() => onAction("shutdownButton")}
               >
                 {"Остановить приложение"}
-              </button>
+              </Button>
             </div>
             <p className={[typography["inline-status"]].join(" ")} id="appRuntimeStatus">
               {text["appRuntimeStatus"] ?? <></>}

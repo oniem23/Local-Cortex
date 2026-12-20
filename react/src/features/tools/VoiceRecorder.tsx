@@ -1,3 +1,4 @@
+import { Button } from "../../components/Button";
 import typography from "../../shared/Typography.module.css";
 import controls from "../../shared/Controls.module.css";
 import styles from "./VoiceRecorder.module.css";
@@ -329,10 +330,10 @@ export function VoiceRecorder({
     );
   return (
     <div data-control="button-row" className={controls["button-row"]}>
-      <button
+      <Button
         data-control="button"
         type="button"
-        className={`${controls["button"]} ${recording ? controls["button--primary"] : controls["button--ghost"]}`}
+        variant={recording ? "primary" : "ghost"}
         aria-label={recording ? "Остановить запись" : "Записать голос"}
         disabled={disabled || busy}
         aria-pressed={recording}
@@ -347,11 +348,11 @@ export function VoiceRecorder({
         }}
       >
         {recording ? `Остановить запись · ${seconds} с` : "Микрофон"}
-      </button>
+      </Button>
       {!onRecordingReady && (
-        <button
+        <Button
           data-control="button"
-          className={controls["button"] + " " + controls["button--ghost"]}
+          variant="ghost"
           type="button"
           disabled={disabled || busy || recording}
           aria-label="Выбрать модель диктовки"
@@ -363,7 +364,7 @@ export function VoiceRecorder({
           }}
         >
           ⌄
-        </button>
+        </Button>
       )}
       {menuPosition && (
         <VoiceModelMenu
@@ -376,14 +377,9 @@ export function VoiceRecorder({
         />
       )}
       {busy && (
-        <button
-          data-control="button"
-          type="button"
-          className={controls["button"] + " " + controls["button--ghost"]}
-          onClick={() => void cancel()}
-        >
+        <Button data-control="button" type="button" variant="ghost" onClick={() => void cancel()}>
           Отменить распознавание
-        </button>
+        </Button>
       )}
       <span className={typography["inline-status"]} role="status">
         {status}

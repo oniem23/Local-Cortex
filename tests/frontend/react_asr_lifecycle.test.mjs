@@ -7,7 +7,7 @@ import { transformWithOxc } from "vite";
 const moduleUrl = (code) => `data:text/javascript;base64,${Buffer.from(code).toString("base64")}`;
 const hooksUrl = new URL("../helpers/react_hook_harness.mjs", import.meta.url).href;
 const fixturesUrl =
-  moduleUrl(`export default new Proxy({}, {get:(_,key)=>key});let handler;export const setRequest=fn=>handler=fn;export const request=(...args)=>handler(...args);
+  moduleUrl(`export default new Proxy({}, {get:(_,key)=>key});export const Button="button";let handler;export const setRequest=fn=>handler=fn;export const request=(...args)=>handler(...args);
 export const jsx=(type,props)=>({type,props});export const jsxs=jsx;export const Fragment='fragment';
 export const FilePicker=()=>null;export const Select=()=>null;export const VoiceRecorder=()=>null;export const AsrHistory=()=>null;export const HighlightedText=()=>null;
 export const errorMessage=e=>e.message;export const formatAsrStructured=()=>'';export const copyText=async()=>{};export const delay=async()=>{};`);

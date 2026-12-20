@@ -1,3 +1,4 @@
+import { Button } from "./Button";
 import styles from "./ToastStack.module.css";
 import { useCallback, useEffect, useRef, useState } from "react";
 type Tone = "info" | "success" | "warning" | "error";
@@ -64,14 +65,15 @@ export function ToastStack({
             <strong className={styles["toast__title"]}>{item.title}</strong>
             <span className={styles["toast__message"]}>{item.message}</span>
           </span>
-          <button
+          <Button
+            size="icon"
             className={styles["toast__close"]}
             type="button"
             aria-label="Закрыть уведомление"
             onClick={() => onDismiss(item.id)}
           >
             ×
-          </button>
+          </Button>
         </div>
       ))}
     </div>

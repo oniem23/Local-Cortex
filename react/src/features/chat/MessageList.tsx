@@ -1,5 +1,5 @@
+import { Button } from "../../components/Button";
 import typography from "../../shared/Typography.module.css";
-import controls from "../../shared/Controls.module.css";
 import styles from "./MessageList.module.css";
 import { useEffect, useRef, useState } from "react";
 import { useTypewriter } from "./useTypewriter";
@@ -177,14 +177,9 @@ export function MessageList({
               <strong>Нет доступной модели.</strong>
               <span>Выберите установленную модель или загрузите её в настройках.</span>
             </div>
-            <button
-              data-control="button"
-              className={controls["button"] + " " + controls["button--primary"]}
-              type="button"
-              onClick={onOpenModels}
-            >
+            <Button data-control="button" variant="primary" type="button" onClick={onOpenModels}>
               Открыть настройки
-            </button>
+            </Button>
           </div>
         )}
         {!messages.length && (
@@ -263,14 +258,15 @@ export function MessageList({
                             : "Система"}
                       </span>
                       {(message.has_reasoning || message.live_reasoning) && (
-                        <button
+                        <Button
+                          size="compact"
                           className={styles["message-reasoning-button"]}
                           type="button"
                           onClick={() => onReasoning(message)}
                           aria-label="Открыть reasoning ответа"
                         >
                           &gt;_
-                        </button>
+                        </Button>
                       )}
                     </span>
                     <span className={styles["message-card__top-meta"]}>
@@ -359,7 +355,8 @@ export function MessageList({
                     </p>
                   )}
                   <div className={styles["message-card__actions"]}>
-                    <button
+                    <Button
+                      size="compact"
                       className={styles["message-copy-button"]}
                       type="button"
                       disabled={!message.content}
@@ -370,35 +367,38 @@ export function MessageList({
                       }}
                     >
                       Копировать
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                      size="compact"
                       className={styles["message-copy-button"]}
                       type="button"
                       disabled={!exportable}
                       onClick={() => onExport(message)}
                     >
                       Добавить в RAG
-                    </button>
+                    </Button>
                     {hasVisionSource && (
-                      <button
+                      <Button
+                        size="compact"
                         className={styles["message-copy-button"]}
                         type="button"
                         disabled={!exportable}
                         onClick={() => onExport(message, true)}
                       >
                         Vision в RAG
-                      </button>
+                      </Button>
                     )}
                     {message.role === "assistant" &&
                       ["failed", "cancelled"].includes(message.status ?? "") && (
-                        <button
+                        <Button
+                          size="compact"
                           className={styles["message-copy-button"]}
                           type="button"
                           disabled={waiting}
                           onClick={() => onRetry(storedMessage)}
                         >
                           Повторить
-                        </button>
+                        </Button>
                       )}
                   </div>
                 </article>
@@ -436,7 +436,8 @@ export function MessageList({
         </span>
         <div ref={end} className={styles["message-scroll-end"]} aria-hidden="true" />
       </section>
-      <button
+      <Button
+        size="icon"
         className={styles["scroll-jump"]}
         type="button"
         hidden={!showJump}
@@ -447,7 +448,7 @@ export function MessageList({
         }}
       >
         ↓
-      </button>
+      </Button>
     </>
   );
 }

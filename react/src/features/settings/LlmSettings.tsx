@@ -1,3 +1,4 @@
+import { Button } from "../../components/Button";
 import settingsCards from "./SettingsCards.module.css";
 import typography from "./../../shared/Typography.module.css";
 import controls from "../../shared/Controls.module.css";
@@ -100,28 +101,28 @@ export function LlmSettings({
             )}
           </Select>
         </label>
-        <div className={[controls["button-row"]].join(" ")}>
-          <button
-            className={[controls["button"], controls["button--ghost"]].join(" ")}
+        <div data-control="button-row" className={[controls["button-row"]].join(" ")}>
+          <Button
+            variant="ghost"
             id="refreshModelsButton"
             type="button"
             onClick={() => onAction("refreshModelsButton")}
           >
             {"Обновить список"}
-          </button>
-          <button
-            className={[controls["button"], controls["button--ghost"]].join(" ")}
+          </Button>
+          <Button
+            variant="ghost"
             id="deleteModelButton"
             disabled={!expanded.selectedModelInstalled}
             type="button"
             onClick={() => onAction("deleteModelButton")}
           >
             {"Удалить текущую"}
-          </button>
+          </Button>
         </div>
         <div className={[settingsCards["chip-list"]].join(" ")} id="recommendedModels"></div>
         <div className={[libraryControls["library-block"]].join(" ")}>
-          <button
+          <Button
             className={[libraryControls["library-toggle"]].join(" ")}
             id="chatLibraryToggle"
             type="button"
@@ -146,7 +147,7 @@ export function LlmSettings({
             >
               {"⌄"}
             </span>
-          </button>
+          </Button>
           <div
             className={[libraryControls["library-panel"]].join(" ")}
             id="chatLibraryPanel"
@@ -569,34 +570,34 @@ export function LlmSettings({
           </label>
         </div>
         <div className={[settingsExtras["residency-help-row"]].join(" ")}>
-          <button
+          <Button
             className={["model-info-button", settingsExtras["residency-help-button"]].join(" ")}
             type="button"
             aria-label="Инструкция по настройке resident-моделей"
             data-tooltip="Рекомендация для MacBook Pro 16GB:\n- Максимум target-моделей: 1.\n- При ручном выборе новая target-модель выгружает предыдущую.\n- Manual keep_alive: минимум 5 минут.\n- Auto target keep_alive: 4–6 минут, если часто продолжаете диалог.\n- Router qwen3:0.6b: 2 минуты, в лимит target-моделей не входит.\n- Preload включайте только если хотите загружать модель сразу при ручном выборе."
           >
             {"?"}
-          </button>
+          </Button>
         </div>
-        <div className={[controls["button-row"]].join(" ")}>
-          <button
-            className={[controls["button"], controls["button--primary"]].join(" ")}
+        <div data-control="button-row" className={[controls["button-row"]].join(" ")}>
+          <Button
+            variant="primary"
             id="saveModelSettingsButton"
             disabled={!expanded.modelSettingsReady}
             type="button"
             onClick={() => onAction("saveModelSettingsButton")}
           >
             {"Сохранить"}
-          </button>
-          <button
-            className={[controls["button"], controls["button--ghost"]].join(" ")}
+          </Button>
+          <Button
+            variant="ghost"
             id="resetModelSettingsButton"
             disabled={!expanded.modelSettingsReady}
             type="button"
             onClick={() => onAction("resetModelSettingsButton")}
           >
             {"Сбросить к умолчанию"}
-          </button>
+          </Button>
         </div>
         <p className={[typography["inline-status"]].join(" ")} id="modelSettingsStatus">
           {text["modelSettingsStatus"] ?? <></>}
@@ -642,15 +643,15 @@ export function LlmSettings({
                 "Укажите имя модели или команду ollama pull <модель>. Команду ollama run добавлять не нужно; если она есть во вставленном блоке, установщик её проигнорирует. После загрузки совместимая chat-модель появится в общем списке — выберите её вручную. LLM и Vision используют общее хранилище Ollama. Другие команды и shell-скрипты не поддерживаются."
               }
             </p>
-            <div className={[controls["button-row"]].join(" ")}>
-              <button
-                className={[controls["button"], controls["button--primary"]].join(" ")}
+            <div data-control="button-row" className={[controls["button-row"]].join(" ")}>
+              <Button
+                variant="primary"
                 id="downloadModelButton"
                 type="button"
                 onClick={() => onAction("downloadModelButton")}
               >
                 {"Скачать модель"}
-              </button>
+              </Button>
             </div>
             <p
               className={[typography["inline-status"]].join(" ")}

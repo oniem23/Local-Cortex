@@ -1,3 +1,4 @@
+import { Button } from "../../components/Button";
 import controls from "../../shared/Controls.module.css";
 import studio from "./ToolDialogs.module.css";
 import { Dialog } from "./Dialog";
@@ -30,20 +31,12 @@ export function ConfirmDialog({
         data-control="button-row"
         className={controls["button-row"] + " " + studio[controls["button-row--end"]]}
       >
-        <button
-          data-control="button"
-          className={controls["button"] + " " + controls["button--ghost"]}
-          onClick={onClose}
-        >
+        <Button data-control="button" variant="ghost" onClick={onClose}>
           Отмена
-        </button>
-        <button
-          data-control="button"
-          className={controls["button"] + " " + controls["button--primary"]}
-          onClick={onConfirm}
-        >
+        </Button>
+        <Button data-control="button" variant="primary" onClick={onConfirm}>
           {confirmLabel}
-        </button>
+        </Button>
       </div>
     </Dialog>
   );

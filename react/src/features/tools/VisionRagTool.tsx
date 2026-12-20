@@ -1,5 +1,5 @@
+import { Button } from "../../components/Button";
 import typography from "../../shared/Typography.module.css";
-import controls from "../../shared/Controls.module.css";
 import studio from "./RagTools.module.css";
 import fields from "../../components/Fields.module.css";
 import { useEffect, useRef, useState } from "react";
@@ -92,14 +92,14 @@ export function VisionRagTool({
       <p className={typography["inline-status"]} role="status">
         {status}
       </p>
-      <button
+      <Button
         data-control="button"
-        className={controls["button"] + " " + controls["button--primary"]}
+        variant="primary"
         disabled={busy || !profileId || !sessionId || !source || !text.trim()}
         onClick={() => void save()}
       >
         Сохранить в RAG
-      </button>
+      </Button>
     </div>
   );
 }

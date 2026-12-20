@@ -1,3 +1,4 @@
+import { Button } from "../../components/Button";
 import styles from "./ChatComposer.module.css";
 import {
   useEffect,
@@ -123,6 +124,7 @@ export function ChatComposer({
     textarea.current.style.height = "auto";
     textarea.current.style.height = `${Math.min(220, textarea.current.scrollHeight)}px`;
   }, [draft]);
+  const submitLabel = busy ? "Стоп" : knowledgeSearch ? "Найти" : "Отправить";
   return (
     <form
       className={styles["composer"]}
@@ -157,7 +159,8 @@ export function ChatComposer({
                       : "Загрузка…"}
                 </span>
               </div>
-              <button
+              <Button
+                size="icon"
                 className={styles["composer-attachment__remove"]}
                 type="button"
                 aria-label={`Удалить изображение ${item.name}`}
@@ -165,7 +168,7 @@ export function ChatComposer({
                 onClick={() => onRemoveAttachment(item.localId)}
               >
                 ×
-              </button>
+              </Button>
             </article>
           ))}
         </div>
@@ -310,13 +313,15 @@ export function ChatComposer({
         {usage}
         {voiceRecorder}
       </div>
-      <button
+      <Button
+        variant="primary"
         className={`${styles["send-button"]}${busy ? ` ${styles["send-button--stopping"]}` : ""}`}
         type="submit"
+        aria-label={submitLabel}
         disabled={!busy && (!canSend || (!draft.trim() && !attachments.length))}
       >
-        {busy ? "Стоп" : knowledgeSearch ? "Найти" : "Отправить"}
-      </button>
+        {submitLabel}
+      </Button>
     </form>
   );
 }

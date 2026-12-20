@@ -1,3 +1,4 @@
+import { Button } from "../../components/Button";
 import typography from "./../../shared/Typography.module.css";
 import controls from "../../shared/Controls.module.css";
 import downloadStyles from "./SettingsDownloads.module.css";
@@ -123,26 +124,26 @@ export function SettingsDownloads({
               </p>
             )}
             {(canCancel || (retryable && target)) && (
-              <div className={[controls["button-row"]].join(" ")}>
+              <div data-control="button-row" className={[controls["button-row"]].join(" ")}>
                 {canCancel && (
-                  <button
-                    className={[controls["button"], controls["button--ghost"]].join(" ")}
+                  <Button
+                    variant="ghost"
                     type="button"
                     disabled={busy}
                     onClick={() => onCancel(taskId!)}
                   >
                     Остановить
-                  </button>
+                  </Button>
                 )}
                 {retryable && target && (
-                  <button
-                    className={[controls["button"], controls["button--ghost"]].join(" ")}
+                  <Button
+                    variant="ghost"
                     type="button"
                     disabled={busy || targetActive}
                     onClick={() => onRetry(item)}
                   >
                     Продолжить загрузку
-                  </button>
+                  </Button>
                 )}
               </div>
             )}
