@@ -81,8 +81,12 @@ ASR/TTS используют fullscreen shell без drag, resize и перек�
 `variant="primary|ghost|danger"`, `size="regular|compact"`, `fullWidth`.
 По умолчанию `type="button"`; для отправки формы явно задайте `type="submit"`.
 Оформление принадлежит Button.module.css и не использует legacy button-классы.
-Tabs и Checkbox также экспортированы, но внедрение и браузерная проверка
-новых примитивов ещё не завершены; Switch теперь доступен: native input props, role=switch, внешняя или оборачивающая label; оформление в Switch.module.css. Checkbox предназначен для выбора элементов и поддерживает ref для indeterminate.
+Checkbox и Switch внедрены и проверены в браузере на synthetic services (A02):
+Checkbox — выбор элементов, обязательная оборачивающая label и native ref для
+indeterminate; Switch — native input props, role=switch, внешняя или оборачивающая
+label. checked/disabled/Space сохраняют native semantics; focus-visible оформлен
+в module.css независимо от theme/checked shadow.
+Tabs также экспортирован; его внедрение и браузерная проверка относятся к A04.
 
 Tabs: controlled `items/value/onChange`, `label`, `idPrefix`; item поддерживает
 `disabled` и `panelId`. Стрелки/Home/End активируют доступную вкладку; если

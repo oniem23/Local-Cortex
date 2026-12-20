@@ -1,5 +1,12 @@
 # React migration: карта и границы доказательств
 
+A02 selection controls, 2026-12-20: Checkbox и Switch разделены по назначению;
+проверены actual browser select-all/indeterminate/disabled/Space/labels и mocked
+export payload/preferences saves в light/dark и desktop/mobile. Focus-visible
+получил независимую от checked/theme shadow рамку. Критерии и границы доказательств
+— [A02 в аудите](react-structure-audit.md#a02--завершено-2026-12-20).
+
+
 A01 CSS ownership, 2026-12-20: выполнен перенос статического оформления React
 в 44 CSS Modules. `main.tsx` глобально импортирует только `styles/tokens.css`
 и `styles/base.css`; `styles.css` удалён, legacy CSS больше не влияет на React.

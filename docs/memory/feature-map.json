@@ -116,7 +116,11 @@
         "react/src/components/Select.module.css",
         "react/src/shared/Controls.module.css",
         "react/src/shared/richText.ts",
-        "react/src/shared/RichText.module.css"
+        "react/src/shared/RichText.module.css",
+        "react/src/components/Checkbox.tsx",
+        "react/src/components/Checkbox.module.css",
+        "react/src/components/Switch.tsx",
+        "react/src/components/Switch.module.css"
       ],
       "docs": [
         "docs/subsystems/ui.md",
@@ -165,7 +169,8 @@
         "tests/frontend/react_sidebar_panel.test.mjs",
         "tests/frontend/react_window_shell.test.mjs",
         "tests/frontend/react_style_ownership.test.mjs",
-        "tests/frontend/react_rich_text_styles.test.mjs"
+        "tests/frontend/react_rich_text_styles.test.mjs",
+        "tests/frontend/react_selection_controls.test.mjs"
       ]
     },
     {

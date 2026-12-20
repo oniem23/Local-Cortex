@@ -11,8 +11,8 @@
 Уточнение пользователя: сначала устранить все A01–A10. Пакеты R пока не
 запускать; они остаются будущим планом, а не текущими выполненными этапами.
 Сначала A01 и связанные CSS-границы A07, затем остальные A по приоритету.
-Все ранее начатые изменения сохранены. A01 завершён; A02–A10 остаются
-незавершёнными, включая ранее начатые черновики.
+Все ранее начатые изменения сохранены. A01 и A02 завершены; A03–A10
+остаются незавершёнными, включая ранее начатые черновики.
 
 ## A01 — завершено, 2026-12-20
 
@@ -43,6 +43,39 @@ ASR/TTS fullscreen/minimize/dock restore/close и sidebar toggle;
 Полноэкранная геометрия ASR/TTS — 0/0/viewport width/height во всех 8 комбинациях.
 Браузерные проверки не подтверждают API реальных движков, генерацию или ASR/TTS.
 Все A02–A10 и R-пакеты этой отметкой не закрываются.
+
+## A02 — завершено, 2026-12-20
+
+Множественный выбор моделей использует native Checkbox, boolean preferences —
+Switch с native checkbox input и role=switch. В React не осталось прямых native
+checkbox consumers вне этих двух компонентов. Checkbox сохраняет native ref для
+select-all indeterminate; label, checked и disabled передаются через native input.
+Общее глобальное оформление всех checkbox как switch удалено в предыдущем этапе.
+
+Для обоих компонентов задана явная module-owned focus-visible рамка 2px/offset3px.
+Она не зависит от theme/checked box-shadow: ранее эти правила перекрывали
+focus shadow Switch, а outline оставался none. Checkbox сохраняет квадратный
+native вид (18×18), Switch — отдельное оформление boolean preference.
+
+Браузерные проверки actual App + synthetic HTTP, Chrome: 1200×900/390×900,
+light/dark (4 набора). Подтверждены:
+
+- Экспорт: начальный select-all, отдельный выбор Space/label, mixed/indeterminate,
+  полный выбор и очистка, disabled модели/пропуск Tab, пустой preview и недоступный
+  «Создать архив» при пустом выборе. Mock POST получает только выбранный model ID.
+- Streaming preference: Space и label, один PATCH выбранного synthetic профиля,
+  native disabled на время ожидающего сохранения, отсутствие повторного запроса
+  от label/Space в disabled состоянии и применение ответа.
+- Pipeline stage: controlled Space/label без самовольного сохранения; label association
+  у 18 переключателей LLM/Vision/ASR/Plugins (включая synthetic MCP permissions).
+- Trusted plugin и RAG: Space меняет checked и передаёт ожидаемый mock request;
+  untrusted plugin и disconnected MCP permissions остаются disabled.
+- Focus-visible: actual computed solid 2px outline у Checkbox и Switch во всех
+  четырёх комбинациях; визуально проверен native checkbox в светлой mobile теме.
+
+Build TypeScript/Vite и 144 React tests прошли. API-проверки здесь синтетические:
+реальный export/archive, настройки реальных профилей и движки не запускались.
+A03–A10 и пакеты R не закрыты этим результатом.
 
 ## Результат исходного аудита (до реализации)
 

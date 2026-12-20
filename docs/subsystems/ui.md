@@ -1,5 +1,22 @@
 # Web UI
 
+## Checkbox и Switch (A02, 2026-12-20)
+
+Выбор нескольких моделей для экспорта использует `components/Checkbox`:
+оборачивающая label, native checkbox и ref для indeterminate select-all.
+В select-all учитываются только selectable модели; disabled позиции не попадают
+в выбранный набор. Пустой preview не считается выбранным целиком.
+Boolean preferences LLM/Vision/ASR/pipeline/plugins/RAG используют `Switch`:
+native checkbox с role=switch; consumer обязан связать label. Native Space,
+checked и disabled сохраняются, включая disabled от родительского fieldset.
+Оба компонента имеют собственную focus-visible рамку в CSS Module, независимо
+от theme/checked box-shadow. Checkbox визуально остаётся native квадратом.
+
+Chrome со synthetic services подтвердил selection/indeterminate/keyboard/labels,
+export payload и блокировку повторного переключения во время pending save,
+light/dark на 1200px/390px. Это не проверка archive engine или реальных профилей.
+
+
 ## Владение стилями React (2026-12-20)
 
 `react/src/main.tsx` подключает только глобальные `styles/tokens.css`
