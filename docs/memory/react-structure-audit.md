@@ -11,7 +11,7 @@
 Уточнение пользователя: сначала устранить все A01–A10. Пакеты R пока не
 запускать; они остаются будущим планом, а не текущими выполненными этапами.
 Сначала A01 и связанные CSS-границы A07, затем остальные A по приоритету.
-Все ранее начатые изменения сохранены. A01–A03 завершены; A04–A10
+Все ранее начатые изменения сохранены. A01–A04 завершены; A05–A10
 остаются незавершёнными, включая ранее начатые черновики.
 
 ## A01 — завершено, 2026-12-20
@@ -84,8 +84,8 @@ A03–A10 и пакеты R не закрыты этим результатом.
 Props: native button props/ref React19, variant=primary/ghost/danger,
 size=regular/compact/icon, fullWidth. Default type=button; submit задаётся явно.
 Размеры: regular min44px, compact min32px, icon min36px; mobile compact/icon
-имеют min44px. Feature classes сохраняют layout, а base/variants/theme/focus
-принадлежат Button.module.css. ASR actions явно выбирают compact.
+имеют min44px. Button.module.css задаёт общие defaults/variants/theme/focus; feature classes
+могут намеренно уточнять layout и оформление (например, composer send). ASR actions явно выбирают compact.
 
 `Controls.module.css` больше не определяет оформление кнопок: только @value
 aliases на Button для оставшихся специальных ASR view controls (A04) и двух
@@ -120,6 +120,48 @@ Chrome actual App + synthetic HTTP, light/dark,1200×900/390×900:
 Реальные генерация, поиск движком, установка MCP-сервера или создание архива
 не проверялись: HTTP responses синтетические (chat acceptance специально ошибочный,
 чтобы проверить только submit, без запуска worker). A04–A10 и R не закрыты.
+
+## A04 — завершено, 2026-12-22
+
+Общие `Tabs` и `TabPanel` используются settings host, ASR results и детализацией
+аналитики. Tabs не использует action Button; ASR output navigation больше не
+зависит от Controls button aliases. Settings/analytics сохраняют один динамический
+panel host: все controls указывают на существующий host, а aria-labelledby
+соответствует выбранной вкладке. ASR имеет четыре постоянных hidden panels с
+уникальными useId-based IDs; текст и результаты не теряются при переключении.
+TabPanel — focusable div с role=tabpanel, id/labelledBy и native hidden semantics.
+
+Контракт: controlled items/value/onChange, ReactNode label, optional panelId,
+idPrefix и horizontal/vertical orientation. Один доступный tabIndex=0, остальные
+-1; disabled пропускаются и не вызывают callback. ArrowLeft/Right для horizontal,
+ArrowUp/Down для vertical, Home/End и wrap; focus preventScroll, прокрутка только
+своей полосы. При исчезнувшем/disabled value первая доступная вкладка остаётся
+в Tab-порядке, без самовольной смены value; нормализация value принадлежит consumer.
+Чужой keyboard target не активирует вкладку. Enter/Space используют native click.
+
+Analytics сохраняет desktop sidebar и mobile горизонтальную полосу; media query
+синхронизирует направление с aria-orientation/keyboard, без замены выбранного view.
+Выбор остаётся при смене дат и refresh. «Все разделы» остаётся отдельной вкладкой.
+ASR panel wrappers сохраняют desktop flex editor и отдельную прокрутку; при
+сворачивании/reopen сохраняются выбранный tab и IDs. Expected explicit transitions
+после выбора транскрипта/операции анализа сохранены.
+
+Проверки: TypeScript/Vite build; 153 React tests. Расширены прямые контракты Tabs
+(включая vertical/disabled/foreign target/TabPanel) и ASR draft+inventory update.
+Consumer harness исполняет реальные Tabs/TabPanel с synthetic JSX; не React DOM.
+Chrome actual App + synthetic HTTP: light/dark,1200×900/390×900, settings/analytics/
+ASR keyboard, aria links, panel focus, hidden panels и draft DOM identity,
+analytics filter/refresh preservation и смена orientation при resize без сброса view,
+ASR minimize/reopen. Отдельный браузерный
+fixture с настоящим React/Tabs подтвердил disabled skipping, removal fallback,
+Space/Enter и contained horizontal/vertical scroll. Это не реальные ASR/LLM/API.
+
+A03 повторно проверен отдельным read-only High review на 2549305: блокирующих
+пропусков обычных actions или submit/ref контрактов не найдено. Уточнено описание
+намеренных feature visual overrides и пример README обновлён на Button.
+Формы A03 повторно прошли browser click/Enter/Space/disabled в 4 комбинациях;
+отдельный mounted fixture подтвердил передачу Button ref на DOM/focus.
+A05–A10 и R-пакеты не закрыты этим результатом.
 
 ## Результат исходного аудита (до реализации)
 

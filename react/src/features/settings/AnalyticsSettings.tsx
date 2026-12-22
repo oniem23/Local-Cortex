@@ -1,3 +1,4 @@
+import { Tabs, TabPanel } from "../../components/Tabs";
 import typography from "./../../shared/Typography.module.css";
 import controls from "../../shared/Controls.module.css";
 import analyticsStyles from "./AnalyticsSettings.module.css";
@@ -5,7 +6,7 @@ import fields from "../../components/Fields.module.css";
 import settingsGroup from "./SettingsGroup.module.css";
 import { Button } from "../../components/Button";
 import { Select } from "../../components/Select";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { errorMessage, request } from "../../shared/api";
 interface UsageRow {
   [key: string]: string | number | null;
@@ -30,6 +31,18 @@ const metrics: [string, string][] = [
   ["thinking_tokens", "Thinking"],
 ];
 export function AnalyticsSettings({ profiles }: AnalyticsSettingsProps) {
+  const tabsId = useId();
+  const [vertical, setVertical] = useState(
+    () => typeof window !== "undefined" && window.matchMedia("(min-width: 701px)").matches,
+  );
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const media = window.matchMedia("(min-width: 701px)");
+    const update = () => setVertical(media.matches);
+    media.addEventListener("change", update);
+    update();
+    return () => media.removeEventListener("change", update);
+  }, []);
   const [profile, setProfile] = useState("");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
@@ -161,43 +174,34 @@ export function AnalyticsSettings({ profiles }: AnalyticsSettingsProps) {
         <span className={[typography["subtle"]].join(" ")}>{period}</span>
       </div>
       <div className={[analyticsStyles["analytics-explorer"]].join(" ")}>
-        <nav
-          className={[analyticsStyles["analytics-view-nav"]].join(" ")}
-          aria-label="Разделы аналитики"
-        >
-          {[...groups, { id: "all", title: "Все разделы", rows: undefined, key: "" }].map(
-            (group) => (
-              <Button
-                type="button"
-                key={group.id}
-                className={[
-                  analyticsStyles["analytics-view-button"],
-                  view === group.id ? analyticsStyles["analytics-view-button--active"] : "",
-                ].join(" ")}
-                aria-pressed={view === group.id}
-                aria-controls="analytics-report-panel"
-                onClick={() => setView(group.id)}
-              >
-                <span>{group.title}</span>
-                {group.rows && (
-                  <span className={[analyticsStyles["analytics-view-count"]].join(" ")}>
-                    {group.rows.length}
-                  </span>
-                )}
-              </Button>
-            ),
+        <Tabs
+          className={analyticsStyles["analytics-view-nav"]}
+          label="Разделы аналитики"
+          idPrefix={`${tabsId}-tab`}
+          orientation={vertical ? "vertical" : "horizontal"}
+          value={view}
+          onChange={setView}
+          items={[...groups, { id: "all", title: "Все разделы", rows: undefined, key: "" }].map(
+            (group) => ({
+              id: group.id,
+              panelId: `${tabsId}-report`,
+              label: (
+                <>
+                  <span>{group.title}</span>
+                  {group.rows && (
+                    <span className={analyticsStyles["analytics-view-count"]}>
+                      {group.rows.length}
+                    </span>
+                  )}
+                </>
+              ),
+            }),
           )}
-        </nav>
-        <div
-          className={[analyticsStyles["analytics-report-panel"]].join(" ")}
-          id="analytics-report-panel"
-          role="region"
-          aria-label={
-            view === "all"
-              ? "Все разделы аналитики"
-              : groups.find((group) => group.id === view)?.title
-          }
-          tabIndex={0}
+        />
+        <TabPanel
+          className={analyticsStyles["analytics-report-panel"]}
+          id={`${tabsId}-report`}
+          labelledBy={`${tabsId}-tab-${view}`}
           key={view}
         >
           {groups
@@ -241,7 +245,7 @@ export function AnalyticsSettings({ profiles }: AnalyticsSettingsProps) {
                 )}
               </section>
             ))}
-        </div>
+        </TabPanel>
       </div>
     </section>
   );

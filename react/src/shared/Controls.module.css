@@ -1,4 +1,4 @@
-@value root as button, primary as button--primary, ghost as button--ghost, danger as button--danger from "../components/Button.module.css";
+@value root as button, ghost as button--ghost from "../components/Button.module.css";
 @value field as sharedField from "../components/Fields.module.css";
 .button-row {
   display: flex;

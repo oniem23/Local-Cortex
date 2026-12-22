@@ -16,7 +16,7 @@ import {
 import { useProfilePreferencesSave } from "./useProfilePreferencesSave";
 import { useSettingsInventory, type SettingsProfile } from "./useSettingsInventory";
 import { Switch } from "../../components/Switch";
-import { WindowShell, Tabs, Checkbox } from "../../components";
+import { WindowShell, Tabs, TabPanel, Checkbox } from "../../components";
 import { readStored, writeStored } from "../../shared/storage";
 import type { TransferTask } from "./modelTransfer";
 import { useModelExportTask } from "./useModelExportTask";
@@ -1401,12 +1401,11 @@ export function SettingsDialog({
         onChange={setTab}
         items={tabs.map(([id, label]) => ({ id, label, panelId: "react-settings-content" }))}
       />
-      <div
+      <TabPanel
         data-window-content
         className={[settingsPanel["settings-panel__content"]].join(" ")}
-        role="tabpanel"
         id="react-settings-content"
-        aria-labelledby={`react-settings-tab-${tab}`}
+        labelledBy={`react-settings-tab-${tab}`}
       >
         {previewUrl && <audio src={previewUrl} controls autoPlay />}
         <p className={[typography["inline-status"]].join(" ")} role="status" aria-live="polite">
@@ -1621,7 +1620,7 @@ export function SettingsDialog({
             </div>
           </section>
         )}
-      </div>
+      </TabPanel>
     </WindowShell>
   );
 }

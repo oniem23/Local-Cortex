@@ -6,7 +6,7 @@ import { transformWithOxc } from "vite";
 import * as hooks from "../helpers/react_hook_harness.mjs";
 const moduleUrl = (code) => `data:text/javascript;base64,${Buffer.from(code).toString("base64")}`;
 const fixtures = moduleUrl(
-  `export default new Proxy({}, {get:(_,key)=>key});let handler;export const setRequest=fn=>handler=fn;export const request=(...args)=>handler(...args);export const scopeQuery=(p,s)=>'profile_id='+p+'&session_id='+s;export const jsx=(type,props)=>({type,props});export const jsxs=jsx;export const Fragment="fragment";export const Select="synthetic-select";export const Button="button";export const errorMessage=e=>e.message;`,
+  `import {Tabs,TabPanel,renderTab} from "${new URL("../helpers/react_tabs_fixture.mjs", import.meta.url).href}";export {Tabs,TabPanel};export default new Proxy({}, {get:(_,key)=>key});let handler;export const setRequest=fn=>handler=fn;export const request=(...args)=>handler(...args);export const scopeQuery=(p,s)=>'profile_id='+p+'&session_id='+s;export const jsx=renderTab;export const jsxs=jsx;export const Fragment="fragment";export const Select="synthetic-select";export const Button="button";export const errorMessage=e=>e.message;`,
 );
 let code = (
   await transformWithOxc(
@@ -108,12 +108,7 @@ test("React analytics switches a single report and offers all sections for the s
   });
   const choose = (tree, label) =>
     nodes(tree)
-      .find(
-        (n) =>
-          n.type === "button" &&
-          n.props["aria-controls"] === "analytics-report-panel" &&
-          text(n).includes(label),
-      )
+      .find((n) => n.type === "button" && n.props.role === "tab" && text(n).includes(label))
       .props.onClick();
   try {
     render();

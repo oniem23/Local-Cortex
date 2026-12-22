@@ -1,5 +1,26 @@
 # Web UI
 
+## Навигация вкладок (A04, 2026-12-22)
+
+Общий `components/Tabs` с `TabPanel` используется SettingsDialog, ASR results и
+детализацией Analytics. Action Button не используется для tab navigation.
+Horizontal strips поддерживают Left/Right, vertical — Up/Down; Home/End,
+wrap, disabled skipping, native Enter/Space и roving tabindex общие.
+Focus preventScroll + локальный scroll tablist не перемещают страницу.
+Неизвестный или disabled value оставляет первую доступную вкладку в Tab-порядке;
+consumer отвечает за value/panel content, Tabs не выбирает значение сам.
+`TabPanel` задаёт role/id/aria-labelledby/tabIndex=0 и сохраняет hidden children.
+
+Settings и analytics используют один динамический panel host с актуальным
+aria-labelledby. ASR — четыре смонтированные панели с useId IDs, скрытые через
+native hidden; textarea/черновик сохраняются при переключениях. Analytics
+использует vertical desktop sidebar и horizontal mobile tablist, синхронизируя
+media-query с aria-orientation. Date/filter refresh не сбрасывает выбранный view.
+Сценарии подтверждены Chrome с synthetic HTTP и отдельным real Tabs fixture;
+интеграции движков этим не подтверждаются. Прямые контракты/consumer harness
+проверяют дополнительное поведение при disabled/removal и inventory updates.
+
+
 ## Общие кнопки действий (A03, 2026-12-21)
 
 `components/Button` — обычные save/reset/download/cancel и другие actions всех
@@ -9,8 +30,7 @@ React features. Native props и ref передаются одному button DOM
 позволяют задавать назначение и layout. Busy controllers передают disabled и
 свой текст/status; отдельный loading prop не вводился.
 Base/variants/theme/focus — Button.module.css. Controls.module.css хранит rows,
-status badges и только временные CSS aliases на Button для ASR view tabs
-(предстоит A04) и semantic anchors. Специализированные Select/menu/radio/history/
+status badges и только временные CSS aliases на Button для semantic anchors. ASR view navigation использует Tabs (A04). Специализированные Select/menu/radio/history/
 sidebar handle/microphone/dock controls сохраняют собственные native реализации;
 Markdown code-copy остаётся HTML из formatter с отдельным scoped оформлением.
 

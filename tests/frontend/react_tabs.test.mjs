@@ -5,7 +5,7 @@ import { transformWithOxc } from "vite";
 const data = (code) => `data:text/javascript;base64,${Buffer.from(code).toString("base64")}`;
 const runtime = data("export const jsx=(type,props)=>({type,props});export const jsxs=jsx;");
 const react = data('export const useId=()=>"synthetic-id";');
-const css = data('export default {root:"root",tab:"tab"};');
+const css = data('export default {root:"root",tab:"tab",panel:"panel"};');
 const source = (
   await transformWithOxc(
     await readFile(new URL("../../react/src/components/Tabs.tsx", import.meta.url), "utf8"),
@@ -13,7 +13,7 @@ const source = (
     { jsx: { runtime: "automatic" } },
   )
 ).code;
-const { Tabs } = await import(
+const { Tabs, TabPanel } = await import(
   data(
     source
       .replace('from "react"', `from ${JSON.stringify(react)}`)
@@ -106,4 +106,70 @@ test("Tabs remain keyboard reachable when the selected item disappears or is dis
     preventDefault: () => (prevented = true),
   });
   assert.equal(prevented, false);
+});
+
+test("Vertical tabs use Up/Down, ignore horizontal keys and scroll only the tablist", () => {
+  const actions = [];
+  const parent = {
+    scrollTop: 0,
+    clientHeight: 50,
+    getBoundingClientRect: () => ({ top: 0 }),
+    querySelectorAll: () => buttons,
+  };
+  const buttons = [0, 1].map((index) => ({
+    offsetHeight: 40,
+    getBoundingClientRect: () => ({ top: index * 80 - parent.scrollTop }),
+    focus: (options) => actions.push(["focus", index, options]),
+    click: () => actions.push(["click", index]),
+  }));
+  const tree = Tabs({
+    items,
+    value: "one",
+    label: "Synthetic vertical",
+    orientation: "vertical",
+    onChange() {},
+  });
+  assert.equal(tree.props["aria-orientation"], "vertical");
+  const event = (key, target = buttons[0]) => ({
+    key,
+    target,
+    currentTarget: parent,
+    preventDefault: () => actions.push(["prevent"]),
+  });
+  tree.props.onKeyDown(event("ArrowDown"));
+  assert.equal(parent.scrollTop, 70);
+  assert.deepEqual(actions.at(-1), ["click", 1]);
+  tree.props.onKeyDown(event("ArrowUp", buttons[1]));
+  assert.equal(parent.scrollTop, 0);
+  const count = actions.length;
+  tree.props.onKeyDown(event("ArrowRight"));
+  tree.props.onKeyDown(event("Home", {}));
+  assert.equal(actions.length, count);
+});
+
+test("Disabled tabs never claim selection or call the controlled callback", () => {
+  let calls = 0;
+  const tree = Tabs({ items, value: "disabled", label: "Synthetic", onChange: () => calls++ });
+  tree.props.children[1].props.onClick();
+  assert.equal(calls, 0);
+  assert.equal(tree.props.children[1].props["aria-selected"], false);
+  assert.equal(tree.props.children[0].props.tabIndex, 0);
+});
+
+test("TabPanel preserves hidden content and exposes a keyboard focus target linked to its tab", () => {
+  const child = { type: "textarea", props: { value: "Synthetic draft" } };
+  const panel = TabPanel({
+    id: "synthetic-panel",
+    labelledBy: "synthetic-tab",
+    hidden: true,
+    children: child,
+    "data-scope": "synthetic",
+  });
+  assert.equal(panel.props.id, "synthetic-panel");
+  assert.equal(panel.props.role, "tabpanel");
+  assert.equal(panel.props["aria-labelledby"], "synthetic-tab");
+  assert.equal(panel.props.tabIndex, 0);
+  assert.equal(panel.props.hidden, true);
+  assert.equal(panel.props.children, child);
+  assert.equal(panel.props["data-scope"], "synthetic");
 });

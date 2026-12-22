@@ -1,3 +1,4 @@
+import { Tabs, TabPanel } from "../../components/Tabs";
 import { Button } from "../../components/Button";
 import typography from "../../shared/Typography.module.css";
 import controls from "../../shared/Controls.module.css";
@@ -8,7 +9,7 @@ import { readStored, writeStored, storageKeys } from "../../shared/storage";
 import { classifyDrop } from "../chat/fileDrop";
 import { FilePicker } from "../../components/FilePicker";
 import { Select } from "../../components/Select";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { request } from "../../shared/api";
 import { copyText } from "../../shared/clipboard";
 import { errorMessage, type TextToolProps, type ToolPreferences } from "./types";
@@ -86,6 +87,7 @@ export function AsrTool({
   const [threads, setThreads] = useState(preferences?.threads ?? 4);
   const [pipeline, setPipeline] = useState<PipelineRun | null>(null);
   const [overrides, setOverrides] = useState<Record<string, string>>({});
+  const tabsId = useId();
   const [activeTab, setActiveTab] = useState<"text" | "summary" | "tasks" | "roles">("text");
   const [historyCollapsed, setHistoryCollapsed] = useState(false);
   useEffect(() => {
@@ -822,31 +824,18 @@ export function AsrTool({
             Запустить анализ
           </Button>
         </div>
-        <nav
-          data-control="button-row"
-          className={controls["button-row"]}
-          aria-label="Результаты ASR"
-        >
-          {(
-            [
-              ["text", "Текст"],
-              ["summary", "Анализ"],
-              ["tasks", "Задачи"],
-              ["roles", "Роли"],
-            ] as const
-          ).map(([tab, label]) => (
-            <button
-              type="button"
-              data-control="button"
-              key={tab}
-              className={`${controls["button"]} ${activeTab === tab ? controls["button--primary"] : controls["button--ghost"]}`}
-              aria-pressed={activeTab === tab}
-              onClick={() => setActiveTab(tab)}
-            >
-              {label}
-            </button>
-          ))}
-        </nav>
+        <Tabs
+          label="Результаты ASR"
+          idPrefix={`${tabsId}-tab`}
+          value={activeTab}
+          onChange={(value) => setActiveTab(value as typeof activeTab)}
+          items={[
+            { id: "text", label: "Текст", panelId: `${tabsId}-text` },
+            { id: "summary", label: "Анализ", panelId: `${tabsId}-summary` },
+            { id: "tasks", label: "Задачи", panelId: `${tabsId}-tasks` },
+            { id: "roles", label: "Роли", panelId: `${tabsId}-roles` },
+          ]}
+        />
         <div data-control="button-row" data-tool-field-row className={controls["button-row"]}>
           <input
             className={fields["field__control"]}
@@ -865,21 +854,27 @@ export function AsrTool({
             Следующее совпадение
           </Button>
         </div>
-        <textarea
-          ref={editor}
+        <TabPanel
+          id={`${tabsId}-text`}
+          labelledBy={`${tabsId}-tab-text`}
           hidden={activeTab !== "text"}
-          className={studio["tool-textarea"]}
-          rows={12}
-          value={text}
-          aria-label="Транскрипт"
-          onChange={(event) => {
-            setText(event.target.value);
-            selectionVersion.current += 1;
-            setPipeline(null);
-            setSummary("");
-            setOverrides({});
-          }}
-        />
+          className={studio.textPanel}
+        >
+          <textarea
+            ref={editor}
+            className={studio["tool-textarea"]}
+            rows={12}
+            value={text}
+            aria-label="Транскрипт"
+            onChange={(event) => {
+              setText(event.target.value);
+              selectionVersion.current += 1;
+              setPipeline(null);
+              setSummary("");
+              setOverrides({});
+            }}
+          />
+        </TabPanel>
         <div data-control="button-row" data-tool-field-row className={controls["button-row"]}>
           <Button
             size="compact"
@@ -981,60 +976,78 @@ export function AsrTool({
             </Button>
           )}
         </div>
-        {summary && (
-          <section hidden={activeTab !== "summary"}>
-            <h4>Сводка</h4>
-            <pre className={studio.preformatted}>
-              <HighlightedText text={summary} query={textSearch} />
-            </pre>
-          </section>
-        )}
-        {pipeline?.structured_json != null && (
-          <section hidden={activeTab !== "summary"}>
-            <h4>Структурированные данные / задачи</h4>
-            <pre className={studio.preformatted}>
-              <HighlightedText
-                text={
-                  formatAsrStructured(pipeline.structured_json) ||
-                  JSON.stringify(pipeline.structured_json, null, 2)
-                }
-                query={textSearch}
-              />
-            </pre>
-          </section>
-        )}
-        {!!pipeline?.speaker_mapping?.length && (
-          <section hidden={activeTab !== "roles"}>
-            <h4>Роли</h4>
-            {pipeline.speaker_mapping.map((item) => (
-              <label key={item.segment_id} className={fields["field"]}>
-                <span>
-                  <HighlightedText text={item.text || ""} query={textSearch} />
-                </span>
-                <input
-                  className={fields["field__control"]}
-                  aria-label={`Роль сегмента ${item.segment_id}`}
-                  value={overrides[String(item.segment_id)] ?? item.speaker}
-                  onChange={(event) =>
-                    setOverrides((previous) => ({
-                      ...previous,
-                      [String(item.segment_id)]: event.target.value,
-                    }))
+        <TabPanel
+          id={`${tabsId}-summary`}
+          labelledBy={`${tabsId}-tab-summary`}
+          hidden={activeTab !== "summary"}
+        >
+          {!summary && pipeline?.structured_json == null && (
+            <p className={typography.subtle}>Анализ появится после обработки транскрипта.</p>
+          )}
+          {summary && (
+            <section>
+              <h4>Сводка</h4>
+              <pre className={studio.preformatted}>
+                <HighlightedText text={summary} query={textSearch} />
+              </pre>
+            </section>
+          )}
+          {pipeline?.structured_json != null && (
+            <section>
+              <h4>Структурированные данные / задачи</h4>
+              <pre className={studio.preformatted}>
+                <HighlightedText
+                  text={
+                    formatAsrStructured(pipeline.structured_json) ||
+                    JSON.stringify(pipeline.structured_json, null, 2)
                   }
+                  query={textSearch}
                 />
-              </label>
-            ))}
-            <Button
-              size="compact"
-              data-control="button"
-              variant="primary"
-              disabled={busy}
-              onClick={() => void updatePipeline(true)}
-            >
-              Сохранить роли
-            </Button>
-          </section>
-        )}
+              </pre>
+            </section>
+          )}
+        </TabPanel>
+        <TabPanel
+          id={`${tabsId}-roles`}
+          labelledBy={`${tabsId}-tab-roles`}
+          hidden={activeTab !== "roles"}
+        >
+          {!pipeline?.speaker_mapping?.length && (
+            <p className={typography.subtle}>Роли появятся после анализа транскрипта.</p>
+          )}
+          {!!pipeline?.speaker_mapping?.length && (
+            <section>
+              <h4>Роли</h4>
+              {pipeline.speaker_mapping.map((item) => (
+                <label key={item.segment_id} className={fields["field"]}>
+                  <span>
+                    <HighlightedText text={item.text || ""} query={textSearch} />
+                  </span>
+                  <input
+                    className={fields["field__control"]}
+                    aria-label={`Роль сегмента ${item.segment_id}`}
+                    value={overrides[String(item.segment_id)] ?? item.speaker}
+                    onChange={(event) =>
+                      setOverrides((previous) => ({
+                        ...previous,
+                        [String(item.segment_id)]: event.target.value,
+                      }))
+                    }
+                  />
+                </label>
+              ))}
+              <Button
+                size="compact"
+                data-control="button"
+                variant="primary"
+                disabled={busy}
+                onClick={() => void updatePipeline(true)}
+              >
+                Сохранить роли
+              </Button>
+            </section>
+          )}
+        </TabPanel>
         {pipeline && (
           <Button
             size="compact"
@@ -1051,14 +1064,18 @@ export function AsrTool({
             {warning}
           </p>
         ))}
-        {activeTab === "tasks" && (
+        <TabPanel
+          id={`${tabsId}-tasks`}
+          labelledBy={`${tabsId}-tab-tasks`}
+          hidden={activeTab !== "tasks"}
+        >
           <pre className={studio.preformatted}>
             <HighlightedText
               text={taskOutput || "Задачи появятся после анализа транскрипта."}
               query={textSearch}
             />
           </pre>
-        )}
+        </TabPanel>
         {pipeline?.stage_timings && (
           <details>
             <summary>Этапы обработки</summary>

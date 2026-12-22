@@ -7,8 +7,8 @@ import { transformWithOxc } from "vite";
 const moduleUrl = (code) => `data:text/javascript;base64,${Buffer.from(code).toString("base64")}`;
 const hooksUrl = new URL("../helpers/react_hook_harness.mjs", import.meta.url).href;
 const fixturesUrl =
-  moduleUrl(`export default new Proxy({}, {get:(_,key)=>key});export const Button="button";let handler;export const setRequest=fn=>handler=fn;export const request=(...args)=>handler(...args);
-export const jsx=(type,props)=>({type,props});export const jsxs=jsx;export const Fragment='fragment';
+  moduleUrl(`import {Tabs,TabPanel,renderTab} from "${new URL("../helpers/react_tabs_fixture.mjs", import.meta.url).href}";export {Tabs,TabPanel};export default new Proxy({}, {get:(_,key)=>key});export const Button="button";let handler;export const setRequest=fn=>handler=fn;export const request=(...args)=>handler(...args);
+export const jsx=renderTab;export const jsxs=jsx;export const Fragment='fragment';
 export const FilePicker=()=>null;export const Select=()=>null;export const VoiceRecorder=()=>null;export const AsrHistory=()=>null;export const HighlightedText=()=>null;
 export const errorMessage=e=>e.message;export const formatAsrStructured=()=>'';export const copyText=async()=>{};export const delay=async()=>{};`);
 const code = (
@@ -298,6 +298,45 @@ test("React ASR has no workflow strip while keeping the analysis mode controls",
       nodes(tree).some((n) => n.type === "button" && n.props.children === "Запустить анализ"),
     );
   } finally {
+    hooks.cleanup();
+  }
+});
+
+test("ASR tabs retain draft state and panel IDs across tab and inventory updates", async () => {
+  const { accepted } = setup();
+  const props = { profileId: 7001, sessionId: null };
+  try {
+    let tree = render(props);
+    const editor = () =>
+      nodes(tree).find((n) => n.type === "textarea" && n.props["aria-label"] === "Транскрипт");
+    const tabs = () => nodes(tree).filter((n) => n.props?.role === "tab");
+    editor().props.onChange({ target: { value: "Synthetic retained transcript" } });
+    tree = render(props);
+    const ids = tabs().map((n) => n.props.id);
+    tabs()
+      .find((n) => n.props.children === "Задачи")
+      .props.onClick();
+    tree = render({ ...props, inventoryRevision: 2 });
+    assert.equal(editor().props.value, "Synthetic retained transcript");
+    assert.deepEqual(
+      tabs().map((n) => n.props.id),
+      ids,
+    );
+    assert.equal(tabs().find((n) => n.props["aria-selected"]).props.children, "Задачи");
+    for (const tab of tabs()) {
+      const panel = nodes(tree).find((n) => n.props?.id === tab.props["aria-controls"]);
+      assert.equal(panel?.props.role, "tabpanel");
+      assert.equal(panel.props["aria-labelledby"], tab.props.id);
+      assert.equal(panel.props.hidden, !tab.props["aria-selected"]);
+    }
+    tabs()
+      .find((n) => n.props.children === "Текст")
+      .props.onClick();
+    tree = render(props);
+    assert.equal(editor().props.value, "Synthetic retained transcript");
+    await setImmediate();
+  } finally {
+    accepted.resolve({});
     hooks.cleanup();
   }
 });

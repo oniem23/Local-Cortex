@@ -330,3 +330,19 @@ body:global(.theme-light) .tool-history__item:hover {
 .preformatted {
   white-space: pre-wrap;
 }
+
+.textPanel:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: -2px;
+}
+@container (min-width: 800px) {
+  .textPanel:not([hidden]) {
+    display: flex;
+    flex: 1 1 140px;
+    min-height: 0;
+  }
+  .textPanel .tool-textarea {
+    max-height: none;
+    min-height: 0;
+  }
+}

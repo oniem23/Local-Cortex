@@ -48,3 +48,10 @@ export function cleanup() {
 export function strictSetup() {
   for (const effect of effects) if (effect) effect.cleanup = effect.callback();
 }
+
+let idSequence = 0;
+export function useId() {
+  const value = useRef(null);
+  if (value.current === null) value.current = `synthetic-hook-${++idSequence}`;
+  return value.current;
+}

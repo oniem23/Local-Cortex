@@ -3,11 +3,20 @@
 Публичные экспорты — `react/src/components/index.ts`:
 
 ```tsx
-import { Button, WindowShell, SidebarPanel, Select, FilePicker } from "../../components";
+import {
+  Button,
+  Tabs,
+  TabPanel,
+  WindowShell,
+  SidebarPanel,
+  Select,
+  FilePicker,
+} from "../../components";
 ```
 
 | Компонент                  | Назначение                      | Основной контракт                                                                         |
 | -------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------- |
+| `Tabs` / `TabPanel`        | Навигация и связанная панель    | Controlled items/value/onChange, label, orientation, idPrefix; panel id/labelledBy/hidden |
 | `Button`                   | Обычное действие                | Native props/ref, `type`, `variant`, `size`, `fullWidth`, `className`                     |
 | `WindowShell`              | Оболочка приложения или диалога | `title`, `titleId`, `open`, `onClose`, `onMinimize?`, `fullscreen`, `app`, `children`     |
 | `SidebarPanel`             | Боковая панель с ярлычком       | `id`, `title`, `collapsed`, `onToggle`, `search?`, `actions?`, `children`, `variant`      |
@@ -18,8 +27,8 @@ import { Button, WindowShell, SidebarPanel, Select, FilePicker } from "../../com
 Реализация каждого элемента находится в одноимённом `.tsx`, оформление —
 в соседнем `*.module.css`. Общие поля оформлены в `Fields.module.css`,
 rows/status badges/typography — в `../shared/*.module.css`, кнопки действий —
-в `Button.module.css`. Controls хранит лишь CSS aliases для ASR view tabs и semantic
-anchors (A03); обычные actions используют Button. Глобально подключены только
+в `Button.module.css`. Controls хранит лишь CSS aliases для semantic anchors; ASR view navigation
+использует Tabs (A04), обычные actions — Button. Глобально подключены только
 `styles/tokens.css` и `styles/base.css`; legacy CSS React не импортирует. Изменения компонента
 затрагивают всех его потребителей. Перед добавлением нового элемента проверьте
 эту таблицу, экспортируйте его из `index.ts` и добавьте пример/контракт здесь.
@@ -56,7 +65,7 @@ ASR/TTS используют fullscreen shell без drag, resize и перек�
   collapsed={collapsed}
   onToggle={() => setCollapsed((value) => !value)}
   search={<input aria-label="Поиск в истории" />}
-  actions={<button>Обновить</button>}
+  actions={<Button onClick={refresh}>Обновить</Button>}
 >
   {/* Список */}
 </SidebarPanel>
@@ -101,14 +110,24 @@ Checkbox — выбор элементов, обязательная обора�
 indeterminate; Switch — native input props, role=switch, внешняя или оборачивающая
 label. checked/disabled/Space сохраняют native semantics; focus-visible оформлен
 в module.css независимо от theme/checked shadow.
-Tabs также экспортирован; его внедрение и браузерная проверка относятся к A04.
+Tabs/TabPanel внедрены и проверены в settings, ASR results и Analytics (A04).
 
-Tabs: controlled `items/value/onChange`, `label`, `idPrefix`; item поддерживает
-`disabled` и `panelId`. Стрелки/Home/End активируют доступную вкладку; если
-текущий value отсутствует или disabled, первая доступная остаётся Tab-entry.
-Содержимое panel и его aria-labelledby задаёт потребитель. Direct contracts:
-`react_tabs.test.mjs`, `react_button.test.mjs`, `react_selection_controls.test.mjs`.
+Tabs: controlled `items/value/onChange`, `label`, `idPrefix`, `orientation`
+(horizontal по умолчанию, vertical для бокового списка). Item: стабильный `id`,
+ReactNode `label`, `disabled`, `panelId`. Left/Right либо Up/Down, Home/End активируют
+доступную вкладку и прокручивают только tablist. При отсутствующей/disabled выбранной
+вкладке первая доступная остаётся в Tab-порядке без смены controlled value.
 
-Select теперь владеет Select.module.css: trigger/menu/options, темы и responsive overrides. Динамические координаты portal остаются inline; feature-контейнеры пока заданы через :global.
+`TabPanel` принимает `id`, `labelledBy`, `hidden` и native div props; focusable
+role=tabpanel связывается с id вкладки. Скрытые children сохраняются смонтированными.
 
-WindowShell: fullscreen geometry принадлежит WindowShell.module.css; inline geometry удалена. Остальной каскад оболочки пока мигрирует.
+```tsx
+<Tabs label="Результаты" idPrefix="results-tab" value={view} onChange={setView}
+  items={[{ id: "text", label: "Текст", panelId: "results-text" }]} />
+<TabPanel id="results-text" labelledBy="results-tab-text" hidden={view !== "text"}>
+  {/* Содержимое панели */}
+</TabPanel>
+```
+
+Проверки `react_tabs.test.mjs`, ASR/analytics consumer tests и Chrome synthetic UI
+описаны в A04. IdPrefix должен быть уникальным; без него используется React useId.

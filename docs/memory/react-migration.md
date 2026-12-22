@@ -1,5 +1,12 @@
 # React migration: карта и границы доказательств
 
+A04 tabs, 2026-12-22: общий Tabs/TabPanel подключён к настройкам, ASR results и
+аналитике. Проверены keyboard/roving/aria-панели, сохранение ASR draft и выбора
+аналитики, desktop/mobile orientation и локальная прокрутка. A03 перепроверен:
+блокирующих пропусков в bounded review нет; feature visual overrides уточнены.
+[Контракт и границы проверок A04](react-structure-audit.md#a04--завершено-2026-12-22).
+
+
 A03 action Button, 2026-12-21: обычные actions переведены на общий Button с native
 props/ref, variant и regular/compact/icon. Submit Chat/RAG/MCP форм явный;
 отдельно проверены click/Enter/Space/disabled и отсутствие лишних запросов.
