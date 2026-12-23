@@ -124,7 +124,11 @@
         "react/src/components/Button.tsx",
         "react/src/components/Button.module.css",
         "react/src/components/Tabs.tsx",
-        "react/src/components/Tabs.module.css"
+        "react/src/components/Tabs.module.css",
+        "react/src/applicationActions.ts",
+        "react/src/ApplicationWorkspace.tsx",
+        "react/src/ApplicationWorkspace.module.css",
+        "react/src/ApplicationOverlays.tsx"
       ],
       "docs": [
         "docs/subsystems/ui.md",
@@ -178,7 +182,9 @@
         "tests/frontend/react_button.test.mjs",
         "tests/frontend/react_action_forms.test.mjs",
         "tests/frontend/react_tabs.test.mjs",
-        "tests/helpers/react_tabs_fixture.mjs"
+        "tests/helpers/react_tabs_fixture.mjs",
+        "tests/frontend/react_app_controller.test.mjs",
+        "tests/frontend/react_application_composition.test.mjs"
       ]
     },
     {

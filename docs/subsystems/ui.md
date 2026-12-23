@@ -1,5 +1,28 @@
 # Web UI
 
+## Корневая композиция (A05, 2026-12-23)
+
+App вызывает useAppController и ApplicationView; ApplicationView соединяет
+ApplicationWorkspace и ApplicationOverlays. В корневом JSX нет API, state/effects
+или предметных inline handlers. Workspace отвечает за layout chat/sidebar/dock,
+overlays — за composition settings/tools/confirmations/notifications. Они получают
+typed ComponentProps группами и передают handlers как props. Styles —
+ApplicationWorkspace.module.css. Эти app-specific композиции не UI primitives.
+
+useAppController сохраняет shell state, effects, send/query assembly, reasoning,
+model PATCH/preload и drop classification. applicationActions — stateless factory
+именованных UI commands. useChat остаётся единственным владельцем task transport,
+scoped messages/model/session state и reconnect/cancel; useAttachments — media state.
+Scope keys MessageList/VoiceRecorder/ToolsWorkspace и profile key EmbeddingOffer
+сохранены. Wait/opening tokens защищают новый draft/открытое окно от позднего ответа.
+
+Проверки actual controller/action/wait machine с synthetic boundaries дополняются
+настоящим Chrome App + synthetic HTTP/SSE: send/early cancel/stream/reconnect replay,
+profile switch/resume, late tool acceptance и scoped model update (4 комбинации темы и ширины);
+drop/dismiss (2 ширины). Реальные движки не запускались: Ollama не отвечает.
+Это выполненный структурный A05, а не утверждение о полной live engine parity.
+
+
 ## Навигация вкладок (A04, 2026-12-22)
 
 Общий `components/Tabs` с `TabPanel` используется SettingsDialog, ASR results и

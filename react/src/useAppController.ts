@@ -1,3 +1,11 @@
+import {
+  createApplicationActions,
+  type AppConfirmation,
+  type AppReasoning,
+} from "./applicationActions";
+import type { ApplicationWorkspaceProps } from "./ApplicationWorkspace";
+import type { ApplicationOverlaysProps } from "./ApplicationOverlays";
+import type { ToolPreferences } from "./features/tools/types";
 import type { DragEvent } from "react";
 import { classifyDrop } from "./features/chat/fileDrop";
 import { useEffect, useRef, useState } from "react";
@@ -39,17 +47,11 @@ export function useAppController() {
   const toolOpenRevision = useRef(0);
   const [asrFile, setAsrFile] = useState<File>();
   const [visionSource, setVisionSource] = useState<VisionRagSource>();
-  const [reasoning, setReasoning] = useState<{ id: string | number; text: string } | null>(null);
-  const [confirmation, setConfirmation] = useState<{
-    message: string;
-    action: () => Promise<void>;
-  } | null>(null);
+  const [reasoning, setReasoning] = useState<AppReasoning | null>(null);
+  const [confirmation, setConfirmation] = useState<AppConfirmation | null>(null);
   const lastSearchQuery = useRef("");
   const [searchWaiting, setSearchWaiting] = useState(false);
   const searchWait = useRef(createSearchWait(setSearchWaiting));
-  function resolveSearch(answer: boolean) {
-    searchWait.current.resolve(answer);
-  }
   const [dragging, setDragging] = useState(false);
   const activeProfile = chat.profiles.find((item) => item.id === chat.profileId);
   const images = useAttachments(activeProfile, chat.sessionId, chat.setError);
@@ -242,55 +244,208 @@ export function useAppController() {
         );
     }
   }
-  return {
+  const actions = createApplicationActions({
     chat,
+    images,
     toasts,
     compact,
-    sidebarOpen,
-    setSidebarOpen,
-    theme,
-    setTheme,
-    draft,
-    setDraft,
     knowledgeSearch,
-    setKnowledgeSearch,
-    settingsTab,
-    setSettingsTab,
-    settingsOpen,
-    setSettingsOpen,
-    modelSettingsRevision,
-    setModelSettingsRevision,
-    speechInventoryRevision,
-    setSpeechInventoryRevision,
-    visitedTools,
     tool,
-    setTool,
-    toolOpenRevision,
-    asrFile,
-    setAsrFile,
-    visionSource,
-    reasoning,
-    setReasoning,
     confirmation,
-    setConfirmation,
-    lastSearchQuery,
-    searchWaiting,
     searchWait,
-    dragging,
+    lastSearchQuery,
+    toolOpenRevision,
+    setSidebarOpen,
+    setTheme,
+    setDraft,
+    setReasoning,
+    setTool,
+    setSettingsTab,
+    setSettingsOpen,
+    setConfirmation,
     setDragging,
-    handleDrop,
-    activeProfile,
-    images,
-    canSend,
-    usageThinking,
-    reasoningText,
-    resolveSearch,
-    openTool,
+    setSpeechInventoryRevision,
+    setModelSettingsRevision,
+    setAsrFile,
     perform,
     send,
     openReasoning,
     selectModel,
-    exportMessage,
+    openTool,
+  });
+  const scopeKey = `${chat.profileId}:${chat.sessionId}`;
+  const workspace: ApplicationWorkspaceProps = {
+    scopeKey,
+    compact,
+    sidebarOpen,
+    dragging,
+    sidebar: {
+      open: sidebarOpen,
+      profiles: chat.profiles,
+      activeProfileId: chat.profileId,
+      sessions: chat.sessions,
+      activeSessionId: chat.sessionId,
+      onToggle: actions.toggleSidebar,
+      onProfileChange: chat.setProfileId,
+      onSessionSelect: actions.selectSession,
+      onNewChat: actions.newChat,
+      onRename: actions.renameSession,
+      onDelete: actions.deleteSession,
+    },
+    dock: { items: visitedTools, active: tool, onOpen: openTool },
+    header: {
+      title: chat.sessions.find((item) => item.id === chat.sessionId)?.title || "Новый чат",
+      connectionStatus: chat.healthy === null ? "Проверка…" : chat.healthy ? "Онлайн" : "Нет связи",
+      sidebarOpen,
+      theme,
+      models: chat.models,
+      selectedModel: chat.model,
+      busy: chat.busy,
+      onModelChange: actions.selectModel,
+      onRagOpen: actions.openRag,
+      contextText: chat.transcript ? "Подключён transcript/context" : undefined,
+      onClearContext: actions.clearContext,
+      onSidebarToggle: actions.toggleSidebar,
+      onThemeToggle: actions.toggleTheme,
+      onSettingsOpen: actions.openSettings,
+    },
+    thinking: {
+      profileId: chat.profileId,
+      sessionId: chat.sessionId,
+      model: chat.model,
+      models: chat.models,
+      refreshKey: modelSettingsRevision,
+      showRouterThinking: Boolean(
+        (activeProfile?.preferences?.settings as Record<string, unknown> | undefined)
+          ?.show_router_thinking_toggle,
+      ),
+      onError: chat.setError,
+    },
+    messages: {
+      messages: chat.messages,
+      attachments: chat.attachments,
+      waiting: chat.busy,
+      onReasoning: actions.openReasoning,
+      modelMissing:
+        !knowledgeSearch &&
+        (!chat.model || (!chat.models.length && chat.model !== "__local_calculator__")),
+      onOpenModels: actions.openModels,
+      onNotice: actions.notice,
+      onExport: exportMessage,
+      onRetry: actions.retry,
+      onError: chat.setError,
+    },
+    composer: {
+      draft,
+      canSend,
+      busy: chat.busy,
+      attachments: images.items,
+      knowledgeSearch,
+      onDraftChange: setDraft,
+      onSend: actions.send,
+      onCancel: actions.cancel,
+      onFiles: actions.addFiles,
+      onRemoveAttachment: images.remove,
+      onToolOpen: openTool,
+      onKnowledgeSearchChange: setKnowledgeSearch,
+    },
+    usage: {
+      profileId: chat.profileId,
+      sessionId: chat.sessionId,
+      busy: chat.busy,
+      supportsThinking: Boolean(
+        usageThinking?.values?.some((value) => value !== false && value !== "off"),
+      ),
+    },
+    voiceRecorder: {
+      compact: true,
+      model: String(
+        (activeProfile?.preferences?.chat as Record<string, unknown> | undefined)
+          ?.dictation_model || "medium",
+      ),
+      promptPreset: String(
+        (activeProfile?.preferences?.asr as Record<string, unknown> | undefined)?.prompt_preset ||
+          "auto",
+      ),
+      profileId: chat.profileId,
+      sessionId: chat.sessionId,
+      disabled: chat.busy,
+      onModelChanged: actions.refreshProfiles,
+      onError: chat.setError,
+      onTextReady: actions.appendText,
+    },
+    onBackdropClick: actions.closeSidebar,
+    onDragOver: actions.dragOver,
+    onDragLeave: actions.dragLeave,
+    onDrop: handleDrop,
   };
+  const overlays: ApplicationOverlaysProps = {
+    scopeKey,
+    settings: {
+      initialTab: settingsTab,
+      open: settingsOpen,
+      onClose: actions.closeSettings,
+      profileId: chat.profileId,
+      sessionId: chat.sessionId,
+      onProfilesChanged: actions.refreshProfiles,
+      onModelsChanged: actions.modelsChanged,
+      onModelSettingsChanged: actions.modelSettingsChanged,
+      onProfileSelect: chat.setProfileId,
+      onModelSelect: actions.selectModel,
+      selectedModel: chat.model,
+    },
+    tools: {
+      inventoryRevision: speechInventoryRevision,
+      activeTool: tool,
+      asrFile,
+      onAsrFileConsumed: actions.asrFileConsumed,
+      profileId: chat.profileId,
+      sessionId: chat.sessionId,
+      onClose: actions.closeTool,
+      onTextReady: actions.acceptToolText,
+      onSendText: canSend ? actions.sendToolText : undefined,
+      preferences: activeProfile?.preferences as ToolPreferences | undefined,
+      onPreferencesChanged: actions.refreshProfiles,
+      latestAssistantText: chat.messages.filter((message) => message.role === "assistant").at(-1)
+        ?.content,
+      onContextSaved: chat.setTranscript,
+      onContextDeleted: actions.contextDeleted,
+      visionSource,
+    },
+    confirmation: {
+      open: Boolean(confirmation),
+      message: confirmation?.message || "",
+      onClose: actions.dismissConfirmation,
+      onConfirm: actions.confirm,
+    },
+    searchConfirmation: {
+      open: searchWaiting,
+      title: "Поиск ещё выполняется",
+      message:
+        "Поиск занимает больше времени, чем задано в настройках. Продолжить ожидание? Пока окно открыто, поиск продолжает работать.",
+      confirmLabel: "Продолжить поиск",
+      onConfirm: actions.continueSearch,
+      onClose: actions.stopSearch,
+    },
+    toasts: { items: toasts.items, onDismiss: toasts.dismiss },
+    embedding:
+      chat.profileId === null
+        ? null
+        : {
+            profileId: chat.profileId,
+            enabled:
+              !chat.busy &&
+              !draft.trim() &&
+              !confirmation &&
+              !searchWaiting &&
+              !settingsOpen &&
+              !tool &&
+              !reasoning,
+            onOpen: actions.openRag,
+            onError: chat.setError,
+          },
+    reasoning: reasoning ? { text: reasoningText, onClose: actions.closeReasoning } : null,
+  };
+  return { workspace, overlays };
 }
 export type AppController = ReturnType<typeof useAppController>;

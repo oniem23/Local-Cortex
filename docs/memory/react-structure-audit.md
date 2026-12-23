@@ -11,7 +11,7 @@
 Уточнение пользователя: сначала устранить все A01–A10. Пакеты R пока не
 запускать; они остаются будущим планом, а не текущими выполненными этапами.
 Сначала A01 и связанные CSS-границы A07, затем остальные A по приоритету.
-Все ранее начатые изменения сохранены. A01–A04 завершены; A05–A10
+Все ранее начатые изменения сохранены. A01–A05 завершены; A06–A10
 остаются незавершёнными, включая ранее начатые черновики.
 
 ## A01 — завершено, 2026-12-20
@@ -106,7 +106,7 @@ button type, scoped RichText CSS и delegated handler; formatter не переп
 
 Проверки: TypeScript/Vite build, 149 React tests (actual Button native/ref
 contract и SSR реальных форм с реальным Button; API/feature helpers синтетические).
-Chrome actual App + synthetic HTTP, light/dark,1200×900/390×900:
+Chrome actual App + synthetic HTTP, light/dark, 1200×900/390×900:
 
 - Chat submit click/Enter: по одному ожидаемому POST; draft menu не отправляет чат.
 - RAG submit click/Enter/Space: по одному POST; pending disables Find, повторный
@@ -149,7 +149,7 @@ ASR panel wrappers сохраняют desktop flex editor и отдельную 
 Проверки: TypeScript/Vite build; 153 React tests. Расширены прямые контракты Tabs
 (включая vertical/disabled/foreign target/TabPanel) и ASR draft+inventory update.
 Consumer harness исполняет реальные Tabs/TabPanel с synthetic JSX; не React DOM.
-Chrome actual App + synthetic HTTP: light/dark,1200×900/390×900, settings/analytics/
+Chrome actual App + synthetic HTTP: light/dark, 1200×900/390×900, settings/analytics/
 ASR keyboard, aria links, panel focus, hidden panels и draft DOM identity,
 analytics filter/refresh preservation и смена orientation при resize без сброса view,
 ASR minimize/reopen. Отдельный браузерный
@@ -162,6 +162,52 @@ A03 повторно проверен отдельным read-only High review �
 Формы A03 повторно прошли browser click/Enter/Space/disabled в 4 комбинациях;
 отдельный mounted fixture подтвердил передачу Button ref на DOM/focus.
 A05–A10 и R-пакеты не закрыты этим результатом.
+
+## A05 — завершено, 2026-12-23
+
+`App.tsx` вызывает useAppController и ApplicationView; ApplicationView компонует
+ApplicationWorkspace и ApplicationOverlays. Эти presentation-композиции получают
+типизированные props, не обращаются к API, не владеют состоянием и не исполняют
+предметные действия во время render. Workspace — sidebar/dock/header/messages/
+composer/usage/voice; overlays — settings/tools/confirmations/toasts/embedding/reasoning.
+Стили оболочки переименованы в ApplicationWorkspace.module.css без изменения правил.
+
+Владение состоянием не продублировано:
+
+- useChat: профили/сессии/messages/model, task generation/cancel/reconnect и guards.
+- useAttachments: media upload/state/scope; примитивы и feature hooks — своё локальное UI.
+- useAppController: shell state/effects, send assembly, search wait, reasoning/API,
+  выбор модели/preload, drop classification; возвращает только workspace/overlays props.
+- applicationActions: именованные команды без собственного состояния; new/retry/
+  cancel, confirmations, tool acceptance, refresh/revisions, drag handlers. Старые
+  inline callbacks из JSX перенесены с теми же scope/wait/opening token guards.
+
+Ключи MessageList/VoiceRecorder/ToolsWorkspace по profile+session и EmbeddingOffer
+по profile сохранены. Позднее принятие отправки закрывает только исходное открытие
+инструмента; отмена старого поиска не восстанавливает query поверх нового draft.
+Закрытие окна не превращено в неявную отмену серверной задачи. Backend protocol
+и feature controller useChat не изменены. Перенос не оценивается числом строк hook:
+ApplicationView — 12 строк, workspace — 72, overlays — 35 — композиции; команды имеют явного владельца.
+
+Проверки: TypeScript/Vite build, 163 React tests. Новые 8 тестов выполняют настоящие
+useAppController/applicationActions/searchWait с synthetic service/DOM boundaries:
+new-chat reset, error, retry, wait-token cancellation races, tool opening acceptance,
+transcript-source deletion, confirm vs dismiss. Ещё 2 теста проверяют forwarding props/
+handlers/scope keys и отсутствие команд при render presentation (synthetic JSX).
+
+Chrome actual App + synthetic HTTP/SSE: light/dark, 1200×900/390×900 (4 набора).
+В каждом: cancel до delayed task acceptance, completed streamed response, deliberate
+SSE disconnect/replay без duplicated sequence, смена профиля во время генерации без
+старого текста в новом профиле, resume/cancel исходной задачи, late ASR acceptance
+не закрывает открытый TTS, minimize/dock restore, scoped model PATCH. Runtime errors
+и горизонтального overflow не найдено. Отдельно real DOM drag/drop synthetic media
+и dismiss confirmation проверены на desktop/mobile.
+
+Это проверка React и транспортных контрактов с mock worker, не LLM engine.
+Локальная Ollama на порту 11434 недоступна; настоящий engine generation/cancel/reconnect
+в этом этапе не подтверждён и не заявляется. Структурный критерий A05 выполнен;
+полная engine parity остаётся отдельной интеграционной проверкой миграции.
+A06–A10 и R-пакеты не закрыты этим результатом.
 
 ## Результат исходного аудита (до реализации)
 

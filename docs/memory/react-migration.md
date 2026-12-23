@@ -1,5 +1,13 @@
 # React migration: карта и границы доказательств
 
+A05 composition, 2026-12-23: App/ApplicationView компонуют типизированные
+ApplicationWorkspace/ApplicationOverlays; UI-команды из JSX принадлежат
+applicationActions и useAppController. useChat/attachments сохраняют единственное
+состояние задач/медиа и прежние scope guards. Проверены synthetic HTTP/SSE
+send/cancel/reconnect/profile-switch, late tool acceptance и drop; live Ollama
+недоступна, проверка движка не заявляется. [Свидетельства A05](react-structure-audit.md#a05--завершено-2026-12-23).
+
+
 A04 tabs, 2026-12-22: общий Tabs/TabPanel подключён к настройкам, ASR results и
 аналитике. Проверены keyboard/roving/aria-панели, сохранение ASR draft и выбора
 аналитики, desktop/mobile orientation и локальная прокрутка. A03 перепроверен:
@@ -687,8 +695,8 @@ retry после ошибки, отсутствие success старой опе�
 
 ## Архитектурные границы и наблюдаемые различия
 
-- React entry импортирует `frontend/css/style.css` и `react/src/styles.css`. `MessageList.tsx` использует чистый formatter `frontend/js/markdown.mjs`; `useChat.ts` и `SettingsDialog.tsx` — `frontend/js/chat_model_catalog.mjs`. Это намеренная зависимость от legacy-файлов: удалять весь `frontend/` сейчас нельзя. `frontend/js/app.js` и imperative DOM controllers React entry не загружает.
-- Основное React-состояние находится в `App.tsx`, `useChat.ts`, hooks и компонентах; Redux в текущей композиции не используется. `shared/types.ts` описывает границу данных; `shared/api.ts` выполняет fetch/JSON/FormData и передаёт `AbortSignal`.
+- После A01 React entry импортирует глобально только `react/src/styles/tokens.css` и `react/src/styles/base.css`; стили экранов и компонентов находятся в `*.module.css`. `MessageList.tsx` использует чистый formatter `frontend/js/markdown.mjs`; `useChat.ts` и `SettingsDialog.tsx` — `frontend/js/chat_model_catalog.mjs`. Это намеренная зависимость от legacy-файлов: удалять весь `frontend/` сейчас нельзя. `frontend/js/app.js` и imperative DOM controllers React entry не загружает.
+- Основное React-состояние находится в `useAppController.ts`, `useChat.ts`, feature hooks и компонентах; App только компонует интерфейс; Redux в текущей композиции не используется. `shared/types.ts` описывает границу данных; `shared/api.ts` выполняет fetch/JSON/FormData и передаёт `AbortSignal`.
 - `shared/storage.ts` сохраняет старые ключи profile/session/model/theme; sidebar использует `sidebar_open`, настройки — `localcortex_simple_settings_tab`. Это **не подтверждение переноса всех** legacy persistence keys: у `dev:frontend/js/constants.js` также есть collapsed/library/pipeline keys. Сверить каждый важный preference отдельно.
 - Admin token кешируется в `sessionStorage` под `localcortex_admin_token`; privileged helper добавляет `X-LocalCortex-Admin-Token` и после первого 403 может запросить token заново. Реальные значения токенов в документ не включать.
 - Legacy `app.js` вызывает `offerEmbeddingSetup()` при bootstrap. React `EmbeddingSetupOffer.tsx` теперь предлагает настройку при пустом composer и отсутствии других окон, сохраняет старый ключ profile/model и запускает install только после подтверждения. Панель RAG открывается после принятия запроса установки; реальный download и браузерное предложение pending.
