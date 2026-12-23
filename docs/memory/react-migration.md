@@ -1,5 +1,12 @@
 # React migration: карта и границы доказательств
 
+A06 settings ownership, 2026-12-23: завершены scoped model/pipeline hydration и
+transfer lifecycle. SettingsDialog подключает useSettingsInventory/useSettingsDrafts,
+useSettingsModelDrafts и useSettingsTransfer; selection/import UI — SettingsTransfer.
+Реальные profile/model API на временной синтетической SQLite и Chrome проверили
+save/reset/profile/model switch/autosave/reopen; transfer проверен с mock transport.
+[Границы и свидетельства A06](react-structure-audit.md#a06--завершено-2026-12-23).
+
 A05 composition, 2026-12-23: App/ApplicationView компонуют типизированные
 ApplicationWorkspace/ApplicationOverlays; UI-команды из JSX принадлежат
 applicationActions и useAppController. useChat/attachments сохраняют единственное

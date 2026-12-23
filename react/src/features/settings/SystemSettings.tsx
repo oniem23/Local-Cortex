@@ -81,12 +81,6 @@ export function SystemSettings({
           >
             {"Импорт моделей"}
           </Button>
-          <input
-            id="importModelsInput"
-            type="file"
-            accept=".localcortex-models"
-            hidden={!expanded["importModelsInput"]}
-          />
           <Button
             variant="ghost"
             id="cancelModelTransferButton"

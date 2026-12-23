@@ -11,7 +11,7 @@
 Уточнение пользователя: сначала устранить все A01–A10. Пакеты R пока не
 запускать; они остаются будущим планом, а не текущими выполненными этапами.
 Сначала A01 и связанные CSS-границы A07, затем остальные A по приоритету.
-Все ранее начатые изменения сохранены. A01–A05 завершены; A06–A10
+Все ранее начатые изменения сохранены. A01–A06 завершены; A07–A10
 остаются незавершёнными, включая ранее начатые черновики.
 
 ## A01 — завершено, 2026-12-20
@@ -208,6 +208,58 @@ SSE disconnect/replay без duplicated sequence, смена профиля во
 в этом этапе не подтверждён и не заявляется. Структурный критерий A05 выполнен;
 полная engine parity остаётся отдельной интеграционной проверкой миграции.
 A06–A10 и R-пакеты не закрыты этим результатом.
+
+## A06 — завершено, 2026-12-23
+
+Завершено разделение inventory → scoped drafts → model transfer, начатое в
+предыдущих черновиках. Состояние каталогов/профилей/голосов и revisions остаётся
+в useSettingsInventory; useSettingsDrafts сохраняет независимые profile/model/
+pipeline scopes, useProfilePreferencesSave принимает только сохранённые поля.
+
+useSettingsModelDrafts владеет загрузкой, overrides, readiness и применением
+save/reset ответов модели и ASR pipeline. Abort и проверки scope не позволяют
+позднему ответу старого профиля/модели гидратировать текущие поля. Нормализация
+значений и pipeline defaults вынесена в settingsFormValues; HTTP serialization
+остаётся в settingsModelPersistence. Thinking без override по-прежнему Off.
+
+useSettingsTransfer владеет preview/selection, созданием экспорта, import inspect/
+confirm/apply/cleanup и блокировкой повторных операций до следующего render.
+Он использует существующий useModelExportTask для observation/cancel/reopen.
+Принятый сервером export task сохраняется даже после закрытия настроек; preview
+закрывается, а повторное открытие возобновляет наблюдение. Закрытие окна не отменяет
+экспорт. Поздний inspect удаляет временный upload; ошибка применения также пытается
+очистить upload, сохраняя исходную ошибку. Успешный импорт обновляет Chat/ASR/TTS
+каталоги даже при закрытом окне и не пишет статус в другую ревизию view.
+SettingsTransfer отображает selection и единственное поле importModelsInput;
+дублирующий неработающий input SystemSettings удалён.
+
+SettingsDialog остаётся координатором UI: выбранный раздел/профиль, общие form values,
+статус и mutation lock, callbacks панелей, runtime/storage/reset actions и slots.
+Это не заявление о превращении всего host в чистую композицию: предметное состояние
+inventory, scope guards, model/pipeline persistence и transfer имеет отдельных
+владельцев; массовое переписывание других действий не включено в A06.
+
+Проверки:
+
+- TypeScript/Vite build и 172 React tests. Loading tests теперь выполняют настоящий
+  useSettingsModelDrafts, SettingsDraft и serializers вместо извлечения effects из JSX.
+  Проверены readiness/error, abort/late profile/model responses, dirty pipeline,
+  Thinking default, save/reset target и поздний reset старого профиля, reopen.
+- 6 новых transfer hook tests: selectable preview, поздний/dismissed preview,
+  duplicate export submission, early-close acceptance, import cleanup при dismiss/
+  close/error, обновление inventory после закрытия без устаревшего success.
+- Настоящий Chrome App, light/dark × 1200×900/390×900: реальные FastAPI profile/
+  model_settings routes с отдельной временной синтетической SQLite. Сохранение и
+  повторное чтение profile description, LLM и Vision; переключение двух профилей
+  и моделей; сохранность LLM/profile/Vision draft при соседнем toggle autosave;
+  видимая synthetic HTTP 503 и успешный retry; model reset; pipeline save/tab return.
+- В тех же 4 наборах transfer endpoints синтетические: выбор export IDs, закрытие
+  до acceptance, reopen/наблюдение/cancel, cleanup позднего inspect, успешный import
+  с обновлением всех трёх каталогов. JS ошибок и horizontal overflow нет.
+
+Реальные model archives, downloads и движки в этом этапе не запускались. Проверка
+transfer HTTP здесь синтетическая; profile/model persistence проверена реальными
+API handlers на изолированных данных. A07–A10 и R-пакеты не закрыты этим результатом.
 
 ## Результат исходного аудита (до реализации)
 

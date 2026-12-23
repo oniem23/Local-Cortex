@@ -1,5 +1,31 @@
 # Web UI
 
+## Владение настройками (A06, 2026-12-23)
+
+SettingsDialog координирует выбор раздела/профиля, form values, status/mutation lock,
+callbacks панелей и runtime/storage/reset actions. Предметные состояния разделены:
+
+- useSettingsInventory: профили, каталоги, голоса, downloads и request revisions.
+- useSettingsDrafts: независимые dirty/scope owners profile/model/pipeline;
+  useProfilePreferencesSave принимает только успешно сохранённые поля PATCH.
+- useSettingsModelDrafts: model/pipeline loading, overrides, readiness, scoped
+  hydrate/save/reset acceptance. settingsFormValues нормализует значения;
+  settingsModelPersistence выполняет serialization/HTTP.
+- useSettingsTransfer: preview/selection/create/import/cleanup и duplicate-operation
+  lock; SettingsTransfer — UI selection и единственный import input. Наблюдение
+  экспортной задачи и cancel/reopen принадлежат useModelExportTask.
+
+Закрытие окна не отменяет export task: поздняя acceptance сохраняет task ID,
+reopen возобновляет наблюдение. Устаревший import-inspect очищает upload; успешный
+import обновляет Chat/ASR/TTS inventory даже при закрытом view. Поздние model/
+pipeline ответы проверяют scope; статус import относится к исходной ревизии view.
+
+Chrome в четырёх комбинациях темы/ширины проверил реальные profile/model_settings
+API на временной синтетической SQLite: save/reset/switch/autosave/reopen/error retry.
+Transfer lifecycle проверен с synthetic HTTP, включая refresh трёх каталогов.
+Архивация настоящих моделей и движки этим результатом не подтверждаются.
+
+
 ## Корневая композиция (A05, 2026-12-23)
 
 App вызывает useAppController и ApplicationView; ApplicationView соединяет

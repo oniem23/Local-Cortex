@@ -6,20 +6,22 @@ import settingsPanel from "./SettingsPanel.module.css";
 import fields from "../../components/Fields.module.css";
 import settingsTabs from "./SettingsTabs.module.css";
 import styles from "./AsrSettings.module.css";
+import type { PipelineStage } from "./settingsModelPersistence";
+import { useSettingsModelDrafts } from "./useSettingsModelDrafts";
 import {
-  saveModelSettings,
-  resetModelSettings,
-  savePipelineSettings,
-  type ModelSettings,
-  type PipelineStage,
-} from "./settingsModelPersistence";
+  stages,
+  initialPipeline,
+  pipelineCatalog,
+  pipelineRecommendations,
+  profileDefaults,
+} from "./settingsFormValues";
 import { useProfilePreferencesSave } from "./useProfilePreferencesSave";
 import { useSettingsInventory, type SettingsProfile } from "./useSettingsInventory";
 import { Switch } from "../../components/Switch";
-import { WindowShell, Tabs, TabPanel, Checkbox } from "../../components";
+import { WindowShell, Tabs, TabPanel } from "../../components";
 import { readStored, writeStored } from "../../shared/storage";
-import type { TransferTask } from "./modelTransfer";
-import { useModelExportTask } from "./useModelExportTask";
+import { useSettingsTransfer } from "./useSettingsTransfer";
+import { SettingsTransfer } from "./SettingsTransfer";
 import { buildSelectableChatModels } from "../../../../frontend/js/chat_model_catalog.mjs";
 import { parseOllamaInstallInput } from "../../../../frontend/js/ollama_install.mjs";
 import { Select } from "../../components/Select";
@@ -36,12 +38,8 @@ import { TtsSettings } from "./TtsSettings";
 import { SystemSettings } from "./SystemSettings";
 import { AnalyticsSettings } from "./AnalyticsSettings";
 import { PluginSettings } from "./PluginSettings";
-import { SettingsDownloads, formatBytes } from "./SettingsDownloads";
-import {
-  expectedShutdownError,
-  waitForBackendRestart,
-  runtimeRequirements,
-} from "./runtimeMaintenance";
+import { SettingsDownloads } from "./SettingsDownloads";
+import { expectedShutdownError, waitForBackendRestart } from "./runtimeMaintenance";
 import type { ModelDownload as Download } from "./SettingsDownloads";
 import {
   asrFields,
@@ -58,17 +56,6 @@ import type { FieldValue, FieldValues, SettingsPanelProps } from "./types";
 import { useSettingsDrafts } from "./useSettingsDrafts";
 import { downloadActive, downloadKey, downloadTarget, mergeDownloads } from "./modelOperations";
 
-interface ExportModel {
-  id: string;
-  name?: string;
-  title?: string;
-  model_id?: string;
-  family?: string;
-  size?: number;
-  selectable?: boolean;
-  reason?: string;
-  size_bytes?: number;
-}
 export interface SettingsDialogProps {
   open: boolean;
   onClose(): void;
@@ -92,114 +79,6 @@ const tabs = [
   ["analytics", "Аналитика"],
   ["system", "Система"],
 ] as const;
-const stages = [
-  ["cleaner", "Очистка"],
-  ["segmenter", "Сегменты"],
-  ["speaker_resolver", "Роли"],
-  ["structurer", "Структура"],
-  ["summary", "Саммари"],
-] as const;
-const initialPipeline: Record<string, PipelineStage> = {
-  cleaner: { enabled: false, model: "qwen2.5:7b-instruct", temperature: 0, max_tokens: 6000 },
-  segmenter: { enabled: false, model: "qwen2.5:7b-instruct", temperature: 0.05, max_tokens: 6000 },
-  speaker_resolver: {
-    enabled: false,
-    model: "qwen2.5:7b-instruct",
-    temperature: 0,
-    max_tokens: 3000,
-  },
-  structurer: { enabled: true, model: "qwen3:8b", temperature: 0.05, max_tokens: 6000 },
-  summary: { enabled: true, model: "qwen3:8b", temperature: 0.05, max_tokens: 7000 },
-};
-const pipelineCatalog = [
-  "qwen2.5:7b-instruct",
-  "qwen2.5:3b-instruct",
-  "qwen3:8b",
-  "qwen3:4b",
-  "mistral-nemo:12b",
-  "qwen2.5-coder:7b",
-  "deepseek-coder:6.7b",
-];
-const pipelineRecommendations: Record<string, string> = {
-  cleaner: "Базовый качественный вариант для очистки длинных встреч; 3B — быстрый fallback.",
-  segmenter: "Разбиение transcript на смысловые сегменты; 3B — для скорости.",
-  speaker_resolver: "Сопоставление ролей и говорящих; 3B — для скорости.",
-  structurer: "Решения, задачи, риски и открытые вопросы.",
-  summary: "Основной вариант для summary.",
-};
-function effectiveValues(data: ModelSettings): Record<string, unknown> {
-  return {
-    ...data.defaults,
-    ...data.effective,
-    ...Object.fromEntries(
-      Object.entries(data.overrides || {}).filter(([, value]) => value != null),
-    ),
-  };
-}
-function modelFormValues(data: ModelSettings): FieldValues {
-  const effective = effectiveValues(data);
-  return {
-    ...Object.fromEntries(Object.keys(modelFields).map((field) => [field, defaults[field]])),
-    ollamaKeepAliveInput: defaults.ollamaKeepAliveInput,
-    ollamaKeepAliveUnitSelect: defaults.ollamaKeepAliveUnitSelect,
-    ...valuesFrom(modelFields, effective),
-    ...Object.fromEntries(
-      Object.entries(keepAliveValues(effective)).filter(([field]) =>
-        field.startsWith("ollamaKeepAlive"),
-      ),
-    ),
-    ollamaThinkSelect:
-      effective.ollama_think === true
-        ? "on"
-        : effective.ollama_think === false
-          ? "off"
-          : String(effective.ollama_think || "auto"),
-  };
-}
-const profileDefaults = Object.fromEntries(
-  Object.entries(defaults).filter(
-    ([field]) =>
-      !(field in modelFields) &&
-      !field.startsWith("ollamaKeepAlive") &&
-      field !== "asrPipelineThinkSelect",
-  ),
-);
-function pipelineValues(data: ModelSettings): Record<string, PipelineStage> {
-  return Object.fromEntries(
-    stages.map(([key]) => [
-      key,
-      {
-        ...initialPipeline[key],
-        ...(data.defaults?.pipeline as Record<string, Partial<PipelineStage>> | undefined)?.[key],
-        ...(data.effective?.pipeline as Record<string, Partial<PipelineStage>> | undefined)?.[key],
-        ...(data.overrides?.pipeline as Record<string, Partial<PipelineStage>> | undefined)?.[key],
-      },
-    ]),
-  );
-}
-function pipelineFormValues(data: ModelSettings): FieldValues {
-  // The ASR runtime defaults to Off when no pipeline override was saved.
-  const value =
-    data.overrides && data.overrides.ollama_think == null
-      ? "off"
-      : effectiveValues(data).ollama_think;
-  const raw = String(value ?? "off")
-    .trim()
-    .toLowerCase();
-  const thinking = ["on", "true", "1", "yes", "think"].includes(raw)
-    ? "on"
-    : raw === "auto"
-      ? "auto"
-      : "off";
-  return {
-    asrPipelineThinkSelect: thinking,
-    ...Object.fromEntries(
-      Object.entries(pipelineValues(data)).flatMap(([stage, fields]) =>
-        Object.entries(fields).map(([field, value]) => [`${stage}.${field}`, value]),
-      ),
-    ),
-  };
-}
 const numericFields = new Set([
   "temperatureInput",
   "maxTokensInput",
@@ -276,10 +155,6 @@ export function SettingsDialog({
       writeStored(storage, expanded[key] ? "1" : "");
   }, [expanded]);
   const [text, setText] = useState<Record<string, string>>({});
-  const [pipeline, setPipeline] = useState(initialPipeline);
-  const [modelOverrides, setModelOverrides] = useState<Record<string, unknown>>({});
-  const [loadedModelScope, setLoadedModelScope] = useState("");
-  const [loadedPipelineProfile, setLoadedPipelineProfile] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const operationRunning = useRef(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -291,11 +166,8 @@ export function SettingsDialog({
   );
   const [status, setStatus] = useState("");
   const [resetOpen, setResetOpen] = useState(false);
-  const [exportModels, setExportModels] = useState<ExportModel[] | null>(null);
-  const [exportSize, setExportSize] = useState(0);
   const runtimeController = useRef<AbortController | null>(null);
   useEffect(() => () => runtimeController.current?.abort(), []);
-  const [exportSelected, setExportSelected] = useState<string[]>([]);
   const transferView = useRef({ open, revision: 0 });
   if (transferView.current.open !== open)
     transferView.current = { open, revision: transferView.current.revision + 1 };
@@ -323,7 +195,6 @@ export function SettingsDialog({
     loadAsr,
     loadTts,
   } = useSettingsInventory(transferView, onModelsChanged);
-  const importInput = useRef<HTMLInputElement>(null);
   const id = managedProfile;
   const model = String(values.llmModelSelect || "");
   const { profileDraft, modelDraft, pipelineDraft, profileScope, modelScope, pipelineScope } =
@@ -353,31 +224,36 @@ export function SettingsDialog({
   const patch = (next: FieldValues) => setValues((current) => ({ ...current, ...next }));
   const putText = (key: string, value: string) =>
     setText((current) => ({ ...current, [key]: value }));
-  const { transferId, setTransferId, cancelExport } = useModelExportTask(open, putText);
-  const applyPipelineSettings = (data: ModelSettings, scope: string, accepted = false) => {
-    if (!pipelineDraft.matches(scope)) return;
-    const snapshot = pipelineFormValues(data);
-    if (accepted) pipelineDraft.accept(scope, Object.keys(snapshot));
-    const clean = pipelineDraft.hydrate(scope, snapshot);
-    if (clean.asrPipelineThinkSelect !== undefined)
-      patch({ asrPipelineThinkSelect: clean.asrPipelineThinkSelect });
-    setPipeline(
-      (current) =>
-        Object.fromEntries(
-          stages.map(([key]) => [
-            key,
-            {
-              ...current[key],
-              ...Object.fromEntries(
-                Object.entries(clean)
-                  .filter(([field]) => field.startsWith(`${key}.`))
-                  .map(([field, value]) => [field.slice(key.length + 1), value]),
-              ),
-            },
-          ]),
-        ) as Record<string, PipelineStage>,
-    );
-  };
+  const transfer = useSettingsTransfer({
+    open,
+    view: transferView,
+    putText,
+    refreshInventory: async () => {
+      await Promise.all([loadModels(), loadAsr(), loadTts()]);
+    },
+  });
+  const { transferId } = transfer;
+  const {
+    pipeline,
+    loadedModelScope,
+    loadedPipelineProfile,
+    saveModel,
+    resetModel,
+    savePipeline,
+    resetPipeline,
+    updatePipeline,
+  } = useSettingsModelDrafts({
+    open,
+    id,
+    model,
+    tab,
+    modelDraft,
+    modelScope,
+    pipelineDraft,
+    pipelineScope,
+    patch,
+    setStatus,
+  });
   // Inventory loading is owned by useSettingsInventory.
   const loadCache = useCallback(
     async (signal?: AbortSignal) => {
@@ -461,25 +337,6 @@ export function SettingsDialog({
     putText("asrPipelineSettingsSummary", profile.name);
   }, [open, profilesReady, profiles, id, expanded.profileNameField, profileScope, profileDraft]);
   useEffect(() => {
-    setLoadedModelScope("");
-    if (!open || !id || !model) return;
-    const controller = new AbortController();
-    void request<ModelSettings>(
-      `/model_settings?profile_id=${id}&model_name=${encodeURIComponent(model)}`,
-      { signal: controller.signal },
-    )
-      .then((data) => {
-        if (controller.signal.aborted) return;
-        setModelOverrides(data.overrides || {});
-        setLoadedModelScope(`${id}:${model}`);
-        patch(modelDraft.hydrate(modelScope, modelFormValues(data)));
-      })
-      .catch((error: unknown) => {
-        if (!controller.signal.aborted) setStatus(errorMessage(error));
-      });
-    return () => controller.abort();
-  }, [open, id, model, modelScope, modelDraft]);
-  useEffect(() => {
     if (!open || !id || tab !== "vision") return;
     const controller = new AbortController();
     void loadCache(controller.signal).catch((error: unknown) => {
@@ -487,23 +344,6 @@ export function SettingsDialog({
     });
     return () => controller.abort();
   }, [open, id, tab, loadCache]);
-  useEffect(() => {
-    setLoadedPipelineProfile(null);
-    if (!open || !id || tab !== "asr") return;
-    const controller = new AbortController();
-    void request<ModelSettings>(`/model_settings?profile_id=${id}&model_name=__asr_pipeline__`, {
-      signal: controller.signal,
-    })
-      .then((data) => {
-        if (controller.signal.aborted) return;
-        applyPipelineSettings(data, pipelineScope);
-        setLoadedPipelineProfile(id);
-      })
-      .catch((error: unknown) => {
-        if (!controller.signal.aborted) setStatus(errorMessage(error));
-      });
-    return () => controller.abort();
-  }, [open, id, tab, pipelineScope, pipelineDraft]);
   // Export observation is owned by useModelExportTask.
   const downloads = mergeDownloads(
     [
@@ -782,7 +622,7 @@ export function SettingsDialog({
         setStatus("Дождитесь завершения экспорта или отмените его.");
         return;
       }
-      importInput.current?.click();
+      transfer.chooseImport();
       return;
     }
     void run(async () => {
@@ -890,22 +730,7 @@ export function SettingsDialog({
             )
           )
             return;
-          const { saved, keepAlive: ka } = await saveModelSettings(
-            id,
-            model,
-            values,
-            modelOverrides,
-            Boolean(thinking),
-          );
-          if (modelDraft.matches(modelScope)) {
-            modelDraft.accept(modelScope, [
-              ...Object.keys(modelFields),
-              "ollamaKeepAliveInput",
-              "ollamaKeepAliveUnitSelect",
-            ]);
-            setModelOverrides(saved.overrides || {});
-            patch(modelDraft.hydrate(modelScope, modelFormValues(saved)));
-          }
+          const ka = await saveModel(values, Boolean(thinking));
           onModelSettingsChanged?.();
           const { ollama_keep_alive: _keepAlive, ...residency } = ka;
           void _keepAlive;
@@ -916,16 +741,7 @@ export function SettingsDialog({
         }
         case "resetModelSettingsButton":
           if (id && model) {
-            const reset = await resetModelSettings(id, model);
-            if (modelDraft.matches(modelScope)) {
-              modelDraft.accept(modelScope, [
-                ...Object.keys(modelFields),
-                "ollamaKeepAliveInput",
-                "ollamaKeepAliveUnitSelect",
-              ]);
-              setModelOverrides(reset.overrides || {});
-              patch(modelDraft.hydrate(modelScope, modelFormValues(reset)));
-            }
+            const reset = await resetModel();
             onModelSettingsChanged?.();
             await savePreferences({
               settings: {
@@ -945,21 +761,11 @@ export function SettingsDialog({
             });
           }
           break;
-        case "saveAsrPipelineSettingsButton": {
-          const saved = await savePipelineSettings(
-            id,
-            values.asrPipelineThinkSelect,
-            pipeline,
-            stages,
-          );
-          applyPipelineSettings(saved, pipelineScope, true);
+        case "saveAsrPipelineSettingsButton":
+          await savePipeline(values.asrPipelineThinkSelect);
           break;
-        }
         case "resetAsrPipelineSettingsButton":
-          if (id) {
-            const reset = await resetModelSettings(id, "__asr_pipeline__");
-            applyPipelineSettings(reset, pipelineScope, true);
-          }
+          if (id) await resetPipeline();
           break;
         case "saveVisionSettingsButton":
         case "resetVisionSettingsButton": {
@@ -1049,23 +855,13 @@ export function SettingsDialog({
           break;
         }
         case "cleanupModelTransferUploadsButton":
-          if (window.confirm("Удалить временные загруженные архивы моделей?"))
-            await request("/model-transfer/uploads", { method: "DELETE" });
+          await transfer.cleanupUploads();
           break;
-        case "exportModelsButton": {
-          if (transferId) throw new Error("Дождитесь завершения экспорта или отмените его.");
-          const data = await request<{ models?: ExportModel[]; total_unique_size?: number }>(
-            "/model-transfer/export-preview",
-          );
-          setExportSize(data.total_unique_size || 0);
-          setExportModels(data.models || []);
-          setExportSelected(
-            (data.models || []).filter((item) => item.selectable).map((item) => item.id),
-          );
+        case "exportModelsButton":
+          await transfer.previewExport();
           break;
-        }
         case "cancelModelTransferButton":
-          await cancelExport();
+          await transfer.cancelExport();
           break;
         default:
           throw new Error(`Действие ещё переносится: ${action}`);
@@ -1285,8 +1081,7 @@ export function SettingsDialog({
           {stages.map(([key, label]) => {
             const stage = pipeline[key] || initialPipeline[key];
             const update = (change: Partial<PipelineStage>) => {
-              Object.keys(change).forEach((field) => pipelineDraft.edit(`${key}.${field}`));
-              setPipeline((current) => ({ ...current, [key]: { ...current[key], ...change } }));
+              updatePipeline(key, change);
             };
             return (
               <article
@@ -1426,71 +1221,7 @@ export function SettingsDialog({
           {tab === "plugins" && <PluginSettings profileId={id} sessionId={sessionId} />}{" "}
           {tab === "analytics" && <AnalyticsSettings profiles={profiles} />}
         </fieldset>
-        <input
-          ref={importInput}
-          type="file"
-          accept=".localcortex-models"
-          hidden
-          onChange={(event) => {
-            const file = event.target.files?.[0];
-            event.target.value = "";
-            if (!file) return;
-            void run(async () => {
-              const revision = transferView.current.revision;
-              const currentView = () =>
-                transferView.current.open && transferView.current.revision === revision;
-              const form = new FormData();
-              form.append("bundle", file, file.name);
-              const result = await request<{
-                upload_id: string;
-                models?: unknown[];
-                runtime_requirements?: string[];
-                total_size?: number;
-              }>("/model-transfer/import-inspect", { method: "POST", body: form });
-              if (!currentView()) {
-                await request(`/model-transfer/uploads/${encodeURIComponent(result.upload_id)}`, {
-                  method: "DELETE",
-                });
-                return;
-              }
-              const requirements = runtimeRequirements(result.runtime_requirements || []);
-              const notice = requirements
-                ? ` На целевом устройстве потребуются локальные runtime: ${requirements}.`
-                : "";
-              putText(
-                "modelTransferStatus",
-                `Bundle исправен: ${result.models?.length || 0} моделей, ${formatBytes(result.total_size || 0)}.${notice}`,
-              );
-              if (
-                !window.confirm(
-                  `Импортировать ${result.models?.length || 0} моделей? Существующие отличающиеся файлы не будут заменены.${notice}`,
-                )
-              ) {
-                await request(`/model-transfer/uploads/${encodeURIComponent(result.upload_id)}`, {
-                  method: "DELETE",
-                });
-                return;
-              }
-              const applied = await request<{
-                published_files?: number;
-                skipped_files?: number;
-                runtime_requirements?: string[];
-              }>("/model-transfer/imports", {
-                method: "POST",
-                body: { upload_id: result.upload_id },
-              });
-              if (!currentView()) return;
-              const importedRequirements = runtimeRequirements(applied.runtime_requirements || []);
-              putText(
-                "modelTransferStatus",
-                `Импорт завершён: добавлено файлов ${applied.published_files || 0}, идентичных пропущено ${applied.skipped_files || 0}.${importedRequirements ? ` Проверьте локальные runtime: ${importedRequirements}.` : ""}`,
-              );
-              await refreshInventory();
-              await loadAsr();
-              await loadTts();
-            });
-          }}
-        />
+        <SettingsTransfer transfer={transfer} busy={busy} run={run} />
         {resetOpen && (
           <section
             className={[settingsCards["info-card"]].join(" ")}
@@ -1541,80 +1272,6 @@ export function SettingsDialog({
                 disabled={busy}
                 onClick={() => setResetOpen(false)}
               >
-                Отмена
-              </Button>
-            </div>
-          </section>
-        )}
-        {exportModels && (
-          <section className={[settingsCards["info-card"]].join(" ")}>
-            <h4>Экспорт моделей</h4>
-            <Checkbox
-              disabled={busy || !exportModels.some((item) => item.selectable)}
-              checked={
-                exportModels.some((item) => item.selectable) &&
-                exportSelected.length === exportModels.filter((item) => item.selectable).length
-              }
-              ref={(element) => {
-                if (element)
-                  element.indeterminate =
-                    exportSelected.length > 0 &&
-                    exportSelected.length < exportModels.filter((item) => item.selectable).length;
-              }}
-              onChange={(event) =>
-                setExportSelected(
-                  event.target.checked
-                    ? exportModels.filter((item) => item.selectable).map((item) => item.id)
-                    : [],
-                )
-              }
-              label="Выбрать все готовые модели"
-            />
-            <p className={[typography["subtle"]].join(" ")}>
-              Выбрано {exportSelected.length} из{" "}
-              {exportModels.filter((item) => item.selectable).length}
-              {exportSize ? ` · весь набор ${formatBytes(exportSize)}` : ""}
-            </p>
-            {exportModels.map((item) => (
-              <Checkbox
-                key={item.id}
-                disabled={!item.selectable || busy}
-                checked={exportSelected.includes(item.id)}
-                onChange={(event) =>
-                  setExportSelected((current) =>
-                    event.target.checked
-                      ? [...current, item.id]
-                      : current.filter((value) => value !== item.id),
-                  )
-                }
-                label={
-                  <>
-                    {item.title || item.model_id || item.name || item.id}
-                    {item.family ? ` · ${item.family}` : ""}
-                    {item.size ? ` · ${formatBytes(item.size)}` : ""}
-                    {item.reason ? ` · ${item.reason}` : ""}
-                  </>
-                }
-              />
-            ))}
-            <div data-control="button-row" className={[controls["button-row"]].join(" ")}>
-              <Button
-                variant="primary"
-                disabled={busy || Boolean(transferId) || !exportSelected.length}
-                onClick={() =>
-                  void run(async () => {
-                    const task = await request<TransferTask>("/model-transfer/exports", {
-                      method: "POST",
-                      body: { models: exportSelected },
-                    });
-                    setTransferId(task.task_id || null);
-                    setExportModels(null);
-                  })
-                }
-              >
-                Создать архив
-              </Button>
-              <Button variant="ghost" onClick={() => setExportModels(null)}>
                 Отмена
               </Button>
             </div>
