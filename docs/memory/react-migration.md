@@ -1,5 +1,11 @@
 # React migration: карта и границы доказательств
 
+A07 Select/CSS boundaries, 2026-12-23: Select больше не зависит от feature host
+selectors, плотность ASR передаётся явно через density. Исправлены indeterminate
+keyframes и CSS class composition подтверждения; runtime popup/progress inline
+сохранены. Chrome проверил изолированный Select и App consumers в четырёх
+комбинациях темы/ширины. [Свидетельства A07](react-structure-audit.md#a07--завершено-2026-12-23).
+
 A06 settings ownership, 2026-12-23: завершены scoped model/pipeline hydration и
 transfer lifecycle. SettingsDialog подключает useSettingsInventory/useSettingsDrafts,
 useSettingsModelDrafts и useSettingsTransfer; selection/import UI — SettingsTransfer.

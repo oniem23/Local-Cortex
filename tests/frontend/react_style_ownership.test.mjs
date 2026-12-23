@@ -45,6 +45,13 @@ test("CSS module exports resolve every literal component class reference", async
     for (const match of text.matchAll(/:global\(([^)]+)\)/g)) {
       assert.match(match[1].trim(), /^(?:body\.theme-light|\.theme-light|#[\w-]+)$/, file);
     }
+    const keyframes = new Set(
+      [...text.matchAll(/@keyframes\s+([\w-]+)/g)].map((match) => match[1]),
+    );
+    for (const match of text.matchAll(/animation:\s*([\w-]+)/g)) {
+      if (match[1] !== "none")
+        assert.ok(keyframes.has(match[1]), `${file}: animation ${match[1]} has no owned keyframes`);
+    }
     const result = await preprocessCSS(text, file, config);
     exports.set(file, result.modules);
   }
@@ -52,6 +59,11 @@ test("CSS module exports resolve every literal component class reference", async
     const text = readFileSync(file, "utf8");
     for (const match of text.matchAll(/import (\w+) from "([^"\n]+\.module\.css)"/g)) {
       const [, alias, relative] = match;
+      assert.doesNotMatch(
+        text,
+        new RegExp(`\\b${alias}\\[\\w+\\[`),
+        `${file}: CSS module lookup cannot use another module's hashed class as a key`,
+      );
       const module = exports.get(path.resolve(path.dirname(file), relative));
       assert.ok(module, `${file}: missing module ${relative}`);
       const references = new RegExp(
@@ -64,4 +76,11 @@ test("CSS module exports resolve every literal component class reference", async
       }
     }
   }
+});
+
+// Portals have no feature host ancestor; only document theme may cross this boundary.
+test("Select styling owns its geometry and uses only explicit density and document theme", () => {
+  const css = readFileSync(path.join(source, "components/Select.module.css"), "utf8");
+  for (const match of css.matchAll(/:global\(([^)]+)\)/g)) assert.equal(match[1], ".theme-light");
+  assert.doesNotMatch(css, /:global\(#[\w-]+|\[data-(?!active)[\w-]+/g);
 });

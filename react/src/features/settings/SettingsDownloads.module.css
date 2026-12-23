@@ -13,6 +13,7 @@
 }
 
 .download-progress__bar {
+  width: 30%;
   height: 100%;
   background: linear-gradient(90deg, #9f7cff, #8f6bff);
 }
@@ -66,6 +67,15 @@ body:global(.theme-light) .download-progress {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
+  }
+}
+
+@keyframes react-download-progress {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(220%);
   }
 }
 

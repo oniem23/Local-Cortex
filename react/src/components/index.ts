@@ -1,5 +1,6 @@
 /** Public UI library. Feature-specific screens/controllers stay outside this API. */
 export { Select } from "./Select";
+export type { SelectProps } from "./Select";
 export { FilePicker } from "./FilePicker";
 export { SidebarPanel } from "./SidebarPanel";
 export { WindowShell } from "./WindowShell";

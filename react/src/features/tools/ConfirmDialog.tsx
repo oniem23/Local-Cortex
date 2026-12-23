@@ -29,7 +29,7 @@ export function ConfirmDialog({
       <p className={studio["confirm-message"]}>{message}</p>
       <div
         data-control="button-row"
-        className={controls["button-row"] + " " + studio[controls["button-row--end"]]}
+        className={controls["button-row"] + " " + controls["button-row--end"]}
       >
         <Button data-control="button" variant="ghost" onClick={onClose}>
           Отмена

@@ -1,5 +1,25 @@
 # Web UI
 
+## Select и динамические стили (A07, 2026-12-23)
+
+Select.module.css владеет trigger/listbox/option styles; глобально использует только
+тему body, не host IDs/feature ancestors. Native props дополнены density=regular/
+compact: минимум 44px или 36px/13px; compact в контейнере уже 800px возвращается к
+44px. ASR задаёт compact явно; приоритет variant защищает высоту от Fields CSS.
+SelectProps доступен из components/index. className — явный override потребителя.
+
+Inline style остаётся для runtime popup geometry, процентов context/download и
+числа/индекса Thinking-сегментов. Статические отступы/рамки/анимации принадлежат
+modules; indeterminate download имеет собственные keyframes и reduced-motion.
+ConfirmDialog комбинирует Controls row/end classes напрямую, без повторного lookup
+hashed class в другом CSS Module.
+
+Chrome проверил isolated Select с настоящими styles/tokens без feature/base CSS и
+App consumers Chat/Settings/ASR/TTS в light/dark desktop/mobile, включая popup bounds,
+keyboard/disabled/local scroll/focus, touch density и end alignment подтверждения.
+HTTP в App-сценариях синтетический; двигатели и model downloads не запускались.
+
+
 ## Владение настройками (A06, 2026-12-23)
 
 SettingsDialog координирует выбор раздела/профиля, form values, status/mutation lock,

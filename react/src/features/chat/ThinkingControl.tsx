@@ -169,7 +169,6 @@ export function ThinkingControl({
               0,
               choices.findIndex((choice) => choice.value === mode),
             ),
-            "--thinking-has-selection": 1,
           } as CSSProperties
         }
         role="radiogroup"

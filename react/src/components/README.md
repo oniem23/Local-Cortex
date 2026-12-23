@@ -14,15 +14,15 @@ import {
 } from "../../components";
 ```
 
-| Компонент                  | Назначение                      | Основной контракт                                                                         |
-| -------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------- |
-| `Tabs` / `TabPanel`        | Навигация и связанная панель    | Controlled items/value/onChange, label, orientation, idPrefix; panel id/labelledBy/hidden |
-| `Button`                   | Обычное действие                | Native props/ref, `type`, `variant`, `size`, `fullWidth`, `className`                     |
-| `WindowShell`              | Оболочка приложения или диалога | `title`, `titleId`, `open`, `onClose`, `onMinimize?`, `fullscreen`, `app`, `children`     |
-| `SidebarPanel`             | Боковая панель с ярлычком       | `id`, `title`, `collapsed`, `onToggle`, `search?`, `actions?`, `children`, `variant`      |
-| `Select`                   | Выбор с клавиатурой и popup     | Native select props: `value`, `onChange`, `disabled`, `option` children                   |
-| `FilePicker`               | Кнопка выбора файлов            | `buttonLabel`, `accept`, `multiple`, `disabled`, `onChange`                               |
-| `ToastStack` / `useToasts` | Уведомления                     | `useToasts()` возвращает `items`, `notify`, `dismiss`; stack получает `items`/`onDismiss` |
+| Компонент                  | Назначение                      | Основной контракт                                                                           |
+| -------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------- |
+| `Tabs` / `TabPanel`        | Навигация и связанная панель    | Controlled items/value/onChange, label, orientation, idPrefix; panel id/labelledBy/hidden   |
+| `Button`                   | Обычное действие                | Native props/ref, `type`, `variant`, `size`, `fullWidth`, `className`                       |
+| `WindowShell`              | Оболочка приложения или диалога | `title`, `titleId`, `open`, `onClose`, `onMinimize?`, `fullscreen`, `app`, `children`       |
+| `SidebarPanel`             | Боковая панель с ярлычком       | `id`, `title`, `collapsed`, `onToggle`, `search?`, `actions?`, `children`, `variant`        |
+| `Select`                   | Выбор с клавиатурой и popup     | Native select props: `value`, `onChange`, `disabled`, `option` children; `density="regular" | "compact"` |
+| `FilePicker`               | Кнопка выбора файлов            | `buttonLabel`, `accept`, `multiple`, `disabled`, `onChange`                                 |
+| `ToastStack` / `useToasts` | Уведомления                     | `useToasts()` возвращает `items`, `notify`, `dismiss`; stack получает `items`/`onDismiss`   |
 
 Реализация каждого элемента находится в одноимённом `.tsx`, оформление —
 в соседнем `*.module.css`. Общие поля оформлены в `Fields.module.css`,
@@ -131,3 +131,11 @@ role=tabpanel связывается с id вкладки. Скрытые childr
 
 Проверки `react_tabs.test.mjs`, ASR/analytics consumer tests и Chrome synthetic UI
 описаны в A04. IdPrefix должен быть уникальным; без него используется React useId.
+
+Select владеет стилями trigger и portal/listbox в `Select.module.css`; нужны общие
+токены темы, feature CSS для базового отображения не требуется. Размер задаётся
+через `density`: regular — минимум 44px, compact — 36px/13px (в контейнере уже 800px
+минимум 44px для touch). ASR явно использует compact; идентификаторы host и
+`data-asr-layout` не переключают стили Select. `className` остаётся явным override
+trigger/native select. Динамические координаты popup вычисляет общий popupPosition;
+padding/border/радиусы/состояния принадлежат CSS Module.

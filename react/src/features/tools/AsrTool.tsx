@@ -620,6 +620,7 @@ export function AsrTool({
           <label className={fields["field"]}>
             <span>Модель Whisper</span>
             <Select
+              density="compact"
               className={fields["field__control"]}
               value={model}
               onChange={(event) => setModel(event.target.value)}
@@ -635,6 +636,7 @@ export function AsrTool({
           <label className={fields["field"]}>
             <span>Язык</span>
             <Select
+              density="compact"
               className={fields["field__control"]}
               value={language}
               onChange={(event) => setLanguage(event.target.value)}
@@ -702,6 +704,7 @@ export function AsrTool({
             <label className={fields["field"]}>
               <span>Подсказка языка</span>
               <Select
+                density="compact"
                 className={fields["field__control"]}
                 value={promptPreset}
                 onChange={(event) => setPromptPreset(event.target.value)}
@@ -771,6 +774,7 @@ export function AsrTool({
           <label className={fields["field"]}>
             <span>Режим анализа</span>
             <Select
+              density="compact"
               className={fields["field__control"]}
               value={analysisMode}
               disabled={busy || !profileId}
@@ -786,6 +790,7 @@ export function AsrTool({
           <label className={fields["field"]}>
             <span className={fields["field__label"]}>Язык анализа</span>
             <Select
+              density="compact"
               className={fields["field__control"]}
               value={analysisLanguage}
               disabled={busy || !profileId}

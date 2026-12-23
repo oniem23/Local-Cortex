@@ -11,7 +11,7 @@
 Уточнение пользователя: сначала устранить все A01–A10. Пакеты R пока не
 запускать; они остаются будущим планом, а не текущими выполненными этапами.
 Сначала A01 и связанные CSS-границы A07, затем остальные A по приоритету.
-Все ранее начатые изменения сохранены. A01–A06 завершены; A07–A10
+Все ранее начатые изменения сохранены. A01–A07 завершены; A08–A10
 остаются незавершёнными, включая ранее начатые черновики.
 
 ## A01 — завершено, 2026-12-20
@@ -260,6 +260,61 @@ inventory, scope guards, model/pipeline persistence и transfer имеет от�
 Реальные model archives, downloads и движки в этом этапе не запускались. Проверка
 transfer HTTP здесь синтетическая; profile/model persistence проверена реальными
 API handlers на изолированных данных. A07–A10 и R-пакеты не закрыты этим результатом.
+
+## A07 — завершено, 2026-12-23
+
+Перепроверены границы Select/CSS после A01. Select.module.css больше не зависит
+от #settingsBackdrop, data-asr-layout, keep-alive/pipeline/window/model-switch
+предков. Повторяющиеся CSS fragments объединены в собственные правила trigger,
+portal/listbox/options/caret/help. Единственный глобальный контекст — тема body;
+legacy CSS не загружается. Базовые font/box-sizing/border/geometry принадлежат
+компоненту, className остаётся явным override потребителя.
+
+SelectProps экспортирован библиотекой; density=regular (по умолчанию) задаёт минимум
+44px, density=compact — 36px/13px и минимум 44px в контейнере уже 800px. Пять Select
+в ASR используют compact явно. Проверка actual App выявила коллизию с общим Fields:
+его ancestor rule возвращал 36px на узком экране; variant selector теперь имеет
+достаточный приоритет, не зависит от порядка CSS imports и сохраняет touch height.
+Light-theme keyboard-active и disabled hover стилизуются внутри Select module.
+
+В исходниках остаются 8 inline style sites, все с runtime значениями:
+
+| Владелец | Значение |
+| --- | --- |
+| Select | рассчитанная геометрия portal |
+| Sidebar | координаты context menu |
+| ChatUsage (2) | процент context и геометрия popup |
+| VoiceModelMenu | геометрия popup модели диктовки |
+| ChatComposer | геометрия меню приложений |
+| ThinkingControl | число сегментов и индекс выбранного |
+| SettingsDownloads | процент, полученный из текущего прогресса |
+
+Константный thinking selection flag удалён: CSS уже имеет fallback 1. Начальная
+ширина неизвестного progress (30%) принадлежит CSS, не inline. Найден и исправлен
+отсутствующий module-local keyframes для indeterminate progress; reduced-motion
+отключает анимацию. Исправлена ещё одна ошибка CSS Modules: ConfirmDialog пытался
+использовать хеш класса Controls как ключ другого module, теряя end alignment.
+Теперь row комбинирует два класса Controls напрямую.
+
+Проверки: TypeScript/Vite build, 173 React tests, CSS module exports/import boundaries.
+Style ownership test дополнен запретом nested hash lookup, проверкой локальных
+keyframes и отсутствия feature host dependencies в Select.
+
+Настоящий Chrome, light/dark × 1200×900/390×900:
+
+- Изолированные Select с настоящими modules и tokens, без feature/base CSS:
+  standalone/host одинаковы, compact 36/44, portal в body, long text без overflow,
+  End прокручивает только список; disabled skip/hover, Home/Enter/Escape/Space/Tab,
+  outside click/disable, focus restore, popup над нижним trigger в viewport.
+  CSS animation действительно запущена и отключается при reduced-motion.
+- Actual App с synthetic HTTP: Chat model, Settings model/pipeline, ASR language и
+  TTS voice popup; Escape/Tab/outside закрытие, bounds, fullscreen consumers.
+  ASR фактически 36px desktop / 44px mobile. Подтверждение удаления открыто и
+  отменено без мутации; row end alignment и отсутствие undefined class проверены.
+  Во всех четырёх наборах нет JS errors и horizontal overflow.
+
+Визуально просмотрен mobile light ASR. Настоящие движки/загрузки не запускались:
+A07 касается CSS/контролов и не доказывает runtime parity. A08–A10 и R-пакеты не закрыты.
 
 ## Результат исходного аудита (до реализации)
 

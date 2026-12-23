@@ -118,6 +118,8 @@
         "react/src/styles/tokens.css",
         "react/src/styles/base.css",
         "react/src/components/Select.module.css",
+        "react/src/features/settings/SettingsDownloads.module.css",
+        "react/src/features/tools/ConfirmDialog.tsx",
         "react/src/shared/Controls.module.css",
         "react/src/shared/richText.ts",
         "react/src/shared/RichText.module.css",

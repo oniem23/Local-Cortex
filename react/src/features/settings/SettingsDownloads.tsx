@@ -101,7 +101,7 @@ export function SettingsDownloads({
                     ? downloadStyles["react-download-indeterminate"]
                     : "",
                 ].join(" ")}
-                style={{ width: progress === null ? "30%" : `${progress}%` }}
+                style={progress === null ? undefined : { width: `${progress}%` }}
               />
             </div>
             <div className={[typography["subtle"]].join(" ")}>

@@ -12,13 +12,17 @@ import { createPortal } from "react-dom";
 import { popupPosition, popupViewport, samePosition } from "../shared/popupPosition";
 
 type Option = { value: string; label: string; disabled: boolean; help: string };
+export interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
+  density?: "regular" | "compact";
+}
 /** Controlled select using the application's shared dropdown styling. */
 export function Select({
   children,
   className = "",
+  density = "regular",
   onChange,
   ...props
-}: SelectHTMLAttributes<HTMLSelectElement>) {
+}: SelectProps) {
   const native = useRef<HTMLSelectElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
@@ -49,7 +53,7 @@ export function Select({
     setOptions((previous) => (JSON.stringify(previous) === JSON.stringify(next) ? previous : next));
     setLabel(
       props["aria-label"] ||
-        select.closest("label")?.querySelector(".field__label,span")?.textContent ||
+        select.closest("label")?.querySelector("span")?.textContent ||
         "Выберите значение",
     );
     if (
@@ -154,7 +158,7 @@ export function Select({
   }
   return (
     <div
-      className={`${styles["app-select"]}${open ? ` ${styles["app-select--open"]}` : ""}`}
+      className={`${styles["app-select"]}${density === "compact" ? ` ${styles.compact}` : ""}${open ? ` ${styles["app-select--open"]}` : ""}`}
       onKeyDown={(event) => {
         if (event.key === "Escape" && open) {
           event.preventDefault();
