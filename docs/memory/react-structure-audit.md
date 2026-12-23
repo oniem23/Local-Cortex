@@ -11,7 +11,7 @@
 Уточнение пользователя: сначала устранить все A01–A10. Пакеты R пока не
 запускать; они остаются будущим планом, а не текущими выполненными этапами.
 Сначала A01 и связанные CSS-границы A07, затем остальные A по приоритету.
-Все ранее начатые изменения сохранены. A01–A07 завершены; A08–A10
+Все ранее начатые изменения сохранены. A01–A08 завершены; A09–A10
 остаются незавершёнными, включая ранее начатые черновики.
 
 ## A01 — завершено, 2026-12-20
@@ -315,6 +315,60 @@ keyframes и отсутствия feature host dependencies в Select.
 
 Визуально просмотрен mobile light ASR. Настоящие движки/загрузки не запускались:
 A07 касается CSS/контролов и не доказывает runtime parity. A08–A10 и R-пакеты не закрыты.
+
+## A08 — завершено, 2026-12-23
+
+Проверены React/legacy entrypoints и полный локальный import graph от main.tsx,
+включая re-exports и literal dynamic imports. Старый DOM bootstrap app.js и legacy
+stylesheets не входят в React graph. Разрешено повторное использование четырёх
+DOM-независимых модулей; это не оставшиеся неперенесённые экраны:
+
+| Общий модуль frontend/js | React-потребитель | Legacy-потребитель |
+| --- | --- | --- |
+| markdown.mjs | shared/richText → MessageList/RagTool; remap CSS classes | text-format.js |
+| chat_model_catalog.mjs | useChat, SettingsDialog | llm-models.js |
+| ollama_install.mjs | SettingsDialog (парсинг, не запуск shell) | events/model-library.js |
+| runtime_diagnostics.mjs | shared/diagnostics → useChat | diagnostics.js |
+
+Все четыре импортируются и выполняются в тесте без document/window и DOM
+bootstrap. Favicon frontend/assets/icons/favicon.svg — отдельный разрешённый
+asset: Vite включает его в dist. JSX/поведение живут в react/src; стили глобально
+ограничены tokens/base, остальные принадлежат CSS Modules.
+
+Решение A08: legacy сохранён явно. frontend/index.html собирает partials и запускает
+js/app.js только при открытии fallback. Его controllers/styles/assets и перечисленные
+shared helpers всё ещё имеют потребителей; удаления frontend/ или fallback нет.
+Это не решение о завершении parity или о выпуске React вместо released UI.
+
+Исправлено реальное расхождение маршрутов: /ui/react/index.html через StaticFiles
+мог отдавать старый dist в обход freshness check. Backend /ui/react, /ui/react/ и
+/ui/react/index.html теперь перенаправляют GET/HEAD на /ui/index.html (307).
+/ui/, /ui/index.html и совместимый /ui/gui_html.html используют общий guarded
+handler. Source checkout с missing/stale build отвечает 503 без тихого legacy
+fallback. Fresh dist — React; install без React sources/dist — assembled legacy;
+source-free dist — React без требования исходного manifest. /ui/legacy.html всегда
+явно собирает fallback. React asset mount остаётся раньше legacy mount. Vite dev
+URL на другом порту и /ui/react/assets/* не изменены.
+
+Проверки:
+
+- TypeScript/Vite build; 193 frontend tests (все 175 React и 18 shared-helper tests).
+  Новый AST import-graph test разрешает только четыре shared modules; отдельный
+  тест импортирует и вызывает настоящие helpers без browser globals.
+- 16 backend tests: 7 новых contracts плюс UI assembly/runtime regressions.
+  Реальные FastAPI handlers/StaticFiles и временные synthetic UI trees проверяют
+  GET/HEAD, redirect/content-length/cache, fresh/missing/stale, legacy-only/gui filename
+  fallback, dist-only, relative JS/CSS assets и приоритет mounts при конфликте путей.
+- Chrome actual UI router/static mounts + synthetic worker APIs: 8 fresh URL aliases
+  (включая /) загружают React bundle и не запрашивают legacy app.js; те же 8 aliases
+  с fault-injected freshness дают 503. Actual source freshness отдельно проверена
+  backend tests. /ui/legacy.html загружен при stale state на 1200/390: assembled DOM,
+  legacy bootstrap и 97 JS/CSS ресурсов доступны, без React bundle, JS errors и
+  failed script/stylesheet responses. Это 18 browser cases, не проверка всех legacy
+  действий или настоящих движков.
+
+Обновлены канонические архитектура/UI/README и карта; прежнее утверждение React
+README о повторном использовании общего CSS исправлено. A09–A10 и R-пакеты не закрыты.
 
 ## Результат исходного аудита (до реализации)
 

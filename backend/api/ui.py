@@ -1,4 +1,4 @@
-"""Assemble trusted UI fragments before the browser evaluates ES modules."""
+"""Serve guarded React entrypoints and assemble explicit legacy documents."""
 
 from __future__ import annotations
 
@@ -66,6 +66,11 @@ def document(request: Request) -> HTMLResponse | FileResponse:
     return response
 
 
+# Keep direct React HTML URLs behind the same freshness check as the canonical
+# entry. Assets remain on the /ui/react static mount registered after this router.
+@router.api_route("/ui/react", methods=["GET", "HEAD"], include_in_schema=False)
+@router.api_route("/ui/react/", methods=["GET", "HEAD"], include_in_schema=False)
+@router.api_route("/ui/react/index.html", methods=["GET", "HEAD"], include_in_schema=False)
 @router.api_route("/ui", methods=["GET", "HEAD"], include_in_schema=False)
 def ui_root() -> RedirectResponse:
     return RedirectResponse(url="/ui/index.html")

@@ -24,9 +24,21 @@ Production output is written to `react/dist/` and ignored by Git. After `npm run
 - `features/tools/`: RAG, OCR, ASR, TTS, voice recording and dialogs.
 - `shared/`: API, storage and data types.
 
-The existing CSS is reused. The pure Markdown formatter and chat model catalog helpers are shared with the fallback frontend; legacy DOM controllers are not loaded by the React entry.
+React globally loads only `src/styles/tokens.css` and `base.css`; screen and
+component styles use CSS Modules. The local import graph permits only four
+DOM-independent shared modules from `frontend/js`: `markdown.mjs`,
+`chat_model_catalog.mjs`, `ollama_install.mjs`, and `runtime_diagnostics.mjs`.
+Their legacy callers still use them too. React wraps Markdown output with scoped
+classes; diagnostics emit only when explicitly called. Legacy DOM controllers and
+stylesheets are not loaded by the React entry. The shared favicon is bundled by Vite.
 
-This branch contains the initial functional migration. Browser regression testing and parity verification are a separate phase. In particular, reconnect/cancel races, long running media tasks, mobile tool windows, model downloads, imports/exports and privileged MCP actions require validation before the React build replaces the released frontend.
+The backend aliases `/ui/react`, `/ui/react/` and `/ui/react/index.html` redirect to
+`/ui/index.html` so direct HTML requests cannot skip its freshness check. Hashed
+assets stay under `/ui/react/assets/`. The Vite URL on the development port is
+unchanged. Explicit legacy remains supported for comparison and older deployments;
+removing `frontend/` would break both that fallback and the shared helpers.
+
+The structural migration is tracked in `docs/memory/react-structure-audit.md`. Confirmed browser/API scenarios and remaining runtime gaps are recorded in `docs/memory/react-migration.md`; structural completion does not prove complete engine parity. In particular, reconnect/cancel races, long running media tasks, mobile tool windows, model downloads, imports/exports and privileged MCP actions require validation before the React build replaces the released frontend.
 
 ## Release distribution
 

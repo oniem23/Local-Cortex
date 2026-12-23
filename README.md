@@ -25,7 +25,7 @@ RAG поставляется без предустановленной базы 
 - whisper.cpp и faster-whisper для ASR;
 - Piper для TTS;
 - Tesseract для OCR;
-- React, TypeScript и Vite для Web UI; существующий CSS и резервный HTML/JavaScript интерфейс;
+- React, TypeScript, Vite и CSS Modules для Web UI; резервный HTML/JavaScript интерфейс;
 - параметр `--lan` обычного launcher-а для доступа из доверенной локальной сети;
 
 ## Архитектура
@@ -170,7 +170,10 @@ Launcher сравнивает хеши исходников с `react/dist/sourc
 При прямом запуске uvicorn устаревшая/отсутствующая сборка в source checkout
 возвращает явную страницу HTTP 503 с командами запуска. HTML React отдаётся
 с `Cache-Control: no-store`; резервный интерфейс доступен явно по
-`/ui/legacy.html`. Уже открытый production tab обновите после пересборки.
+`/ui/legacy.html`. Backend-адреса `/ui/react`, `/ui/react/` и
+`/ui/react/index.html` перенаправляются на `/ui/index.html` и проходят ту же проверку
+свежести. Это не меняет Vite URL на отдельном dev-порту. Уже открытый production
+tab обновите после пересборки.
 
 `npm run react:dev` остаётся командой только для Vite с отдельно запущенным
 backend; `LOCALCORTEX_API_URL` задаёт API адрес (по умолчанию порт 8000).

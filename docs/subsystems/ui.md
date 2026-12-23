@@ -1,5 +1,28 @@
 # Web UI
 
+## Entry и граница legacy (A08, 2026-12-23)
+
+Backend /ui/ и /ui/index.html, совместимый /ui/gui_html.html используют guarded
+React document handler. /ui, /ui/react, /ui/react/ и /ui/react/index.html направляют
+GET/HEAD на /ui/index.html (307), исключая прежний raw static index без проверки
+свежести. Source checkout с missing/stale build даёт 503, не legacy; fresh build
+отдаёт React. Без React sources допускается готовый dist без source manifest,
+а при отсутствии dist — assembled legacy. /ui/legacy.html всегда явный fallback.
+/ui/react/assets/* обслуживается specific mount раньше /ui; Vite dev URL не изменён.
+
+Полный React local import graph допускает frontend/js/{markdown,chat_model_catalog,
+ollama_install,runtime_diagnostics}.mjs. Их существующие legacy callers сохранены;
+это DOM-независимые helpers, не controllers. shared/richText отображает formatter
+classes в RichText.module.css, shared/diagnostics вызывает allowlisted diagnostics.
+Shared favicon Vite включает в сборку. React не импортирует legacy styles/bootstrap.
+
+Legacy frontend/index.html + partials/js/app.js/CSS/assets сохранены для fallback
+и старых deployments; удаление frontend/ сломает и fallback, и shared helpers.
+Наличие этих файлов не означает отсутствующие React-экраны. Текущие route/API
+контракты и Chrome entry/asset проверки записаны в A08 карты аудита; настоящие
+движки и все сценарии legacy этим структурным этапом не подтверждаются.
+
+
 ## Select и динамические стили (A07, 2026-12-23)
 
 Select.module.css владеет trigger/listbox/option styles; глобально использует только

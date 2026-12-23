@@ -1,5 +1,11 @@
 # React migration: карта и границы доказательств
 
+A08 entrypoints/legacy boundary, 2026-12-23: React graph использует только четыре
+общих DOM-независимых JS helpers из frontend; legacy bootstrap/CSS не загружает.
+Legacy явно сохранён с учётом потребителей. Backend direct React HTML aliases
+перенаправляются на guarded /ui/index.html, закрывая отдачу stale dist через static
+index. API/Chrome проверки entrypoints и границы — [A08](react-structure-audit.md#a08--завершено-2026-12-23).
+
 A07 Select/CSS boundaries, 2026-12-23: Select больше не зависит от feature host
 selectors, плотность ASR передаётся явно через density. Исправлены indeterminate
 keyframes и CSS class composition подтверждения; runtime popup/progress inline
