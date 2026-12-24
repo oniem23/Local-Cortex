@@ -1,5 +1,7 @@
 # Web UI
 
+R1 (2026-12-24): [реестр CSS owners/consumers и каскада](../memory/react-style-ownership.md) фиксирует глобальные tokens/base, modules и явные compatibility imports. Legacy CSS обслуживает fallback и не входит в React cascade.
+
 ## Публичная библиотека (A10, 2026-12-24)
 
 API и типы явно экспортируются components/index.ts; каталог, defaults и примеры —

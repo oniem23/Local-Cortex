@@ -1,5 +1,7 @@
 # React migration: карта и границы доказательств
 
+R1, 2026-12-24: CSS ownership из A01/A07 перепроверен; [реестр всех modules и прямых потребителей](react-style-ownership.md) закрепляет базу, каскад и legacy boundaries. Это не новый перенос всех экранов и не engine parity.
+
 A10 public UI API, 2026-12-24: полный каталог/index/types/import policy согласованы;
 добавлены TypeScript positive/negative contracts и registry/import checks.
 Select теперь передаёт настоящий React change event. A01–A10 структурно закрыты;
