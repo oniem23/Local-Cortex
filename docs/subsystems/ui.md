@@ -1,5 +1,14 @@
 # Web UI
 
+R5 (2026-12-24): Select popup остаётся portal в document.body с вычисляемой fixed
+геометрией. Keyboard scroll меняет только список; Escape/выбор возвращает фокус,
+Tab/outside сохраняет обычный переход. При disabled или исчезновении anchor меню
+закрывается. Tracked browser contracts проверяют также actual Settings popup.
+SidebarPanel tool-вариант владеет hidden/inert содержимого; main visibility/inert
+и mobile opener принадлежат Sidebar/ChatHeader. WindowShell владеет presentation/
+backdrop, а keyboard/task policy — consumer hooks. Их CSS Modules и явные shared
+imports сохранены из A01/A07, новых globals нет; тесты используют synthetic HTTP.
+
 R4 (2026-12-24): публичный Tabs/TabPanel подтверждён direct browser tests длинных
 horizontal/vertical списков, aria links/roving/disabled/removal и local scroll без
 перемещения внешнего контейнера. Actual Settings/Analytics/ASR сохраняют панели/

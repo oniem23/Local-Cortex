@@ -1,0 +1,15 @@
+.root {
+  padding: 16px;
+}
+.tool {
+  width: min(280px, 100%);
+  height: 260px;
+}
+.mainContent {
+  padding: 12px;
+}
+.content {
+  padding: 16px;
+  min-height: 0;
+  overflow: auto;
+}

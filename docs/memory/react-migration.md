@@ -1,5 +1,11 @@
 # React migration: карта и границы доказательств
 
+R5, 2026-12-24: существующие Select/SidebarPanel/WindowShell CSS Modules из A01/A07
+подтверждены 32 новыми browser cases: portal/focus/scroll/disabled/geometry,
+Settings popup и sidebar/window visibility contracts. Runtime/CSS не менялись.
+[Границы R5](react-structure-audit.md#r5--select-и-статические-стили-примитивов).
+Actual App использует synthetic HTTP; это не engine parity.
+
 R4, 2026-12-24: Tabs из A04 перепроверен tracked browser cases: local scroll,
 disabled/removal, aria/roving и сохранность панелей/draft в Settings/Analytics/ASR.
 16 новых cases, общий browser suite — 60. [Критерии R4](react-structure-audit.md#r4--tabs-как-отдельный-элемент-навигации).

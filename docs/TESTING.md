@@ -517,3 +517,17 @@ controlled value, mounted draft и отсутствие submit формы. Fixtu
 Analytics/ASR: клавиатура и aria, mobile strip scroll, выбранная панель при
 refresh/filter/orientation resize, draft DOM identity и minimize/reopen. HTTP
 synthetic, реальные ASR/LLM worker не используются. Общий browser suite — 60 cases.
+
+## Select и оболочки — R5
+
+`tests/browser/select.test.mjs` добавляет 16 cases для actual public Select и
+Settings/Analytics: portal, aria links, Escape/Tab/outside/selection focus, disabled
+updates/fieldset/optgroup, all-disabled/removal, no submit, длинный list scroll,
+viewport/anchor geometry и anchor clipping. `tests/browser/shells.test.mjs`
+добавляет 16 cases для SidebarPanel/WindowShell и main sidebar actual App:
+slots/hidden/inert/keyboard/draft, mobile opener, fullscreen bounds, backdrop и
+minimize/reopen. Выполняются обе темы × desktop/mobile через общий harness.
+Unscoped sentinels проверяют отсутствие утечки module CSS. Общий browser suite —
+92 cases. Runtime/CSS unchanged; mock только HTTP, настоящие движки не запускаются.
+WindowShell сам не реализует Escape/focus trap: ответственность consumer hooks;
+Settings Select отдельно проверяет, что Escape popup не закрывает dialog.

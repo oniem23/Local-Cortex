@@ -10,7 +10,7 @@
 
 A01–A10 завершены. Пользователь начал R-пакеты с R1 (2026-12-24).
 R0 не запускался отдельным повторным переносом: принятие primitives, потребителей
-и contracts подтверждено A01–A10. R1–R4 завершены по текущему коду; остальные R
+и contracts подтверждено A01–A10. R1–R5 завершены по текущему коду; остальные R
 пока не объявляются выполненными. Legacy сохраняется по решению A08.
 
 ## A01 — завершено, 2026-12-20
@@ -600,6 +600,31 @@ React 177/177, public types и TypeScript/Vite build проходят. Это н
 - Зависимости: R0/R1. Commit: `refactor(ui): share accessible tab navigation`.
 
 ### R5 — Select и статические стили примитивов
+
+Статус: завершено, 2026-12-24. CSS Modules уже внедрены A01/A07; повторного
+переноса и перестановки каскада нет. Select/SidebarPanel/WindowShell сохраняют
+явные imports и документную базу tokens/base, cross-module связи перечислены в
+[реестре стилей](react-style-ownership.md). Runtime source/CSS в R5 не менялись.
+
+`tests/browser/select.test.mjs`: 16 cases реальных компонентов в Chrome,
+light/dark × 1200/390. Проверены portal links, выбор один раз без form submit,
+Escape/возврат фокуса, Tab/outside без перехвата фокуса, disabled/fieldset/optgroup/
+all-disabled, удаление активной option, local list scroll, открытие вверх и bounds,
+пересчёт при scroll/resize, закрытие при уходе anchor из scroll viewport. Actual
+Settings/Analytics подтверждает portal вне dialog DOM, Escape не закрывает окно,
+выбор фильтра и focus/outside при synthetic HTTP. Геометрия остаётся вычисляемой.
+
+`tests/browser/shells.test.mjs`: 16 cases SidebarPanel/WindowShell и actual App.
+Tool search/actions/list, hidden/inert, reachable handle и draft; main edge handle
+на desktop, внешний ChatHeader opener/inert main sidebar на mobile/desktop;
+fullscreen bounds modal/app, backdrop policy, minimize/reopen retention. Unscoped
+CSS sentinels не получают module-оформление. Shell не присваивает себе keyboard
+policy/lifetime: они принадлежат consumer hooks.
+
+Полный browser suite 92/92, React tests 177/177, public types и TypeScript/Vite
+build проходят; build fingerprint соответствует текущим исходникам.
+Это не pixel-perfect всех экранов, screen-reader/real device или engine parity.
+R6 и следующие пакеты этим этапом не закрываются.
 
 - Область: Select, его popup, SidebarPanel, WindowShell и их CSS; по одному компоненту.
 - Готовность: CSS Modules изолируют оформление; глобальная база используется явно;

@@ -237,3 +237,18 @@ minimize/reopen. Это scoped browser contracts с synthetic HTTP, не гар�
 вариантов screen reader/RTL или полного runtime parity. Автоматический выбор
 нового value при удалении/disable — политика потребителя; Tabs лишь оставляет
 первую доступную вкладку в Tab-порядке, если она существует.
+
+## Popup и оболочки — R5
+
+`tests/browser/select.test.mjs` закрепляет portal/focus/disabled/list scroll и
+динамическую геометрию, включая actual Settings. Escape/выбор возвращает фокус
+trigger; Tab/outside не возвращает его принудительно. Статические стили принадлежат
+Select.module.css; position/viewport bounds вычисляются popupPosition.
+
+`tests/browser/shells.test.mjs` проверяет slot order/hidden/inert tool sidebar,
+main edge handle desktop и consumer opener/inert mobile, modal/app fullscreen и
+controlled minimize/reopen. Main visibility и keyboard/task lifetime не переносятся
+в presentation shell. SidebarPanel явно переиспользует Sidebar.module.css для main
+handle, WindowShell — SettingsPanel.module.css для modal presentation. Глобальны
+только tokens/base; unscoped sentinels не получают module-оформление. Это bounded
+browser contracts с synthetic HTTP, не полный engine/visual parity.

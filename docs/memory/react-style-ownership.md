@@ -97,3 +97,8 @@ R3 (2026-12-24): legacy `frontend/css/components/selection.css` восстано
 явная compatibility-граница: только body[data-legacy-ui] .legacy-switch, без blanket
 checkbox selector. Он импортируется legacy style.css после controls; React modules
 и export native checkbox не зависят от него.
+
+R5 (2026-12-24): Select/SidebarPanel/WindowShell imports сохранены без повторного
+переноса CSS. Tracked select/shell browser fixtures проверяют module isolation
+unscoped sentinels и вычисляемую portal geometry отдельно от статического
+оформления; две темы и 1200/390px. Explicit cross-module связи выше сохранены.
