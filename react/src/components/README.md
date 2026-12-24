@@ -222,3 +222,18 @@ Space, disabled fieldset и focus-visible проверяются реальны�
 Legacy fallback использует отдельный `frontend/css/components/selection.css`:
 только `body[data-legacy-ui] .legacy-switch`. Model export не получает этот класс,
 его checkbox остаётся нативным. React этот stylesheet не импортирует.
+
+## Навигация и потребители Tabs — R4
+
+`tests/browser/tabs.test.mjs` проверяет длинные horizontal/vertical списки, связи
+панелей, один keyboard entry, disabled/removal/all-disabled и отсутствие неявного
+изменения controlled value. Arrow/Home/End прокручивают только tablist, не внешний
+контейнер; panel draft сохраняется при переключениях и refresh. Tabs внутри формы
+не вызывают submit.
+
+`tests/browser/tab_consumers.test.mjs` проверяет реальные Settings/Analytics/ASR:
+keyboard/focus/ids, сохранение выбора при filter/refresh/resize и DOM draft при
+minimize/reopen. Это scoped browser contracts с synthetic HTTP, не гарантия всех
+вариантов screen reader/RTL или полного runtime parity. Автоматический выбор
+нового value при удалении/disable — политика потребителя; Tabs лишь оставляет
+первую доступную вкладку в Tab-порядке, если она существует.

@@ -10,7 +10,7 @@
 
 A01–A10 завершены. Пользователь начал R-пакеты с R1 (2026-12-24).
 R0 не запускался отдельным повторным переносом: принятие primitives, потребителей
-и contracts подтверждено A01–A10. R1–R3 завершены по текущему коду; остальные R
+и contracts подтверждено A01–A10. R1–R4 завершены по текущему коду; остальные R
 пока не объявляются выполненными. Legacy сохраняется по решению A08.
 
 ## A01 — завершено, 2026-12-20
@@ -573,6 +573,24 @@ R4 и последующие пакеты этим результатом не �
 - Зависимости: R1. Commit: `refactor(ui): separate checkboxes and switches`.
 
 ### R4 — Tabs как отдельный элемент навигации
+
+Статус: завершено, 2026-12-24. Общий Tabs/TabPanel внедрён A04; R4 не меняет
+работающую реализацию, а переводит оставшиеся проверки в tracked browser suite.
+Прямой fixture проверяет реальные компоненты внутри формы и внешнего scroll
+container: Arrow/Home/End, horizontal/vertical local scrolling, disabled skip,
+связи id/aria-controls/labelledBy, один roving entry, сохранность draft/DOM и refresh.
+Disable/remove выбранной вкладки не меняет controlled value неявно; первая
+доступная получает tabindex=0, Space/Enter выбирают её. All-disabled не оставляет
+keyboard entry. Никакого submit формы при навигации нет.
+
+Consumer scenarios проверяют настоящий App Settings/Analytics/ASR: keyboard/focus/
+aria, локальный mobile scroll; Analytics сохраняет выбор при refresh/filter и
+смене viewport orientation; ASR сохраняет editor DOM/draft и выбранную панель/
+стабильные ids при minimize/reopen. Подменён только HTTP, не components/styles.
+16 новых cases проходят в light/dark × 1200/390; полный browser suite 60/60,
+React 177/177, public types и TypeScript/Vite build проходят. Это не полная проверка
+всех screen readers/RTL или engine parity. R5 и следующие R не закрыты.
+
 
 - Область: Tabs, SettingsDialog, затем ASR и остальные подходящие tab-панели.
 - Готовность: Arrow/Home/End, пропуск disabled, корректные ids/aria-controls,

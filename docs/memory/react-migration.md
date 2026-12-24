@@ -1,5 +1,10 @@
 # React migration: карта и границы доказательств
 
+R4, 2026-12-24: Tabs из A04 перепроверен tracked browser cases: local scroll,
+disabled/removal, aria/roving и сохранность панелей/draft в Settings/Analytics/ASR.
+16 новых cases, общий browser suite — 60. [Критерии R4](react-structure-audit.md#r4--tabs-как-отдельный-элемент-навигации).
+Runtime реализация Tabs не менялась, HTTP synthetic; engine parity отдельно.
+
 R3, 2026-12-24: Checkbox/Switch перепроверены с export/settings consumers; исправлено
 потерянное legacy switch-оформление отдельным scoped stylesheet и semantic markers.
 Native model selection не затронут, React не загружает legacy CSS. [Критерии R3](react-structure-audit.md#r3--checkbox-и-switch).

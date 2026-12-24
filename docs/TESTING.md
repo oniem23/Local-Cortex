@@ -506,3 +506,14 @@ switch-правило не применяется. Legacy bootstrap/worker в if
 его обработчики этим тестом не подтверждаются. Backend assembly проверяется
 `tests/backend/test_ui_document.py`, включая роли/классы control markers.
 Общий browser suite — 44 cases; HTTP и файлы синтетические.
+
+## Tabs navigation — R4
+
+`tests/browser/tabs.test.mjs` добавляет 8 cases для actual public Tabs/TabPanel:
+links/roving, disabled/removal/all-disabled, horizontal/vertical local scroll,
+controlled value, mounted draft и отсутствие submit формы. Fixture содержит
+настоящий внешний scroll container, чтобы обнаруживать ошибочный scrollIntoView.
+`tests/browser/tab_consumers.test.mjs` добавляет 8 actual App cases Settings/
+Analytics/ASR: клавиатура и aria, mobile strip scroll, выбранная панель при
+refresh/filter/orientation resize, draft DOM identity и minimize/reopen. HTTP
+synthetic, реальные ASR/LLM worker не используются. Общий browser suite — 60 cases.

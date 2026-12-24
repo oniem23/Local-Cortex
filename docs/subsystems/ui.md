@@ -1,5 +1,13 @@
 # Web UI
 
+R4 (2026-12-24): публичный Tabs/TabPanel подтверждён direct browser tests длинных
+horizontal/vertical списков, aria links/roving/disabled/removal и local scroll без
+перемещения внешнего контейнера. Actual Settings/Analytics/ASR сохраняют панели/
+draft при refresh/filter/resize и minimize/reopen. Runtime реализации не менялись;
+16 новых tracked cases используют synthetic HTTP, общий suite содержит 60 cases.
+Controlled fallback selection остаётся политикой потребителя, не автоматической
+мутацией value внутри Tabs.
+
 R3 (2026-12-24): React Checkbox/Switch сохраняют отдельные native selection/boolean
 контракты. Legacy switch стилизуется только под body[data-legacy-ui] по явному
 legacy-switch/role=switch у preferences/plugins/MCP; export selection остаётся
