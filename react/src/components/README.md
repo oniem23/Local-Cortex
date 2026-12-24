@@ -197,3 +197,16 @@ A09 browser fixtures (`tests/browser/controls.test.mjs`, `application.test.mjs`)
 [TESTING](../../../docs/TESTING.md#react-browser-integration-a09).
 При добавлении публичного API обновите index, эту таблицу, примеры и связанные
 контракты; затронутые маршруты памяти ведёт `docs/memory/feature-map.json`.
+
+## Первая группа потребителей Button — R2
+
+WindowShell, FilePicker и Analytics используют Button. Loading prop не добавлен:
+потребитель задаёт `disabled={pending}`, при необходимости `aria-busy={pending}` и
+текст состояния. Для асинхронных мутаций потребитель также защищает саму операцию
+от повторного запуска; Button не владеет task/request lifecycle. Закрытие окна
+не считается submit или отменой фоновой задачи.
+
+`tests/browser/button_consumers.test.mjs` проверяет реальные оболочку/chooser и
+App Analytics: действия внутри формы не submit, keyboard/ref/focus, disabled,
+pending, размеры regular/compact/icon и одиночные refresh/reset запросы.
+Все случаи запускаются общей командой `npm run test:react:browser`.

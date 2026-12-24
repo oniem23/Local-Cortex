@@ -10,8 +10,8 @@
 
 A01–A10 завершены. Пользователь начал R-пакеты с R1 (2026-12-24).
 R0 не запускался отдельным повторным переносом: принятие primitives, потребителей
-и contracts подтверждено A01–A10. R1 сверяется с текущим кодом; остальные R пока
-не объявляются выполненными. Legacy сохраняется по решению A08.
+и contracts подтверждено A01–A10. R1 и R2 завершены по текущему коду; остальные R
+пока не объявляются выполненными. Legacy сохраняется по решению A08.
 
 ## A01 — завершено, 2026-12-20
 
@@ -515,6 +515,21 @@ safety gates. Пакеты не подразумевают одновремен�
 - Commit: `refactor(ui): define shared stylesheet boundaries`.
 
 ### R2 — Общая кнопка и явная семантика действий
+
+Статус: завершено, 2026-12-24. Общая кнопка и первая группа уже перенесены в A03,
+API закреплён A10. Повторного search/replace или изменения runtime компонентов
+не потребовалось. Необязательный loading не добавлен: pending/disabled/aria-busy
+и защита async mutation принадлежат потребителю; Button остаётся native action.
+
+Добавлены tracked tests/browser/button_consumers.test.mjs + синтетическая fixture:
+12 случаев light/dark × 1200/390 проверяют реальный WindowShell/FilePicker внутри
+формы (нет submit, разные callbacks close/minimize, chooser/change ровно один раз),
+native ref/keyboard/focus, disabled/pending, regular/compact/icon размеры и touch
+минимум; actual App Analytics refresh click/Enter/Space и reset дают по одному
+HTTP запросу. Save явно submit, repeated native activation при pending не submit.
+HTTP и файлы синтетические. Browser suite теперь 28/28; React 177/177, public types
+и TypeScript/Vite build проходят. R3 и дальнейшие R этим результатом не закрыты.
+
 
 - Область: Button и небольшая первая группа потребителей WindowShell/FilePicker/Analytics.
 - Props: variant, size, disabled, native type, aria, className/ref по потребности;

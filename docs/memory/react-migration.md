@@ -1,5 +1,10 @@
 # React migration: карта и границы доказательств
 
+R2, 2026-12-24: внедрение Button из A03/A10 перепроверено для WindowShell/FilePicker/
+Analytics. Добавлены 12 воспроизводимых browser cases; loading остаётся consumer
+pending/disabled/aria-busy. [Критерии R2](react-structure-audit.md#r2--общая-кнопка-и-явная-семантика-действий).
+Это не повторный перенос экранов и не engine parity.
+
 R1, 2026-12-24: CSS ownership из A01/A07 перепроверен; [реестр всех modules и прямых потребителей](react-style-ownership.md) закрепляет базу, каскад и legacy boundaries. Это не новый перенос всех экранов и не engine parity.
 
 A10 public UI API, 2026-12-24: полный каталог/index/types/import policy согласованы;

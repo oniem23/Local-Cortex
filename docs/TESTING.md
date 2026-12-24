@@ -483,3 +483,14 @@ props и неподдерживаемых multiple/size у popup Select. Вто�
 экспортный каталог, наличие документации и правила imports. Это проверки API,
 не замена browser suite. Native Select change event дополнительно проверен в
 настоящем браузере через currentTarget/nativeEvent/preventDefault/stopPropagation.
+
+## Button consumers — R2
+
+`tests/browser/button_consumers.test.mjs` добавляет 12 cases (3 сценария × четыре
+комбинации темы/ширины) к A09 suite. Реальные WindowShell/FilePicker внутри формы
+проверяются на отсутствие submit у действий; chooser получает синтетические файлы.
+Consumer pending использует disabled/aria-busy и mutation lock; кнопка не имитирует
+владение async task. Проверяются размеры, native ref/keyboard/focus. Actual App
+Analytics проверяет ровно один HTTP GET на refresh click/Enter/Space и reset.
+HTTP synthetic; ни браузерный микрофон, ни движки не запускаются. Всего suite
+содержит 28 случаев: `npm run test:react:browser`.

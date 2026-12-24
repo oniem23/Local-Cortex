@@ -1,5 +1,11 @@
 # Web UI
 
+R2 (2026-12-24): WindowShell/FilePicker/Analytics повторно проверены как реальные
+потребители Button в tracked browser suite (12 новых cases, всего 28). Actions
+не submit, Save submit явный, pending задаёт consumer через disabled/aria-busy и
+mutation lock. Button не управляет async task lifecycle; дополнительного loading
+prop нет. Полный контракт — components/README.md, команды — docs/TESTING.md.
+
 R1 (2026-12-24): [реестр CSS owners/consumers и каскада](../memory/react-style-ownership.md) фиксирует глобальные tokens/base, modules и явные compatibility imports. Legacy CSS обслуживает fallback и не входит в React cascade.
 
 ## Публичная библиотека (A10, 2026-12-24)
