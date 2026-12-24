@@ -1,5 +1,11 @@
 # React migration: карта и границы доказательств
 
+A09 integration coverage, 2026-12-24: `npm run test:react:browser` запускает tracked
+fixtures с настоящими React/public primitives/CSS и App; подменяется только HTTP.
+16 browser cases дополняют 175 bounded React tests. Исправлен plain-text label и
+aria-labelledby Select. [Границы A09](react-structure-audit.md#a09--завершено-2026-12-24),
+[запуск и setup](../TESTING.md#react-browser-integration-a09).
+
 A08 entrypoints/legacy boundary, 2026-12-23: React graph использует только четыре
 общих DOM-независимых JS helpers из frontend; legacy bootstrap/CSS не загружает.
 Legacy явно сохранён с учётом потребителей. Backend direct React HTML aliases

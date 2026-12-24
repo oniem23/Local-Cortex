@@ -146,12 +146,19 @@
         "docs/subsystems/ui.md",
         "docs/memory/react-migration.md",
         "docs/memory/react-structure-audit.md",
-        "react/src/components/README.md"
+        "react/src/components/README.md",
+        "docs/TESTING.md",
+        "react/README.md"
       ],
       "tests": [
         "tests/backend/test_ui_document.py",
         "tests/backend/test_ui_entry_contracts.py",
         "tests/frontend/react_entry_boundaries.test.mjs",
+        "tests/browser/harness.mjs",
+        "tests/browser/controls.test.mjs",
+        "tests/browser/application.test.mjs",
+        "tests/browser/fixtures/controls.tsx",
+        "tests/browser/fixtures/applicationApi.mjs",
         "tests/backend/test_react_chat_route_contracts.py",
         "tests/backend/test_react_tool_route_contracts.py",
         "tests/backend/test_react_model_transfer_contracts.py",

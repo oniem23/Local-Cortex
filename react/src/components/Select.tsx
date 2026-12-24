@@ -51,9 +51,17 @@ export function Select({
         help: option.dataset.help || "",
       }));
     setOptions((previous) => (JSON.stringify(previous) === JSON.stringify(next) ? previous : next));
+    const associatedLabel = select.labels?.[0] || select.closest("label");
+    const labelCopy = associatedLabel?.cloneNode(true) as HTMLElement | undefined;
+    // Native labels may be plain text or contain nested fields. Remove control
+    // contents so the selected option is never mistaken for the field's name.
+    labelCopy
+      ?.querySelectorAll("select, button, [role='listbox']")
+      .forEach((node) => node.remove());
     setLabel(
       props["aria-label"] ||
-        select.closest("label")?.querySelector("span")?.textContent ||
+        labelCopy?.querySelector("span")?.textContent?.trim() ||
+        labelCopy?.textContent?.trim() ||
         "Выберите значение",
     );
     if (
@@ -246,6 +254,7 @@ export function Select({
         className={`${styles["app-select__button"]} ${className}`}
         disabled={props.disabled || !options.some((option) => !option.disabled)}
         aria-label={label}
+        aria-labelledby={props["aria-labelledby"]}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={open ? id : undefined}
@@ -280,6 +289,7 @@ export function Select({
             className={styles["app-select__menu"]}
             id={id}
             role="listbox"
+            aria-labelledby={props["aria-labelledby"]}
             aria-label={label}
             style={position}
           >

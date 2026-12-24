@@ -1,5 +1,20 @@
 # Web UI
 
+## Integration tests (A09, 2026-12-24)
+
+`npm run test:react:browser` выполняет tracked tests/browser fixtures в настоящем
+Chromium через Playwright/Vite. Public controls и actual main.tsx импортируются без
+component/JSX/CSS подмен; HTTP synthetic, без пользовательской БД и движков.
+16 cases покрывают primitive/native contracts и потребителей Settings/ChatComposer
+в desktop/mobile light/dark. Нет браузера — команда завершается ошибкой.
+Команды и границы доказательств — docs/TESTING.md. Bounded hook/transpile unit tests
+остаются отдельным слоем; browser suite не подтверждает real generation/engine parity.
+
+Select accessible name берётся из associated label (field span или plain text) без
+контента выбранной опции; aria-labelledby передаётся trigger и portaled listbox.
+Native disabled fieldset, focus и роли проверены реальными browser controls.
+
+
 ## Entry и граница legacy (A08, 2026-12-23)
 
 Backend /ui/ и /ui/index.html, совместимый /ui/gui_html.html используют guarded

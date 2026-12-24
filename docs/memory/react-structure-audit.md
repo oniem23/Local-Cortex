@@ -11,7 +11,7 @@
 Уточнение пользователя: сначала устранить все A01–A10. Пакеты R пока не
 запускать; они остаются будущим планом, а не текущими выполненными этапами.
 Сначала A01 и связанные CSS-границы A07, затем остальные A по приоритету.
-Все ранее начатые изменения сохранены. A01–A08 завершены; A09–A10
+Все ранее начатые изменения сохранены. A01–A09 завершены; A10
 остаются незавершёнными, включая ранее начатые черновики.
 
 ## A01 — завершено, 2026-12-20
@@ -369,6 +369,48 @@ URL на другом порту и /ui/react/assets/* не изменены.
 
 Обновлены канонические архитектура/UI/README и карта; прежнее утверждение React
 README о повторном использовании общего CSS исправлено. A09–A10 и R-пакеты не закрыты.
+
+## A09 — завершено, 2026-12-24
+
+Добавлен воспроизводимый browser integration suite в tests/browser, запускаемый
+`npm run test:react:browser`. Playwright закреплён как devDependency; используется
+установленный Chrome либо явно установленный Chromium/указанный executable.
+Нет hardcoded OS paths или зависимости от ignored .temporary fixtures. Отсутствие
+браузера — ошибка, не skip. Временный Vite server и browser contexts закрываются
+после проверки; automatic browser download и изменения CI отсутствуют.
+
+В fixture controls настоящие React/ReactDOM/public components/CSS Modules. App
+fixture импортирует настоящий main.tsx и весь application graph. Подменяются только
+HTTP ответы: synthetic profiles/models/messages; неизвестные fetch/xhr блокируются
+и проверяются как ошибка. Старые bounded transpile/hook suites сохранены; новые
+тесты не заменяют component imports, JSX runtime или CSS exports строками/адаптерами.
+
+Новые проверки нашли реальный дефект: plain-text native label Select ошибочно
+получал имя выбранной опции из внутреннего span. Select теперь читает associated
+label без содержимого select/button/listbox, сохраняя field span или plain text;
+aria-labelledby передаётся trigger и portal. Fixture проверяет стабильное имя поля
+после выбора и имя listbox по внешней aria-связи.
+
+Результат: 16 browser cases = 4 сценария × 1200/390 × light/dark:
+
+- Public primitives: Button action не submit, ref.focus, required form validation,
+  Enter submit и disabled; Checkbox select-all/indeterminate/labels, Switch/disabled
+  fieldset; Select plain label/aria-labelledby/Arrow/Enter/Escape/disabled; Tabs
+  disabled skip/keyboard/focus/tabpanel и сохранение mounted draft.
+- Actual Settings: export checkbox selection и exact selected-ID POST; задержанный
+  ответ сохраняет disabled fieldset, не допускает повторной native activation.
+- Actual Settings: Tabs keyboard/focus и соседний toggle autosave не теряют profile
+  prompt draft; последующий save отправляет правильный PATCH.
+- Actual ChatComposer: click/Enter отправляют ровно по одному запросу; menu actions
+  не submit, Escape возвращает focus и сохраняет draft. Synthetic HTTP 400 намеренно
+  проверяет submit/error recovery, не выдаётся за generation/SSE.
+
+Нет uncaught JS errors и horizontal document overflow. Быстрая React suite —
+175/175; TypeScript/Vite build проходит. Команды, browser setup, границы bounded
+unit/browser/API/engine доказательств описаны в docs/TESTING.md. Предыдущие ручные
+сценарии A01–A08 остаются историческими свидетельствами, не объявляются целиком
+перенесёнными в новый suite. Движки и полный UI parity этим этапом не закрываются.
+A10 и R-пакеты не закрыты этим результатом.
 
 ## Результат исходного аудита (до реализации)
 

@@ -423,3 +423,48 @@ Live inference, чистая установка системных зависи�
 После разделения моделей тесты проверяют прежние HTTP-контракты и возможности Ollama через модули, которые ими владеют (`inventory`, `ollama_runtime`, `ollama_storage`, `downloads`). Изоляционный fixture настроек копирует только необходимые Python-исходники и каталоги моделей, без моделей и пользовательских файлов.
 
 Проверка 2026-12-12 после этого этапа: полный изолированный Python-набор — 730 тестов, 6 пропусков; JavaScript — 163 без ошибок. Первый прогон выявил отсутствие новых каталогов Python в изоляционном fixture runtime paths; fixture дополнен, полный повторный прогон прошёл. Ruff/Bandit и web quality проходят. Браузерный smoke через настоящий backend с временной БД и синтетическими fetch-ответами подтвердил сборку HTML, загрузку 20 CSS imports и переключение LLM/Vision/ASR/TTS без ошибок JavaScript. Live inference и физический перенос моделей не выполнялись.
+
+## React browser integration (A09)
+
+Из корня после `npm ci`:
+
+```sh
+npm run test:react:browser
+```
+
+Команда использует установленный Google Chrome в headless-режиме. Если Chrome
+не установлен, можно явно выбрать управляемый Chromium:
+
+```sh
+npx playwright install chromium
+BROWSER_CHANNEL=chromium npm run test:react:browser
+```
+
+Для собственного browser executable задайте `BROWSER_EXECUTABLE_PATH`. На Windows
+переменные задаются средствами используемой оболочки. Отсутствие браузера завершает
+проверку ошибкой; тесты не пропускаются автоматически. Браузер не скачивается при
+обычном запуске тестов. Playwright закреплён в devDependencies/lockfile и не входит
+в production bundle.
+
+`tests/browser/harness.mjs` поднимает временный loopback Vite server, создаёт
+изолированный browser context для каждого сценария и закрывает ресурсы после
+проверки. Четыре комбинации: 1200/390px × light/dark. Страница primitives импортирует
+настоящие React/ReactDOM, public library и CSS Modules. Application fixture монтирует
+настоящий `react/src/main.tsx`; подмены JSX runtime, компонентов и CSS exports нет.
+HTTP фиксируется synthetic fixture: пользовательская БД, модели и движки не нужны.
+Неописанные fetch/xhr в consumer tests дают 501 и проваливают проверку.
+
+Покрытие: Button submit/default/disabled/ref и native validation; Checkbox
+indeterminate/select-all, Switch и disabled fieldset; Select label/aria-labelledby,
+keyboard/disabled/portal closing; Tabs focus/disabled skip/panel/draft retention.
+App consumers проверяют export selection/pending guards/POST payload, settings
+keyboard/autosave draft preservation и ChatComposer click/Enter/menu requests.
+Отправка чата получает явную synthetic ошибку: проверяется submit/error recovery,
+а не реальная generation/SSE. В каждом case проверяются uncaught JS errors и
+horizontal document overflow.
+
+`node --test tests/frontend/react_*.test.mjs` остаётся отдельной быстрой командой.
+Её hook/transpile fixtures проверяют ограниченные функции и callbacks; они сами
+по себе не подтверждают DOM, native browser behavior или CSS cascade. Browser
+suite дополняет их, не заменяя backend API и настоящие engine проверки. Общий CI
+и отложенные secret candidates этим этапом не изменяются.

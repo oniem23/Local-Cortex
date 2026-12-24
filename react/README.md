@@ -60,3 +60,11 @@ requests reject stale/missing builds in source checkouts with HTTP 503; explicit
 legacy remains `/ui/legacy.html`. React HTML is not cached. Source fingerprints
 cover React source/public/config and shared frontend JS/CSS/assets plus package
 manifests. Use `npm run react:build` to create the fingerprint alongside assets.
+
+## Browser integration checks
+
+Run `npm run test:react:browser` after `npm ci` with installed Chrome. See
+[testing instructions](../docs/TESTING.md#react-browser-integration-a09) for managed
+Chromium or a custom executable. The tracked suite mounts actual library controls
+and the application with synthetic HTTP, alongside the bounded React unit tests.
+It does not start model engines or access user data.
