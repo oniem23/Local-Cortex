@@ -1,4 +1,4 @@
-import { StrictMode, useRef, useState } from "react";
+import { StrictMode, useRef, useState, type ChangeEvent } from "react";
 import { createRoot } from "react-dom/client";
 import { Button, Checkbox, Switch, Select, Tabs, TabPanel } from "../../../react/src/components";
 import "../../../react/src/styles/tokens.css";
@@ -13,6 +13,13 @@ function Controls() {
     [value, setValue] = useState("a"),
     [tab, setTab] = useState("first");
   const button = useRef<HTMLButtonElement>(null);
+  const [selectEvent, setSelectEvent] = useState("");
+  const handleSelect = (event: ChangeEvent<HTMLSelectElement>) => {
+    event.preventDefault();
+    event.stopPropagation();
+    setSelectEvent(`${event.nativeEvent.type}:${event.isDefaultPrevented()}`);
+    setValue(event.currentTarget.value);
+  };
   return (
     <main className={styles.root}>
       <form
@@ -36,6 +43,7 @@ function Controls() {
       </form>
       <output aria-label="Submissions">{submitted}</output>
       <output aria-label="Actions">{actions}</output>
+      <output aria-label="Select event">{selectEvent}</output>
       <Checkbox
         label="Select all"
         checked={selected.length === 2}
@@ -65,7 +73,7 @@ function Controls() {
         <Checkbox label="Dependent checkbox" defaultChecked />
         <label>
           Choice
-          <Select value={value} onChange={(event) => setValue(event.target.value)}>
+          <Select value={value} onChange={handleSelect}>
             <option value="a">Alpha</option>
             <option value="disabled" disabled>
               Disabled option
@@ -75,11 +83,7 @@ function Controls() {
         </label>
       </fieldset>
       <span id="linked-choice-label">Linked choice</span>
-      <Select
-        aria-labelledby="linked-choice-label"
-        value={value}
-        onChange={(event) => setValue(event.target.value)}
-      >
+      <Select aria-labelledby="linked-choice-label" value={value} onChange={handleSelect}>
         <option value="a">Alpha</option>
         <option value="b">Beta</option>
       </Select>

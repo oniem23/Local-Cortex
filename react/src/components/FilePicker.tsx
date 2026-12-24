@@ -28,7 +28,7 @@ export function FilePicker({ buttonLabel, onChange, disabled, ...props }: FilePi
         {buttonLabel}
       </Button>
       {selection && (
-        <span className={`${styles.selection} subtle`} title={selection} aria-live="polite">
+        <span className={styles.selection} title={selection} aria-live="polite">
           {selection}
         </span>
       )}

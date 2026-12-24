@@ -41,6 +41,10 @@ browserTest(
     await choice.press("ArrowDown");
     await choice.press("Enter");
     assert.equal(await choice.getAttribute("title"), "Beta");
+    assert.equal(
+      await page.getByLabel("Select event", { exact: true }).textContent(),
+      "change:true",
+    );
     await choice.click();
     await choice.press("Escape");
     assert.equal(await page.getByRole("listbox").count(), 0);

@@ -6,6 +6,7 @@ export { SidebarPanel } from "./SidebarPanel";
 export { WindowShell } from "./WindowShell";
 export type { WindowShellProps } from "./WindowShell";
 export { ToastStack, useToasts } from "./ToastStack";
+export type { Toast, ToastTone, ToastStackProps, ToastsController } from "./ToastStack";
 export type { SidebarPanelProps } from "./SidebarPanel";
 export type { FilePickerProps } from "./FilePicker";
 export { Button } from "./Button";

@@ -1,14 +1,14 @@
 import { Button } from "./Button";
 import styles from "./ToastStack.module.css";
 import { useCallback, useEffect, useRef, useState } from "react";
-type Tone = "info" | "success" | "warning" | "error";
-interface Toast {
+export type ToastTone = "info" | "success" | "warning" | "error";
+export interface Toast {
   id: number;
   message: string;
-  tone: Tone;
+  tone: ToastTone;
   title: string;
 }
-const titles: Record<Tone, string> = {
+const titles: Record<ToastTone, string> = {
   info: "Статус",
   success: "Готово",
   warning: "Внимание",
@@ -25,7 +25,7 @@ export function useToasts() {
     setItems((previous) => previous.filter((item) => item.id !== id));
   }, []);
   const notify = useCallback(
-    (message: string, tone: Tone = "info") => {
+    (message: string, tone: ToastTone = "info") => {
       if (!message) return;
       const key = `${tone}:${message}`,
         now = Date.now();
@@ -49,13 +49,12 @@ export function useToasts() {
   );
   return { items, notify, dismiss };
 }
-export function ToastStack({
-  items,
-  onDismiss,
-}: {
+export type ToastsController = ReturnType<typeof useToasts>;
+export interface ToastStackProps {
   items: Toast[];
   onDismiss: (id: number) => void;
-}) {
+}
+export function ToastStack({ items, onDismiss }: ToastStackProps) {
   return (
     <div className={styles["toast-stack"]} aria-live="polite" aria-atomic="false">
       {items.map((item) => (

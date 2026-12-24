@@ -15,7 +15,8 @@
     "react:format:check": "prettier --check react",
     "dev": "python3 run_localcortex.py --react-dev",
     "start": "python3 run_localcortex.py --no-reload",
-    "test:react:browser": "node --test --test-concurrency=1 tests/browser/*.test.mjs"
+    "test:react:browser": "node --test --test-concurrency=1 tests/browser/*.test.mjs",
+    "test:react:types": "tsc -p tests/types/tsconfig.ui.json"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

@@ -1,5 +1,24 @@
 # Web UI
 
+## Публичная библиотека (A10, 2026-12-24)
+
+API и типы явно экспортируются components/index.ts; каталог, defaults и примеры —
+components/README.md. Public entry рекомендуется, public leaf imports тоже
+поддерживаются. Внутренние зависимости — sibling leaves; собственный barrel и
+feature implementations не входят в библиотечную композицию. App Sidebar не
+публичный primitive. Существующие CSS Modules layout imports остаются явными.
+
+Toast/ToastTone/ToastStackProps/ToastsController доступны потребителям. Select
+single-value: multiple/size исключены из Props; choose dispatch native change
+вызывает настоящий React event, включая nativeEvent и стандартные методы.
+FilePicker не добавляет legacy global class для selection.
+
+`test:react:types` проверяет public props/refs/events и неверные варианты;
+react_library_api.test.mjs — export registry/catalogue/import rules; A09 browser
+suite — реальное событие и native consumers. A01–A10 структурно завершены;
+remaining engine/parity gaps и R-пакеты остаются отдельной очередью миграции.
+
+
 ## Integration tests (A09, 2026-12-24)
 
 `npm run test:react:browser` выполняет tracked tests/browser fixtures в настоящем

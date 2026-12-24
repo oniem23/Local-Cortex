@@ -4,7 +4,6 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  type ChangeEvent,
   type CSSProperties,
   type SelectHTMLAttributes,
 } from "react";
@@ -12,7 +11,10 @@ import { createPortal } from "react-dom";
 import { popupPosition, popupViewport, samePosition } from "../shared/popupPosition";
 
 type Option = { value: string; label: string; disabled: boolean; help: string };
-export interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
+export interface SelectProps extends Omit<
+  SelectHTMLAttributes<HTMLSelectElement>,
+  "multiple" | "size"
+> {
   density?: "regular" | "compact";
 }
 /** Controlled select using the application's shared dropdown styling. */
@@ -160,7 +162,9 @@ export function Select({
       select = native.current;
     if (!option || option.disabled || !select || select.matches(":disabled")) return;
     select.value = option.value;
-    onChange?.({ target: select, currentTarget: select } as ChangeEvent<HTMLSelectElement>);
+    // Route the native event through React instead of fabricating a partial
+    // ChangeEvent that lacks nativeEvent/preventDefault/stopPropagation.
+    select.dispatchEvent(new Event("change", { bubbles: true }));
     setOpen(false);
     trigger.current?.focus();
   }

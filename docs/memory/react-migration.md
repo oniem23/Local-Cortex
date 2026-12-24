@@ -1,5 +1,11 @@
 # React migration: карта и границы доказательств
 
+A10 public UI API, 2026-12-24: полный каталог/index/types/import policy согласованы;
+добавлены TypeScript positive/negative contracts и registry/import checks.
+Select теперь передаёт настоящий React change event. A01–A10 структурно закрыты;
+177 React tests, 16 browser cases и public types/build проходят. [Свидетельства A10](react-structure-audit.md#a10--завершено-2026-12-24).
+Это не завершение engine/parity проверки; legacy и отложенная очередь R сохранены.
+
 A09 integration coverage, 2026-12-24: `npm run test:react:browser` запускает tracked
 fixtures с настоящими React/public primitives/CSS и App; подменяется только HTTP.
 16 browser cases дополняют 175 bounded React tests. Исправлен plain-text label и

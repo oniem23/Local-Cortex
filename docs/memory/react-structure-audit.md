@@ -11,8 +11,9 @@
 Уточнение пользователя: сначала устранить все A01–A10. Пакеты R пока не
 запускать; они остаются будущим планом, а не текущими выполненными этапами.
 Сначала A01 и связанные CSS-границы A07, затем остальные A по приоритету.
-Все ранее начатые изменения сохранены. A01–A09 завершены; A10
-остаются незавершёнными, включая ранее начатые черновики.
+Все ранее начатые изменения сохранены. A01–A10 завершены на 2026-12-24.
+Это завершение структурного аудита, не всей runtime/parity проверки миграции.
+R-пакеты остаются отложенными; legacy сохраняется по решению A08.
 
 ## A01 — завершено, 2026-12-20
 
@@ -411,6 +412,45 @@ unit/browser/API/engine доказательств описаны в docs/TESTIN
 сценарии A01–A08 остаются историческими свидетельствами, не объявляются целиком
 перенесёнными в новый suite. Движки и полный UI parity этим этапом не закрываются.
 A10 и R-пакеты не закрыты этим результатом.
+
+## A10 — завершено, 2026-12-24
+
+Публичная библиотека согласована с components/index.ts и полным README-каталогом:
+Button, Checkbox, Switch, Select, FilePicker, Tabs/TabPanel, WindowShell,
+SidebarPanel, ToastStack/useToasts и связанные Props/TabItem типы. Добавлены
+публичные Toast/ToastTone/ToastStackProps/ToastsController вместо неименованного
+внешнего shape. Runtime поведение уведомлений не изменено.
+
+Правила imports закреплены без массовой перестановки потребителей: public index
+рекомендуется для обнаружения API, явный public leaf также поддерживается.
+Внутри библиотеки — sibling leaf imports, без собственного barrel. Feature
+implementations не импортируются/не экспортируются как primitives; Sidebar —
+явная app-specific композиция, не публичный элемент. Существующие прямые CSS
+Modules для layout разрешены и не выдаются за отсутствие style coupling.
+README описывает реальные defaults, refs, controlled/uncontrolled, labels,
+window/sidebar keyboard/task responsibilities и точные семантические различия.
+Неверно размеченная Markdown-таблица с union pipes исправлена.
+
+Найден и исправлен API mismatch Select: onChange был ChangeEvent по типу, но
+choose передавал ручной объект только с target/currentTarget. Выбор теперь
+порождает native bubbling change; React вызывает настоящий SyntheticEvent.
+Browser regression проверяет currentTarget/nativeEvent/preventDefault/
+stopPropagation. SelectProps исключает multiple/size: popup single-select не
+поддерживает multi/listbox semantics. У FilePicker удалён бессмысленный глобальный
+класс subtle; selection остаётся module-owned, поведение выбора не менялось.
+
+Добавлена команда `npm run test:react:types` с полноценным потребителем всех
+публичных компонентов/типов, refs/events и negative @ts-expect-error contracts.
+Новый react_library_api.test.mjs проверяет явный export registry/документацию,
+допустимые entry/leaf imports и отсутствие self-barrel/feature implementation
+imports. Ранее существующие bounded fixtures не ослаблены: Select unit adapter
+теперь моделирует границу native dispatch; настоящий event проверяется браузером.
+
+Проверки: TypeScript public API fixture, TypeScript/Vite build, 177 React tests,
+16 actual browser cases в light/dark × 1200/390. Полная UI/architecture/map/testing
+документация обновлена. Это закрывает A01–A10; live engine gaps, полный визуальный
+паритет и отложенные R-пакеты остаются в существующей карте миграции/очереди.
+Legacy не удалялся, общий CI/отложенные secret candidates не изменены.
 
 ## Результат исходного аудита (до реализации)
 

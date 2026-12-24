@@ -1,141 +1,199 @@
 # UI-библиотека Local-Cortex
 
-Публичные экспорты — `react/src/components/index.ts`:
+Каталог публичного API: [`index.ts`](index.ts). Для поиска и новых потребителей
+рекомендуется импорт из `components`; явный импорт из публичного leaf-модуля
+тоже поддерживается, когда нужны узкие зависимости (в том числе в тестах):
 
 ```tsx
-import {
-  Button,
-  Tabs,
-  TabPanel,
-  WindowShell,
-  SidebarPanel,
-  Select,
-  FilePicker,
-} from "../../components";
+import { Button, Checkbox, Select, useToasts, ToastStack } from "../../components";
+import type { ButtonProps, ToastTone } from "../../components";
+// Поддерживаемая альтернатива:
+import { Tabs, TabPanel } from "../../components/Tabs";
 ```
 
-| Компонент                  | Назначение                      | Основной контракт                                                                           |
-| -------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------- |
-| `Tabs` / `TabPanel`        | Навигация и связанная панель    | Controlled items/value/onChange, label, orientation, idPrefix; panel id/labelledBy/hidden   |
-| `Button`                   | Обычное действие                | Native props/ref, `type`, `variant`, `size`, `fullWidth`, `className`                       |
-| `WindowShell`              | Оболочка приложения или диалога | `title`, `titleId`, `open`, `onClose`, `onMinimize?`, `fullscreen`, `app`, `children`       |
-| `SidebarPanel`             | Боковая панель с ярлычком       | `id`, `title`, `collapsed`, `onToggle`, `search?`, `actions?`, `children`, `variant`        |
-| `Select`                   | Выбор с клавиатурой и popup     | Native select props: `value`, `onChange`, `disabled`, `option` children; `density="regular" | "compact"` |
-| `FilePicker`               | Кнопка выбора файлов            | `buttonLabel`, `accept`, `multiple`, `disabled`, `onChange`                                 |
-| `ToastStack` / `useToasts` | Уведомления                     | `useToasts()` возвращает `items`, `notify`, `dismiss`; stack получает `items`/`onDismiss`   |
+Внутри `components/` импортируйте соседей напрямую (`./Button`), а не через свой
+`index.ts`: это исключает циклы через barrel. `Sidebar.tsx` — композиция чата,
+не публичный примитив. Предметные панели, запросы API, профили и управление
+движками остаются в `features/`.
 
-Реализация каждого элемента находится в одноимённом `.tsx`, оформление —
-в соседнем `*.module.css`. Общие поля оформлены в `Fields.module.css`,
-rows/status badges/typography — в `../shared/*.module.css`, кнопки действий —
-в `Button.module.css`. Controls хранит лишь CSS aliases для semantic anchors; ASR view navigation
-использует Tabs (A04), обычные actions — Button. Глобально подключены только
-`styles/tokens.css` и `styles/base.css`; legacy CSS React не импортирует. Изменения компонента
-затрагивают всех его потребителей. Перед добавлением нового элемента проверьте
-эту таблицу, экспортируйте его из `index.ts` и добавьте пример/контракт здесь.
+## Каталог
 
-## Окно
+| Экспорт        | Публичные типы                          | Контракт и значения по умолчанию                                                                                                                                                                 |
+| -------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Button`       | `ButtonProps`                           | Native button props/ref; `variant`: `primary` \| `ghost` \| `danger` (default `ghost`), `size`: `regular` \| `compact` \| `icon` (default `regular`), `fullWidth=false`, `type="button"`.        |
+| `Checkbox`     | `CheckboxProps`                         | Обязательный `label: ReactNode`; native input props/ref без `type`/`size`, type фиксирован `checkbox`. `className` относится к оборачивающей label.                                              |
+| `Switch`       | `SwitchProps`                           | Native input props/ref без `type`/`role`; фиксированы `type="checkbox"`, `role="switch"`. `className` относится к input. Label задаёт вызывающий компонент.                                      |
+| `Select`       | `SelectProps`                           | Native select attributes, `option`/`optgroup` children и `onChange`; `density`: `regular` \| `compact` (default `regular`). Внешнего ref API нет.                                                |
+| `FilePicker`   | `FilePickerProps`                       | Обязательный `buttonLabel`; остальные native input attributes без `type` относятся к скрытому file input, включая `accept`, `multiple`, `disabled`, `onChange`. Внешнего input ref API нет.      |
+| `Tabs`         | `TabsProps`, `TabItem`                  | Controlled `items`, `value`, `onChange(value)`; обязательный `label`, опциональные `idPrefix`, `className`, `orientation`: `horizontal` \| `vertical` (default `horizontal`).                    |
+| `TabPanel`     | `TabPanelProps`                         | Обязательные `id`, `labelledBy`, `children`; native div attributes, включая `hidden`; role фиксирован `tabpanel`, `tabIndex=0`.                                                                  |
+| `WindowShell`  | `WindowShellProps`                      | Обязательные `title`, `titleId`, `onClose`, `children`; `open=true`, `fullscreen=false`, `app=false`; опциональные `eyebrow`, `windowKind`, `backdropId`, `className`, `panelRef`, `onMinimize`. |
+| `SidebarPanel` | `SidebarPanelProps`                     | Controlled `collapsed`/`onToggle`; обязательные `id`, `title`; `search`, `actions`, children и native HTMLElement attributes; `variant`: `main` \| `tool` (default `tool`).                      |
+| `ToastStack`   | `ToastStackProps`, `Toast`, `ToastTone` | Обязательные `items: Toast[]`, `onDismiss(id)`; polite live region и кнопки закрытия.                                                                                                            |
+| `useToasts`    | `ToastsController`                      | Возвращает `items`, `notify(message, tone?)`, `dismiss(id)`; default tone `info`.                                                                                                                |
 
-```tsx
-<WindowShell
-  title="ASR Studio"
-  titleId="asr-title"
-  open={open}
-  fullscreen
-  app
-  onClose={close}
-  onMinimize={minimize}
->
-  <div>{/* Содержимое со стилями модуля вызывающего компонента */}</div>
-</WindowShell>
-```
+`ToastTone` — `info` / `success` / `warning` / `error`. `Toast` содержит
+`id: number`, `message: string`, `tone: ToastTone`, `title: string`.
+`ToastsController` содержит `items: Toast[]`, `notify(message: string, tone?: ToastTone): void`
+и `dismiss(id: number): void`. Каждый компонентный `*Props` в таблице
+экспортируется из публичного index; `TabItem` содержит `id: string`,
+`label: ReactNode`, `disabled?: boolean`, `panelId?: string`.
 
-`WindowShell` отвечает за заголовок, полноэкранную геометрию, backdrop и кнопки.
-Он не запускает/останавливает задачи и не хранит данные приложения. Обработчики
-закрытия/сворачивания и keyboard/focus policy принадлежат вызывающему компоненту.
-`panelRef` позволяет подключить `useDialogKeyboard`. Настройки используют эту
-же оболочку с close-only actions, своим tab navigation и content panel.
-ASR/TTS используют fullscreen shell без drag, resize и переключения размера.
+## Действия и поля
 
-## Боковая панель
+`Button` передаёт native props/ref React 19, включая `disabled`, aria/data,
+`form`, `name`, `value`. Для отправки формы явно задайте `type="submit"`.
+Busy state и текст статуса задаёт потребитель. Размеры: regular минимум 44px,
+compact 32px, icon 36px square; mobile compact/icon минимум 44px.
 
 ```tsx
-<SidebarPanel
-  id="history"
-  title="История"
-  collapsed={collapsed}
-  onToggle={() => setCollapsed((value) => !value)}
-  search={<input aria-label="Поиск в истории" />}
-  actions={<Button onClick={refresh}>Обновить</Button>}
->
-  {/* Список */}
-</SidebarPanel>
-```
-
-Поиск расположен над действиями. Скрывается содержимое, ярлычок остаётся
-доступным. `variant="main"` сохраняет основной sidebar layout и выводит handle
-за пределы inert aside. Подключено к главному sidebar и истории ASR.
-
-## Границы
-
-`Sidebar.tsx` — композиция конкретного sidebar чата, а не универсальный UI
-примитив; он не экспортируется из библиотечного `index.ts`. Модельные каталоги и settings panels остаются в `features/`: у них предметная
-логика. Не переносите в UI-библиотеку API-запросы, работу с профилями и движками.
-
-Проверки контрактов: `tests/frontend/react_sidebar_panel.test.mjs`,
-`react_select_keyboard.test.mjs`, `react_dialog_keyboard.test.mjs`,
-`react_window_shell.test.mjs`.
-
-## Элементы действий и выбора
-
-`Button` экспортируется через `components/index.ts`. Props: native button props,
-`variant="primary|ghost|danger"`, `size="regular|compact|icon"`, `fullWidth`.
-Native props/ref React19, aria/data, disabled, form/name/value передаются button.
-Regular min44px, compact min32px, icon min36px square; mobile compact/icon min44px.
-Feature className может дополнять layout. Busy/текст состояния принадлежат consumer.
-По умолчанию `type="button"`; для отправки формы явно задайте `type="submit"`.
-Оформление принадлежит Button.module.css и не использует legacy button-классы.
-Внедрение обычных actions завершено в A03; tabs/menu/radio/selection controls
-не подменяются action-кнопками. Пример:
-
-```tsx
-<Button variant="primary" type="submit" disabled={saving}>Сохранить</Button>
+<Button type="submit" variant="primary" disabled={saving}>Сохранить</Button>
 <Button size="compact" onClick={reset}>Сбросить</Button>
 <Button size="icon" aria-label="Закрыть" onClick={close}>×</Button>
 ```
 
-Проверки: `react_button.test.mjs`, `react_action_forms.test.mjs`; реальные формы
-и действия также проверены Chrome с synthetic HTTP (см. A03 в аудите).
-Checkbox и Switch внедрены и проверены в браузере на synthetic services (A02):
-Checkbox — выбор элементов, обязательная оборачивающая label и native ref для
-indeterminate; Switch — native input props, role=switch, внешняя или оборачивающая
-label. checked/disabled/Space сохраняют native semantics; focus-visible оформлен
-в module.css независимо от theme/checked shadow.
-Tabs/TabPanel внедрены и проверены в settings, ASR results и Analytics (A04).
-
-Tabs: controlled `items/value/onChange`, `label`, `idPrefix`, `orientation`
-(horizontal по умолчанию, vertical для бокового списка). Item: стабильный `id`,
-ReactNode `label`, `disabled`, `panelId`. Left/Right либо Up/Down, Home/End активируют
-доступную вкладку и прокручивают только tablist. При отсутствующей/disabled выбранной
-вкладке первая доступная остаётся в Tab-порядке без смены controlled value.
-
-`TabPanel` принимает `id`, `labelledBy`, `hidden` и native div props; focusable
-role=tabpanel связывается с id вкладки. Скрытые children сохраняются смонтированными.
+`Checkbox` и `Switch` сохраняют native checked/disabled/Space и могут быть
+controlled (`checked` + `onChange`) или uncontrolled (`defaultChecked`).
+Checkbox сам оборачивает input в label; его native ref позволяет выставить
+`indeterminate`. Switch требует внешнюю label с `htmlFor`/`id`, оборачивающую
+label или доступное имя через aria. Уникальность id обеспечивает потребитель.
 
 ```tsx
-<Tabs label="Результаты" idPrefix="results-tab" value={view} onChange={setView}
-  items={[{ id: "text", label: "Текст", panelId: "results-text" }]} />
-<TabPanel id="results-text" labelledBy="results-tab-text" hidden={view !== "text"}>
-  {/* Содержимое панели */}
+<Checkbox label="Выбрать пример" checked={selected}
+  onChange={(event) => setSelected(event.currentTarget.checked)} />
+<label>
+  <Switch defaultChecked /> Показывать подсказки
+</label>
+```
+
+Select использует скрытый native select, видимый combobox trigger и portal
+listbox. Рекомендуется controlled `value` + `onChange`; native `defaultValue`
+также задаёт начальное uncontrolled значение. Передача native attributes не
+означает поддержку произвольного native режима: popup предназначен для выбора
+одного значения, не для multi-select/listbox через `multiple`/`size`.
+`onChange` получает React `ChangeEvent<HTMLSelectElement>` от native change
+события; значение читайте из `event.currentTarget.value` в обработчике.
+
+Задайте доступное имя через label, `aria-label` или `aria-labelledby`.
+Стрелки/Home/End открывают popup и перемещают активный вариант, Enter/Space
+подтверждают; поиск по префиксу пропускает disabled options. Escape закрывает
+popup и возвращает фокус trigger, Tab закрывает его с обычным переходом фокуса.
+Hidden options исключаются, disabled optgroup учитывается, `data-help` у option
+даёт дополнительную подсказку. Regular минимум 44px; compact 36px/13px,
+при ширине query-контейнера до 799px минимум 44px. `className` добавляется trigger и native select.
+
+```tsx
+<label>
+  <span>Формат примера</span>
+  <Select value={format} onChange={(event) => setFormat(event.currentTarget.value)}>
+    <option value="text">Текст</option>
+    <option value="json">JSON</option>
+  </Select>
+</label>
+<FilePicker buttonLabel="Выбрать пример" accept=".txt" multiple
+  onChange={(event) => handleFiles(Array.from(event.currentTarget.files ?? []))} />
+```
+
+FilePicker открывает chooser через Button, показывает имя выбранного файла или
+количество файлов в polite region и передаёт исходный selection change event.
+Отмена chooser и повторный выбор того же файла следуют native поведению;
+сброс input после callback не гарантируется. `className` и прочие input props
+передаются скрытому input, не видимой кнопке или оболочке.
+
+## Вкладки
+
+Tabs управляется вызывающим компонентом. Стрелки по orientation, Home/End
+активируют доступную вкладку и прокручивают только tablist. Если `value`
+отсутствует среди доступных items, первая доступная остаётся в Tab-порядке
+без изменения controlled value. `TabPanel hidden` сохраняет children смонтированными.
+
+```tsx
+<Tabs label="Результаты примера" idPrefix="example-results-tab"
+  value={view} onChange={setView}
+  items={[{ id: "text", label: "Текст", panelId: "example-results-text" }]} />
+<TabPanel id="example-results-text" labelledBy="example-results-tab-text"
+  hidden={view !== "text"}>
+  Содержимое примера
 </TabPanel>
 ```
 
-Проверки `react_tabs.test.mjs`, ASR/analytics consumer tests и Chrome synthetic UI
-описаны в A04. IdPrefix должен быть уникальным; без него используется React useId.
+`TabItem.id` должен быть стабильным и уникальным внутри списка. `idPrefix`
+должен быть уникальным в документе; без него используется React `useId`.
+Для связанных панелей удобнее задать prefix явно. `panelId` и panel `id`,
+а также `labelledBy` и `${idPrefix}-${item.id}` должны совпадать.
 
-Select владеет стилями trigger и portal/listbox в `Select.module.css`; нужны общие
-токены темы, feature CSS для базового отображения не требуется. Размер задаётся
-через `density`: regular — минимум 44px, compact — 36px/13px (в контейнере уже 800px
-минимум 44px для touch). ASR явно использует compact; идентификаторы host и
-`data-asr-layout` не переключают стили Select. `className` остаётся явным override
-trigger/native select. Динамические координаты popup вычисляет общий popupPosition;
-padding/border/радиусы/состояния принадлежат CSS Module.
+## Окна и боковые панели
+
+```tsx
+<WindowShell title="Пример" titleId="example-window-title" open={open}
+  fullscreen app onClose={close} onMinimize={minimize} panelRef={panelRef}>
+  <div>Содержимое примера</div>
+</WindowShell>
+<SidebarPanel id="example-history" title="История примеров"
+  collapsed={collapsed} onToggle={() => setCollapsed((value) => !value)}
+  search={<input aria-label="Поиск примера" />}
+  actions={<Button onClick={refresh}>Обновить</Button>}>
+  <p>Список примеров</p>
+</SidebarPanel>
+```
+
+WindowShell задаёт заголовок, backdrop, fullscreen geometry и действия.
+`open=false` скрывает оболочку, сохраняя children. При `app=false` это modal
+presentation (`aria-modal=true`), клик по самому backdrop вызывает `onClose`.
+При `app=true` backdrop не закрывает окно, `aria-modal=false`. Кнопка свернуть
+появляется только при `onMinimize`. `titleId` и опциональный `backdropId` должны
+быть уникальными в документе. Focus trapping, Escape, начальный/возвращаемый
+фокус подключает вызывающий компонент, например через `useDialogKeyboard`
+и `panelRef`. Закрытие/сворачивание само по себе не отменяет задачи; данные и
+lifecycle приложения принадлежат потребителю. Shell не реализует drag/resize.
+
+SidebarPanel не хранит collapsed state. В `variant="tool"` содержимое получает
+`hidden` и `inert`, а handle остаётся доступным; поиск расположен над actions.
+В `variant="main"` handle вынесен за aside, children выводятся напрямую;
+скрытие, inert и layout aside при collapse обеспечивает вызывающий компонент.
+`id` должен быть уникальным: handle связывается с aside через `aria-controls`.
+
+## Уведомления
+
+```tsx
+function ExampleNotice() {
+  const { items, notify, dismiss } = useToasts();
+  return (
+    <>
+      <Button onClick={() => notify("Пример сохранён", "success")}>Показать</Button>
+      <ToastStack items={items} onDismiss={dismiss} />
+    </>
+  );
+}
+```
+
+Hook показывает максимум два последних уведомления. Пустое сообщение игнорируется;
+повтор последнего сочетания tone/message подавляется на 8 секунд. Автозакрытие:
+info/success 2800ms, warning 3400ms, error 4200ms. Timers очищаются при unmount.
+ToastStack сам не управляет временем и состоянием: его можно использовать с
+собственными `Toast[]` и dismiss handler. Заголовки hook выбирает по tone.
+
+## Стили и проверки
+
+Оформление принадлежит соседним CSS Modules. Общие поля находятся в
+`Fields.module.css`, rows/status/typography — в `../shared/*.module.css`.
+Разрешены явные CSS Module imports для layout (включая существующие
+Fields/WindowShell modules); используйте module mappings вместо глобальных
+class strings. `className` дополняет обозначенный выше элемент, не заменяя
+семантику примитива. Глобально подключаются `styles/tokens.css` и `styles/base.css`,
+legacy CSS не импортируется. Popup coordinates — вычисляемые inline styles.
+Не добавляйте несуществующие универсальные `size` или ref props.
+
+Bounded contracts: `tests/frontend/react_button.test.mjs`,
+`react_selection_controls.test.mjs`, `react_tabs.test.mjs`,
+`react_select_keyboard.test.mjs`, `react_sidebar_panel.test.mjs`,
+`react_window_shell.test.mjs`, `react_dialog_keyboard.test.mjs`.
+Они проверяют отдельные контракты с ограниченными harness/mocks.
+A09 browser fixtures (`tests/browser/controls.test.mjs`, `application.test.mjs`)
+используют настоящие React primitives/CSS и App с synthetic HTTP:
+`npm run test:react:browser`. Это выбранные integration сценарии, а не
+подтверждение всех комбинаций props, live engines или полной доступности UI.
+Границы и запуск: [A09](../../../docs/memory/react-structure-audit.md#a09--завершено-2026-12-24),
+[TESTING](../../../docs/TESTING.md#react-browser-integration-a09).
+При добавлении публичного API обновите index, эту таблицу, примеры и связанные
+контракты; затронутые маршруты памяти ведёт `docs/memory/feature-map.json`.

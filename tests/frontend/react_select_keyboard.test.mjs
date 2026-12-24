@@ -60,11 +60,21 @@ function scenario(disabled = false) {
     focus() {},
   };
   let value;
+  let nativeChange;
+  select.dispatchEvent = (event) => {
+    assert.equal(event.type, "change");
+    assert.equal(event.bubbles, true);
+    nativeChange({ target: select, currentTarget: select });
+    return true;
+  };
   function render() {
     hooks.begin();
     const tree = Select({ value: "missing", onChange: (e) => (value = e.target.value) });
     for (const n of nodes(tree)) {
-      if (n.type === "select") n.props.ref.current = select;
+      if (n.type === "select") {
+        n.props.ref.current = select;
+        nativeChange = n.props.onChange;
+      }
       if (n.type === "button" && n.props["aria-haspopup"]) n.props.ref.current = trigger;
     }
     hooks.flush();

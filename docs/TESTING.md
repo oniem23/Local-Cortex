@@ -468,3 +468,18 @@ horizontal document overflow.
 по себе не подтверждают DOM, native browser behavior или CSS cascade. Browser
 suite дополняет их, не заменяя backend API и настоящие engine проверки. Общий CI
 и отложенные secret candidates этим этапом не изменяются.
+
+## Публичный UI API и TypeScript (A10)
+
+```sh
+npm run test:react:types
+node --test tests/frontend/react_library_api.test.mjs
+```
+
+Первая команда компилирует `tests/types/ui-api.tsx` против настоящего публичного
+`components/index.ts`: валидные props/ref/event types должны компилироваться,
+`@ts-expect-error` фиксирует отклонение неверных variants, отсутствующих обязательных
+props и неподдерживаемых multiple/size у popup Select. Вторая проверяет явный
+экспортный каталог, наличие документации и правила imports. Это проверки API,
+не замена browser suite. Native Select change event дополнительно проверен в
+настоящем браузере через currentTarget/nativeEvent/preventDefault/stopPropagation.
