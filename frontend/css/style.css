@@ -2,6 +2,7 @@
 @import url("./components/foundations.css");
 @import url("./components/shell.css");
 @import url("./components/controls.css");
+@import url("./components/selection.css");
 @import url("./components/asr-pipeline.css");
 @import url("./components/sessions.css");
 @import url("./components/topbar.css");

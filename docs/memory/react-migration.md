@@ -1,5 +1,10 @@
 # React migration: карта и границы доказательств
 
+R3, 2026-12-24: Checkbox/Switch перепроверены с export/settings consumers; исправлено
+потерянное legacy switch-оформление отдельным scoped stylesheet и semantic markers.
+Native model selection не затронут, React не загружает legacy CSS. [Критерии R3](react-structure-audit.md#r3--checkbox-и-switch).
+Добавлены 16 browser cases, общий suite — 44; это не engine/полный legacy parity.
+
 R2, 2026-12-24: внедрение Button из A03/A10 перепроверено для WindowShell/FilePicker/
 Analytics. Добавлены 12 воспроизводимых browser cases; loading остаётся consumer
 pending/disabled/aria-busy. [Критерии R2](react-structure-audit.md#r2--общая-кнопка-и-явная-семантика-действий).

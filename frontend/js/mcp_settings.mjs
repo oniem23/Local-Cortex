@@ -181,6 +181,8 @@ export function createMcpSettings({
     permissionLabel.className = "mcp-profile-permission";
     const permission = doc.createElement("input");
     permission.type = "checkbox";
+    permission.className = "legacy-switch";
+    permission.setAttribute("role", "switch");
     permission.checked = profileGranted;
     permission.disabled = busy || profileId == null || server.status !== "connected";
     permission.addEventListener("change", () =>
@@ -202,6 +204,8 @@ export function createMcpSettings({
     writeLabel.className = "mcp-profile-permission";
     const writePermission = doc.createElement("input");
     writePermission.type = "checkbox";
+    writePermission.className = "legacy-switch";
+    writePermission.setAttribute("role", "switch");
     writePermission.checked = writeGranted;
     writePermission.disabled =
       busy || profileId == null || !profileGranted || server.status !== "connected";

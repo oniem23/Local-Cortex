@@ -1,5 +1,12 @@
 # Web UI
 
+R3 (2026-12-24): React Checkbox/Switch сохраняют отдельные native selection/boolean
+контракты. Legacy switch стилизуется только под body[data-legacy-ui] по явному
+legacy-switch/role=switch у preferences/plugins/MCP; export selection остаётся
+checkbox. selection.css подключён legacy style.css, React его не импортирует.
+Tracked browser cases проверяют React consumers и реальные legacy fragments/CSS
+без legacy bootstrap; backend assembly проверяет markers. Детали — R3 карты аудита.
+
 R2 (2026-12-24): WindowShell/FilePicker/Analytics повторно проверены как реальные
 потребители Button в tracked browser suite (12 новых cases, всего 28). Actions
 не submit, Save submit явный, pending задаёт consumer через disabled/aria-busy и

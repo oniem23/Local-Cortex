@@ -210,3 +210,15 @@ WindowShell, FilePicker и Analytics используют Button. Loading prop �
 App Analytics: действия внутри формы не submit, keyboard/ref/focus, disabled,
 pending, размеры regular/compact/icon и одиночные refresh/reset запросы.
 Все случаи запускаются общей командой `npm run test:react:browser`.
+
+## Selection compatibility — R3
+
+React Checkbox остаётся нативным квадратным input с indeterminate/select-all;
+Switch — boolean preference с собственной module-геометрией. Checked, label,
+Space, disabled fieldset и focus-visible проверяются реальным браузером.
+При временном native disabled во время сохранения фокус может уйти; автоматическое
+восстановление — отдельная политика потребителя, а не обещание примитива.
+
+Legacy fallback использует отдельный `frontend/css/components/selection.css`:
+только `body[data-legacy-ui] .legacy-switch`. Model export не получает этот класс,
+его checkbox остаётся нативным. React этот stylesheet не импортирует.

@@ -10,7 +10,7 @@
 
 A01–A10 завершены. Пользователь начал R-пакеты с R1 (2026-12-24).
 R0 не запускался отдельным повторным переносом: принятие primitives, потребителей
-и contracts подтверждено A01–A10. R1 и R2 завершены по текущему коду; остальные R
+и contracts подтверждено A01–A10. R1–R3 завершены по текущему коду; остальные R
 пока не объявляются выполненными. Legacy сохраняется по решению A08.
 
 ## A01 — завершено, 2026-12-20
@@ -541,6 +541,29 @@ HTTP и файлы синтетические. Browser suite теперь 28/28;
 - Остальные экраны переводить отдельными небольшими продолжениями, без общего search/replace.
 
 ### R3 — Checkbox и Switch
+
+Статус: завершено, 2026-12-24. React primitives внедрены A02 и сохранены без
+повторной замены. Найдена compatibility-регрессия: после A01 в legacy отсутствовало
+switch-оформление, хотя composer/model-picker использовали switch variables.
+Восстановлен отдельный selection.css, только для body[data-legacy-ui] .legacy-switch.
+Static boolean inputs, plugins и MCP permissions явно отмечены классом/role=switch;
+select-all и динамические export items не менялись и остаются native checkbox.
+Blanket input[type=checkbox] правило не возвращалось. Defaults низкой specificity
+сохраняют прежние scoped quick-picker размеры; темы/focus/disabled/reduced-motion
+принадлежат legacy stylesheet и не загружаются React.
+
+16 новых tracked browser cases проверяют React shape/label/Space/indeterminate/
+checked focus/disabled, пустой export и pending settings PATCH. Legacy iframe
+исполняет реальные fragments+CSS, без bootstrap: preference switch, export checkbox
+и body-marker isolation проверены в четырёх комбинациях темы/ширины. Это проверка
+markup/styles/native controls, не всех legacy event handlers. Assembled backend
+source отдельно проверяет семантическую разметку и исключение model select-all.
+
+Проверки: 341 frontend tests, 44 browser cases, 12 backend UI/entry tests, public
+TypeScript contracts, TypeScript/Vite build; focused ESLint/Stylelint/html-validate
+изменённых legacy файлов проходят. Реальные движки/общий CI не запускались.
+R4 и последующие пакеты этим результатом не закрыты.
+
 
 - Область: компоненты, глобальный checkbox selector, модельный export и settings toggles.
 - Готовность: множественный выбор выглядит как checkbox, boolean preference — как

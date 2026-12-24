@@ -10,6 +10,8 @@
     <input
       id="streamingEnabledToggle"
       type="checkbox"
+      class="legacy-switch"
+      role="switch"
       aria-describedby="streamingEnabledDescription"
     />
     <span class="generation-toggle-card__body">
@@ -22,7 +24,7 @@
   </label>
 
   <label class="field field--checkbox">
-    <input id="chatConsoleDiagnosticsToggle" type="checkbox" />
+    <input id="chatConsoleDiagnosticsToggle" type="checkbox" class="legacy-switch" role="switch" />
     <span class="field__checkbox-copy">
       <strong>Выводить диагностику чата в консоль</strong>
       <small
@@ -196,17 +198,23 @@
     </label>
 
     <label class="field field--checkbox">
-      <input id="allowLightWithHeavyToggle" type="checkbox" />
+      <input id="allowLightWithHeavyToggle" type="checkbox" class="legacy-switch" role="switch" />
       <span>Разрешить light рядом с heavy</span>
     </label>
 
     <label class="field field--checkbox">
-      <input id="singleLargeTargetModelToggle" type="checkbox" checked />
+      <input
+        id="singleLargeTargetModelToggle"
+        type="checkbox"
+        class="legacy-switch"
+        role="switch"
+        checked
+      />
       <span>Одна medium/code/heavy модель в памяти</span>
     </label>
 
     <label class="field field--checkbox">
-      <input id="preloadManualSelectToggle" type="checkbox" />
+      <input id="preloadManualSelectToggle" type="checkbox" class="legacy-switch" role="switch" />
       <span>Preload модели при ручном выборе</span>
     </label>
 
@@ -306,7 +314,7 @@
     </label>
 
     <label class="field field--checkbox">
-      <input id="showRouterThinkingToggle" type="checkbox" />
+      <input id="showRouterThinkingToggle" type="checkbox" class="legacy-switch" role="switch" />
       <span class="field__checkbox-copy">
         <span>Показывать Thinking у Auto / Smart Router</span>
         <small>На главном экране добавляет switch для router в меню выбора моделей.</small>

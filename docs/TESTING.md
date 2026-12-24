@@ -494,3 +494,15 @@ Consumer pending использует disabled/aria-busy и mutation lock; кн�
 Analytics проверяет ровно один HTTP GET на refresh click/Enter/Space и reset.
 HTTP synthetic; ни браузерный микрофон, ни движки не запускаются. Всего suite
 содержит 28 случаев: `npm run test:react:browser`.
+
+## Checkbox/Switch consumers — R3
+
+`tests/browser/selection_consumers.test.mjs` добавляет 16 cases в light/dark ×
+1200/390: native checkbox geometry/indeterminate/labels/Space, Switch checked focus
+и disabled fieldset, пустой model export, label/Space и pending PATCH настроек.
+Другой тест использует настоящие legacy HTML fragments и CSS внутри iframe:
+preference получает switch-оформление, export остаётся checkbox; без body marker
+switch-правило не применяется. Legacy bootstrap/worker в iframe не запускается,
+его обработчики этим тестом не подтверждаются. Backend assembly проверяется
+`tests/backend/test_ui_document.py`, включая роли/классы control markers.
+Общий browser suite — 44 cases; HTTP и файлы синтетические.

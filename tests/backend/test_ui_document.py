@@ -87,3 +87,30 @@ class UiSourceIntegrationTests(unittest.TestCase):
         self.assertEqual(document.scripts, [{"type": "module", "src": "js/app.js"}])
         self.assertLess(source.index('id="settingsBackdrop"'), source.index("<script"))
         self.assertNotIn("<!-- include:", source)
+
+    def test_legacy_switch_markers_exclude_model_selection(self):
+        class SelectionDocument(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.legacy_body = False
+                self.inputs = []
+
+            def handle_starttag(self, tag, attrs):
+                values = dict(attrs)
+                if tag == "body":
+                    self.legacy_body = "data-legacy-ui" in values
+                if tag == "input" and values.get("type") == "checkbox":
+                    self.inputs.append(values)
+
+        document = SelectionDocument()
+        document.feed(ui.render_document(Path(__file__).resolve().parents[2] / "frontend"))
+        self.assertTrue(document.legacy_body)
+        self.assertIn("streamingEnabledToggle", [item.get("id") for item in document.inputs])
+        for item in document.inputs:
+            with self.subTest(control=item.get("id")):
+                if item.get("id") == "selectAllModelExportInput":
+                    self.assertNotEqual(item.get("role"), "switch")
+                    self.assertNotIn("legacy-switch", item.get("class", "").split())
+                else:
+                    self.assertEqual(item.get("role"), "switch")
+                    self.assertIn("legacy-switch", item.get("class", "").split())

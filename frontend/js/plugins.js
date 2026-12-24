@@ -106,7 +106,7 @@ function renderPluginCard(plugin) {
         <p class="plugin-note">${escapeHtml(plugin?.security_note || trustNote)}</p>
       </div>
       <label class="field field--checkbox plugin-toggle">
-        <input type="checkbox" data-plugin-toggle="${escapeHtml(id)}" ${checked ? "checked" : ""} ${disabled ? "disabled" : ""} />
+        <input type="checkbox" class="legacy-switch" role="switch" data-plugin-toggle="${escapeHtml(id)}" ${checked ? "checked" : ""} ${disabled ? "disabled" : ""} />
         <span>${checked ? "Enabled" : "Disabled"}</span>
       </label>
     </article>

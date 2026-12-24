@@ -1,5 +1,5 @@
 // HTTP-only synthetic backend for the actual React application. No database or model runtime.
-export async function applicationApi(page) {
+export async function applicationApi(page, options = {}) {
   const profile = {
     id: 7001,
     name: "Synthetic Alpha",
@@ -72,7 +72,7 @@ export async function applicationApi(page) {
       "/model-transfer/uploads": { file_count: 0, total_size: 0 },
       "/storage/paths": { paths: { base: "" } },
       "/model-transfer/export-preview": {
-        models: [
+        models: options.exportModels ?? [
           { id: "synthetic-a", title: "Synthetic A", selectable: true },
           { id: "synthetic-b", title: "Synthetic B", selectable: true },
           {

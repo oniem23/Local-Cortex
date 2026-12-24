@@ -92,3 +92,8 @@ disabled, popup, tabs и отсутствие horizontal overflow. Сборка 
 Это не pixel-perfect сверка каждого экрана и не engine parity. При переносе правил
 обновить этот реестр, canonical UI docs и memory map; повторить затронутые browser
 сценарии. Полный CI/отложенные secret candidates R1 не затрагивает.
+
+R3 (2026-12-24): legacy `frontend/css/components/selection.css` восстановлен как
+явная compatibility-граница: только body[data-legacy-ui] .legacy-switch, без blanket
+checkbox selector. Он импортируется legacy style.css после controls; React modules
+и export native checkbox не зависят от него.
