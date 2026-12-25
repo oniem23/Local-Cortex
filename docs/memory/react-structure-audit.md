@@ -10,8 +10,9 @@
 
 A01–A10 завершены. Пользователь начал R-пакеты с R1 (2026-12-24).
 R0 не запускался отдельным повторным переносом: принятие primitives, потребителей
-и contracts подтверждено A01–A10. R1–R8 завершены по текущему коду; остальные R
-пока не объявляются выполненными. Legacy сохраняется по решению A08.
+и contracts подтверждено A01–A10. Подтверждённый структурный объём R1–R9
+завершён; runtime-пробелы перечислены в матрице миграции. Legacy сохраняется
+по решению A08.
 
 ## A01 — завершено, 2026-12-20
 
@@ -746,6 +747,24 @@ Chrome, 1200×900/390×900 и light/dark. По 30 длинных синтети�
 - Зависимости: R1 и используемые R2–R5. Commit по разделу: `refactor(asr): scope studio styles`.
 
 ### R9 — Финальная сверка и legacy-границы
+
+Статус: завершено, 2026-12-25. Canonical architecture/UI/migration согласованы
+с main/App/controller/ApplicationView и Settings hooks. Матрица 23 действий теперь
+указывает границы C/U/H/B/L вместо устаревшего blanket runtime-pending.
+Исторические ранние pending-записи сохранены с явной датированной оговоркой.
+A08 остаётся решением сохранить fallback: четыре DOM-free JS helpers и favicon
+разрешены, legacy controllers/bootstrap/CSS не входят в React graph; global CSS
+React ограничен tokens/base, остальное — modules. Это завершение сверки
+подтверждённого структурного объёма, а не заявление полной legacy parity.
+
+Остаются: реальные ASR/TTS/OCR, полный RAG ingest/index/retrieval/reindex/audit,
+полный import/export архивов, реальные microphone/audio/download сценарии,
+полная visual/keyboard/landscape и cross-browser parity. Единственный отдельный
+scoped live-engine результат — R6; остальные browser результаты используют
+synthetic HTTP. Финальные проверки R9: browser 176/176, React 180/180,
+backend UI/document/entry contracts 12/12; public types, TypeScript/Vite build,
+source fingerprint и memory map проходят. Полный CI и отложенные кандидаты
+secret scan не запускались и не обходились.
 
 - Область: docs/ARCHITECTURE.md, docs/subsystems/ui.md, карта миграции, imports/entrypoints.
 - Готовность: отражены реальные React-владельцы и разрешённые общие CSS/JS;

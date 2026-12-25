@@ -1,5 +1,24 @@
 # Web UI
 
+R9 (2026-12-25): owner chain — `main.tsx` → `App` → `useAppController` +
+`ApplicationView` → `ApplicationWorkspace` / `ApplicationOverlays`.
+`applicationActions.ts` создаёт callbacks без собственного state; controller
+координирует state/effects и feature hooks. `useChat` владеет scope/tasks/recovery,
+`useAttachments` — upload lifecycle. SettingsDialog компонует
+`useSettingsInventory` (каталоги), `useSettingsDrafts` (профильные предпочтения),
+`useSettingsModelDrafts` (model/pipeline drafts), `useSettingsTransfer` (import/export).
+Save/export helpers — `useProfilePreferencesSave`, `settingsModelPersistence`,
+`useModelExportTask`. Это существующая реализация A05/A06, а не новый перенос R9.
+
+[Матрица legacy-действий и уровней исполнения](../memory/react-migration.md#карта-функциональности)
+различает unit/hooks, synthetic API, actual-App browser с synthetic HTTP и
+отдельный scoped live run R6. Реальные ASR/TTS/OCR, полный RAG, архивы моделей,
+микрофон/звук, полная visual/keyboard/landscape/cross-browser parity остаются
+отдельной runtime-очередью. Legacy сохраняется по явному решению A08 вместе
+с четырьмя shared JS helpers, favicon и отдельным legacy CSS. Старые DOM
+controllers не входят в main import graph. React global CSS — только tokens/base,
+остальные стили принадлежат CSS Modules.
+
 R8 (2026-12-25): владение CSS Modules экранов A01/A07 сохранено, global base/tokens
 и legacy CSS consumers не менялись. Новые actual-App layout regressions проверяют
 длинные записи ASR/TTS/RAG/Analytics и Chat/catalog, fullscreen/scroll/content bounds
@@ -960,6 +979,8 @@ Auto planner selection uses bounded loopback Ollama /api/tags and /api/show meta
 `js/model-catalog.js` загружает общий инвентарь Ollama и координирует представления. `js/llm-models.js` отвечает за выбор текстовой LLM и thinking, `js/vision-models.js` — за Vision-каталог, `js/model-runtime.js` — за общие runtime-метаданные. ASR-модели остаются в `js/asr-models.js`, TTS-голоса — в `js/tts-library.js`. Настройки имеют отдельные HTML-фрагменты `settings-llm.html`, `settings-vision.html`, `settings-asr.html`, `settings-tts.html` в `frontend/partials/`.
 
 Это разделение ответственности в коде и интерфейсе; физическое хранилище Ollama для LLM и Vision остаётся общим.
+
+Исторический снимок раннего A03–A07 ниже; текущие результаты A10/R1–R8 и R9 выше имеют приоритет. Эти старые pending-формулировки не являются текущим статусом.
 
 Shared React Button использует собственный Button.module.css без legacy button-классов. Остальные потребители native кнопок ещё переводятся; это не завершение миграции контролов.
 
