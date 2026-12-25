@@ -18,6 +18,7 @@ export const setRequest = value => { handler = value; };
 export const request = (...args) => handler(...args);
 export const scopeQuery = (p, s) => new URLSearchParams({profile_id: String(p), ...(s ? {session_id:s}: {})}).toString();
 export const errorMessage = error => error.message;
+export class ApiError extends Error {constructor(status){super(String(status));this.status=status;}}
 export const logDiagnostic = () => {};
 export const readStored = () => "synthetic-model";
 export const writeStored = () => {};
@@ -39,7 +40,7 @@ source = source
   );
 const { useChat } = await import(dataModule(source));
 const hooks = await import(hooksUrl);
-const { setRequest, setWatcher, defaultWatcher } = await import(fixturesUrl);
+const { ApiError, setRequest, setWatcher, defaultWatcher } = await import(fixturesUrl);
 function render() {
   hooks.begin();
   return useChat();
@@ -338,4 +339,104 @@ test("React Stop before chat acceptance cancels the later accepted task in its o
   );
   assert.equal(render().sessionId, null);
   assert.deepEqual(render().messages, []);
+});
+
+test("React cancellation owns final history reload after aborting the send watcher", async () => {
+  const history = deferred();
+  let cancelling = false;
+  const chat = setup((url, options) => {
+    if (url === "/chat/tasks" && options?.method === "POST")
+      return Promise.resolve({
+        id: "synthetic-cancel-reload",
+        state: "generating",
+        profile_id: 1,
+        session_id: "a",
+      });
+    if (url.endsWith("/cancel")) {
+      cancelling = true;
+      return Promise.resolve({ state: "cancelled" });
+    }
+    if (url.startsWith("/sessions/a/messages?") && cancelling) return history.promise;
+    return Promise.resolve({ messages: [], attachments: [], transcripts: [], sessions: [] });
+  });
+  const sending = chat.send("Synthetic cancellation reload");
+  await setImmediate();
+  const cancellation = render().cancel();
+  await sending;
+  assert.equal(render().busy, true);
+  history.resolve({
+    messages: [
+      {
+        id: "synthetic-final",
+        role: "assistant",
+        content: "Synthetic partial result",
+        status: "cancelled",
+      },
+    ],
+  });
+  await cancellation;
+  assert.equal(render().busy, false);
+  assert.equal(render().messages[0].id, "synthetic-final");
+  assert.equal(render().messages[0].status, "cancelled");
+});
+
+test("React accepted task survives a transient initial history fetch failure", async () => {
+  let reads = 0,
+    watched = 0;
+  const chat = setup((url, options) => {
+    if (url === "/chat/tasks" && options?.method === "POST")
+      return Promise.resolve({
+        id: "synthetic-recover",
+        state: "generating",
+        profile_id: 1,
+        session_id: "a",
+      });
+    if (url.startsWith("/sessions/a/messages?")) {
+      if (++reads === 1) return Promise.reject(new TypeError("Synthetic network outage"));
+      return Promise.resolve({
+        messages: [
+          {
+            id: "recovered",
+            role: "assistant",
+            content: "Synthetic recovered answer",
+            status: "completed",
+          },
+        ],
+      });
+    }
+    return Promise.resolve({ sessions: [], attachments: [], transcripts: [] });
+  });
+  setWatcher(async () => {
+    watched++;
+    return { state: "completed" };
+  });
+  await chat.send("Synthetic recovery");
+  assert.equal(watched, 1);
+  assert.equal(reads, 2);
+  assert.equal(render().messages[0].id, "recovered");
+  assert.equal(render().busy, false);
+});
+
+test("React accepted task does not hide authorization or missing-history errors", async () => {
+  for (const status of [403, 404]) {
+    let watched = false;
+    const chat = setup((url, options) => {
+      if (url === "/chat/tasks" && options?.method === "POST")
+        return Promise.resolve({
+          id: "synthetic-denied",
+          state: "generating",
+          profile_id: 1,
+          session_id: "a",
+        });
+      if (url.startsWith("/sessions/a/messages?")) return Promise.reject(new ApiError(status));
+      return Promise.resolve({ sessions: [], attachments: [], transcripts: [] });
+    });
+    setWatcher(async () => {
+      watched = true;
+      return { state: "completed" };
+    });
+    await assert.rejects(chat.send("Synthetic denied history"), new RegExp(String(status)));
+    assert.equal(watched, false);
+    assert.equal(render().busy, false);
+  }
 });

@@ -1,6 +1,6 @@
 import { buildSelectableChatModels } from "../../../../frontend/js/chat_model_catalog.mjs";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { errorMessage, request, scopeQuery } from "../../shared/api";
+import { ApiError, errorMessage, request, scopeQuery } from "../../shared/api";
 import { logDiagnostic } from "../../shared/diagnostics";
 import { readStored, storageKeys, writeStored } from "../../shared/storage";
 import type {
@@ -21,6 +21,7 @@ interface Operation {
   profileId: number;
   sessionId: string | null;
   cancel: boolean;
+  cancelReloading?: boolean;
   pendingMessageId?: string;
 }
 
@@ -311,7 +312,7 @@ export function useChat() {
         if (!controller.signal.aborted) setError(errorMessage(e));
       })
       .finally(() => {
-        if (!controller.signal.aborted && operation.current === op) {
+        if (!controller.signal.aborted && operation.current === op && !op.cancelReloading) {
           operation.current = null;
           setBusy(false);
         }
@@ -466,7 +467,18 @@ export function useChat() {
           // Opening the accepted session reattaches to the task from its persisted messages.
           setSessionId(task.session_id);
         } else if (operation.current === op && isCurrent(p, originalSession)) {
-          const base = await loadMessages(p, task.session_id, op.controller.signal, op);
+          const base = await loadMessages(p, task.session_id, op.controller.signal, op).catch(
+            (error) => {
+              if (
+                op.controller.signal.aborted ||
+                (error instanceof ApiError && error.status < 500 && error.status !== 429)
+              )
+                throw error;
+              // Acceptance already created a server task. A temporary history
+              // outage must not abandon it before SSE/poll recovery can begin.
+              return [];
+            },
+          );
           const completed = await monitor(task, op, base);
           log("chat.task_terminal", { task: completed });
           await loadMessages(p, task.session_id, op.controller.signal, op);
@@ -488,7 +500,7 @@ export function useChat() {
       finishSearchWait?.();
       if (search && isCurrent(p, originalSession))
         setMessages((items) => items.filter((item) => item.id !== pendingId));
-      if (operation.current === op) {
+      if (operation.current === op && !op.cancelReloading) {
         operation.current = null;
         setBusy(false);
       }
@@ -496,9 +508,12 @@ export function useChat() {
   }
   async function cancel() {
     const op = operation.current;
-    if (!op) return;
+    if (!op || op.cancelReloading) return;
     op.cancel = true;
     if (op.task) await request(taskUrl(op.task, "/cancel"), { method: "POST", body: {} });
+    // Aborting the watcher also runs send()'s finally. Keep this operation
+    // owned until the cancellation history reload has applied its scoped result.
+    op.cancelReloading = true;
     op.controller.abort();
     // The old cancel request may finish after another task has started.
     if (operation.current !== op) return;

@@ -1,5 +1,14 @@
 # Web UI
 
+R6 (2026-12-25): App остаётся композицией ApplicationView и useAppController;
+useChat — единственный владелец chat task и scope. После успешного cancel он
+сохраняет ownership/busy до reload истории; ошибка cancel POST не снимает watcher.
+Temporary history failure после acceptance допускает старт SSE/poll; abort и
+ошибки 4xx (кроме 429) не скрываются. Profile switch отсоединяет локальное наблюдение,
+не отменяя серверную генерацию. Эти сценарии проверены tracked browser tests и
+отдельно live qwen2.5:3b-instruct через backend с временной синтетической БД.
+Drop/windows остаются в controller; dock содержит только посещённые ASR/TTS.
+
 R5 (2026-12-24): Select popup остаётся portal в document.body с вычисляемой fixed
 геометрией. Keyboard scroll меняет только список; Escape/выбор возвращает фокус,
 Tab/outside сохраняет обычный переход. При disabled или исчезновении anchor меню

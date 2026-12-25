@@ -10,7 +10,7 @@
 
 A01–A10 завершены. Пользователь начал R-пакеты с R1 (2026-12-24).
 R0 не запускался отдельным повторным переносом: принятие primitives, потребителей
-и contracts подтверждено A01–A10. R1–R5 завершены по текущему коду; остальные R
+и contracts подтверждено A01–A10. R1–R6 завершены по текущему коду; остальные R
 пока не объявляются выполненными. Legacy сохраняется по решению A08.
 
 ## A01 — завершено, 2026-12-20
@@ -634,6 +634,41 @@ R6 и следующие пакеты этим этапом не закрыва�
 - Зависимости: R1. Commit первого этапа: `refactor(ui): scope select styles with CSS modules`.
 
 ### R6 — App как композиция
+
+Статус: завершено, 2026-12-25. Композиция App/useAppController/ApplicationView/
+Workspace/Overlays и именованные applicationActions уже выделены A05. R6 сохраняет
+их владельцев: useChat — task/profile/session/model, useAttachments — upload/scope,
+controller — composer/drop/windows, actions — команды без второго task state.
+ToolDock отражает посещённые ASR/TTS; служебные окна не становятся dock apps.
+Backend protocol не менялся.
+
+Исправлены два подтверждённых сбоя useChat:
+
+- Успешная отмена владеет операцией до применения итоговой истории. Abort watcher
+  больше не снимает operation/busy раньше cancellation reload; поздняя отмена не
+  очищает новую задачу. Ошибка cancel POST оставляет наблюдение и повторную отмену.
+- Временная ошибка первого history GET после принятия задачи (network/5xx/429)
+  больше не мешает старту SSE/poll. Abort и прочие 4xx остаются ошибками.
+
+Tracked actual App browser cases: `chat_lifecycle.test.mjs` + synthetic HTTP/SSE
+helper — streaming/final history, Stop/ошибка/retry, resume Stop, native EventSource
+reconnect с replay/dedup, polling fallback, late old-profile response/return и
+session-scoped model PATCH. `application_drop.test.mjs` — реальные DOM DataTransfer,
+scoped image upload/remove, mixed rejection, media confirmation/dismiss, ASR draft
+minimize/reopen и dock membership. Worker responses здесь синтетические.
+
+Отдельно 2026-12-25 Chrome 1200×900/dark с настоящим backend и установленной
+qwen2.5:3b-instruct: completed generation с непустой persisted history;
+offline/online после acceptance восстанавливает completed task; profile switch не
+отменяет серверную задачу и не показывает её в другом профиле, return возобновляет
+наблюдение, Stop завершает cancelled. Page errors отсутствуют. Ollama запущена на
+отдельном loopback порту, БД/данные/логи временные синтетические, рабочая БД не
+использовалась. Это scoped live LLM evidence, не проверка всех движков/ASR/TTS/устройств.
+
+Полный browser suite 136/136; React tests 180/180, включая три новые регрессии
+cancellation reload, network recovery и сохранение 403/404 ошибок. Public types,
+TypeScript/Vite build, source fingerprint и memory map проходят; backend route
+contracts 7/7. Commit safety gate проходит. R7+ не закрыты.
 
 - Область: App, ToolDock и hooks/controller чата и окон. Не менять backend protocol.
 - Готовность: App содержит сборку связанных компонентов; отправка, cancel,

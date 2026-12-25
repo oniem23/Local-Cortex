@@ -1,5 +1,12 @@
 # React migration: карта и границы доказательств
 
+R6, 2026-12-25: композиция App из A05 сохранена; исправлены cancellation history
+race и потеря наблюдения при temporary history failure сразу после acceptance.
+Tracked browser lifecycle/drop и scoped live qwen2.5:3b-instruct generation/
+offline recovery/profile return/cancel — [границы R6](react-structure-audit.md#r6--app-как-композиция).
+Live run использовал отдельную Ollama и временную синтетическую БД; ASR/TTS worker
+responses в browser suite по-прежнему synthetic. Это не полная engine parity.
+
 R5, 2026-12-24: существующие Select/SidebarPanel/WindowShell CSS Modules из A01/A07
 подтверждены 32 новыми browser cases: portal/focus/scroll/disabled/geometry,
 Settings popup и sidebar/window visibility contracts. Runtime/CSS не менялись.

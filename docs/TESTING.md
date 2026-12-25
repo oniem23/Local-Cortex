@@ -531,3 +531,26 @@ Unscoped sentinels проверяют отсутствие утечки module C
 92 cases. Runtime/CSS unchanged; mock только HTTP, настоящие движки не запускаются.
 WindowShell сам не реализует Escape/focus trap: ответственность consumer hooks;
 Settings Select отдельно проверяет, что Escape popup не закрывает dialog.
+
+## App lifecycle — R6
+
+`tests/browser/chat_lifecycle.test.mjs` использует actual App/EventSource/fetch и
+synthetic `fixtures/chatLifecycleApi.mjs`. Покрывает stream→persisted history,
+cancel success/failure/retry/resume, native SSE reconnect/replayed sequence dedup,
+broken SSE→poll snapshot, initial accepted history503, late old-profile poll,
+profile return и session/model PATCH. `application_drop.test.mjs` проверяет настоящий
+DOM DataTransfer + synthetic files/HTTP: upload/remove scope, mixed rejection,
+media confirm/dismiss, ASR draft minimize/reopen и studio-only dock. 44 новых cases,
+полный browser suite — 136; обе темы × 1200/390. React suite — 180 tests.
+
+Отдельная live-проверка 2026-12-25: Chrome 1200×900/dark, реальный backend и локальная
+qwen2.5:3b-instruct. Использованы отдельный Ollama loopback port и `LOCALCORTEX_DATA_DIR`,
+`LOCALCORTEX_DB_PATH`, `LOCALCORTEX_LOG_DIR`, `LOCALCORTEX_RAG_SOURCE_DIR`
+во временной синтетической области (рабочая БД не открывалась); `LOCAL_BASE_URL`
+и `OLLAMA_HOST` указывали на отдельную Ollama, скачиваний
+не было. В браузере проверены send/nonempty persisted response, offline/online
+сразу после acceptance, profile switch/return/Stop с cancelled server state. Все три
+сценария прошли, pageerror отсутствовали. Runtime данные и одноразовый runner не
+включаются в Git; это дополнительное scoped evidence, не автоматический тест для
+всех установок. Backend protocol подтверждают `test_react_chat_route_contracts.py`
+(7 synthetic route cases); unit/браузер/live результаты различаются явно.
