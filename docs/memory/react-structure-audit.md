@@ -10,7 +10,7 @@
 
 A01–A10 завершены. Пользователь начал R-пакеты с R1 (2026-12-24).
 R0 не запускался отдельным повторным переносом: принятие primitives, потребителей
-и contracts подтверждено A01–A10. R1–R6 завершены по текущему коду; остальные R
+и contracts подтверждено A01–A10. R1–R7 завершены по текущему коду; остальные R
 пока не объявляются выполненными. Legacy сохраняется по решению A08.
 
 ## A01 — завершено, 2026-12-20
@@ -679,6 +679,34 @@ contracts 7/7. Commit safety gate проходит. R7+ не закрыты.
 - Commit: `refactor(react): extract application controller from shell`.
 
 ### R7 — Разделить контроллер настроек
+
+Статус: завершено, 2026-12-25. Перенос уже выполнен A06; повторная
+перезапись контроллера не потребовалась. R7 закрепляет проверяемые контракты
+tracked browser regression, а не объявляет готовность по наличию hooks.
+
+1. Inventory: useSettingsInventory владеет профилями/каталогами и revisions.
+   Новый actual-App browser case удерживает GET profiles, закрывает/открывает
+   настройки и принимает новый ответ раньше старого; текущий draft сохраняется.
+2. Scoped drafts: useSettingsDrafts + useSettingsModelDrafts +
+   useProfilePreferencesSave сохраняют profile/model/pipeline boundaries.
+   Chrome подтверждает PATCH выбранного второго профиля, autosave соседнего
+   toggle без потери profile draft, видимую ошибку и retry, сохранённый prompt
+   после reopen, reset выбранной модели/профиля и model switch без старого edit.
+   Отложенный model_settings предыдущего профиля не заменяет активный draft.
+3. Transfer: useSettingsTransfer остаётся владельцем preview/selection/import
+   и использует useModelExportTask. Chrome проверяет stale preview после reopen,
+   ошибку preview и повтор, POST только выбранных готовых synthetic моделей.
+   Inspect/import cleanup и export task observation/cancel дополнены focused
+   hook contracts; новый browser suite не проверяет реальные архивы/runtime.
+
+Проверки текущего дерева: `node --test tests/browser/settings_lifecycle.test.mjs`
+— 16/16, actual App + synthetic HTTP, Chrome 1200×900/390×900 light/dark.
+Focused settings/preferences/export hooks — 36/36; backend settings contracts
+на временной synthetic SQLite — 5/5. Реальные модели, пользовательские данные,
+архивы и полный визуальный аудит не использовались. Production source не изменён:
+новых подтверждённых дефектов R7 в этих сценариях не обнаружено.
+Общий browser suite — 152/152, React — 180/180; public types, build, source
+fingerprint, memory map, форматирование и commit safety gates проходят.
 
 - Область: SettingsDialog, hooks inventory/drafts/model transfer и существующие панели.
 - Этапы отдельно: inventory → scoped drafts → transfer. Не выделять только JSX

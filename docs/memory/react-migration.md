@@ -1,5 +1,14 @@
 # React migration: карта и границы доказательств
 
+R7 settings regression, 2026-12-25: существующее разделение A06 сверено по
+inventory → scoped drafts → transfer без повторного переноса. Новый tracked
+`tests/browser/settings_lifecycle.test.mjs` выполняет actual App с synthetic HTTP:
+16/16 Chrome cases (1200/390, light/dark), profile save/autosave/error/reopen,
+late inventory/profile-model responses, model switch/reset и export preview
+scope/error/retry/selection. Focused hooks 36/36 и synthetic SQLite settings API
+5/5 дополняют browser evidence. Реальные архивы/движки этим не подтверждены.
+[Результат R7](react-structure-audit.md#r7--разделить-контроллер-настроек).
+
 R6, 2026-12-25: композиция App из A05 сохранена; исправлены cancellation history
 race и потеря наблюдения при temporary history failure сразу после acceptance.
 Tracked browser lifecycle/drop и scoped live qwen2.5:3b-instruct generation/

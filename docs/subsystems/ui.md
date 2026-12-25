@@ -1,5 +1,11 @@
 # Web UI
 
+R7 (2026-12-25): разделение inventory → scoped drafts → transfer из A06
+перепроверено tracked actual-App browser scenarios. Новых production изменений
+не потребовалось. Profile PATCH, autosave, ошибки/retry/reopen, model reset/switch,
+late responses и export preview scope проверены с synthetic HTTP; import/export
+worker contracts дополнены focused hooks, а не проверкой реальных архивов.
+
 R6 (2026-12-25): App остаётся композицией ApplicationView и useAppController;
 useChat — единственный владелец chat task и scope. После успешного cancel он
 сохраняет ownership/busy до reload истории; ошибка cancel POST не снимает watcher.

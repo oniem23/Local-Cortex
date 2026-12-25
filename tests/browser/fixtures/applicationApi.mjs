@@ -6,6 +6,8 @@ export async function applicationApi(page, options = {}) {
     system_prompt: "Synthetic saved prompt",
     preferences: { settings: { streaming_enabled: true }, chat: {}, asr: {}, tts: {} },
   };
+  const profiles = options.profiles ?? [profile];
+  const failures = new Map();
   const calls = [];
   const unexpected = [];
   const holds = new Map();
@@ -25,23 +27,33 @@ export async function applicationApi(page, options = {}) {
       hold.enter();
       await hold.promise;
     }
-    const reply = (json) => route.fulfill({ json });
-    if (path === "/profiles" && method === "GET") return reply({ profiles: [profile] });
-    if (path === "/profiles/7001/preferences" && method === "PATCH") {
-      for (const [group, values] of Object.entries(body))
-        Object.assign((profile.preferences[group] ??= {}), values);
-      return reply(profile);
+    const failure = failures.get(`${method} ${path}`);
+    if (failure) {
+      failures.delete(`${method} ${path}`);
+      return route.fulfill({ status: 500, json: { detail: failure } });
     }
-    if (path === "/profiles/7001" && method === "PATCH") {
-      Object.assign(profile, body);
-      return reply(profile);
+    const reply = (json) => route.fulfill({ json });
+    if (path === "/profiles" && method === "GET") return reply({ profiles });
+    const target = profiles.find(
+      (item) => path === `/profiles/${item.id}/preferences` || path === `/profiles/${item.id}`,
+    );
+    if (target && path.endsWith("/preferences") && method === "PATCH") {
+      for (const [group, values] of Object.entries(body))
+        Object.assign((target.preferences[group] ??= {}), values);
+      return reply(target);
+    }
+    if (target && method === "PATCH") {
+      Object.assign(target, body);
+      return reply(target);
     }
     if (path === "/models")
       return reply({
-        installed: [{ name: "synthetic-model", title: "Synthetic model" }],
+        installed: options.models ?? [{ name: "synthetic-model", title: "Synthetic model" }],
         catalog: [],
         downloads: [],
       });
+    if (path === "/sessions/synthetic-session" && method === "PATCH")
+      return reply({ id: "synthetic-session", ...body });
     if (path === "/sessions")
       return reply({
         sessions: [
@@ -58,6 +70,11 @@ export async function applicationApi(page, options = {}) {
       "/chat/attachments": { attachments: [] },
       "/transcripts": { transcripts: [] },
       "/model_settings": { overrides: {}, effective: { temperature: 0.5, max_tokens: 512 } },
+      "/model_settings/reset_to_defaults": {
+        defaults: { temperature: 0.5 },
+        overrides: {},
+        effective: { temperature: 0.5, max_tokens: 512 },
+      },
       "/whisper/models": { items: [], downloads: [] },
       "/tts/models": { items: [], downloads: [] },
       "/tts/voice-library": { items: [] },
@@ -93,6 +110,9 @@ export async function applicationApi(page, options = {}) {
   return {
     calls,
     unexpected,
+    failNext(method, path, message) {
+      failures.set(`${method} ${path}`, message);
+    },
     holdNext(method, path) {
       let release, enter;
       const promise = new Promise((resolve) => {

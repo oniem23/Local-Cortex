@@ -554,3 +554,12 @@ qwen2.5:3b-instruct. Использованы отдельный Ollama loopback
 включаются в Git; это дополнительное scoped evidence, не автоматический тест для
 всех установок. Backend protocol подтверждают `test_react_chat_route_contracts.py`
 (7 synthetic route cases); unit/браузер/live результаты различаются явно.
+
+## Settings lifecycle — R7
+
+`tests/browser/settings_lifecycle.test.mjs`: 16 actual App cases с synthetic HTTP,
+Chrome 1200/390 × light/dark. Отдельно проверены inventory revisions при reopen,
+scoped profile/model drafts (autosave, save failure/retry/reopen, reset/model switch,
+late old-profile response), transfer preview scope/error/retry и выбранные export IDs.
+Общий browser suite — 152 cases. Import cleanup и export observation/cancel
+дополняют focused hook tests; реальные архивы и движки здесь не используются.

@@ -183,6 +183,7 @@
         "tests/browser/fixtures/tabs.html",
         "tests/browser/button_consumers.test.mjs",
         "tests/browser/selection_consumers.test.mjs",
+        "tests/browser/settings_lifecycle.test.mjs",
         "tests/browser/fixtures/legacySelection.tsx",
         "tests/browser/fixtures/buttonConsumers.tsx",
         "tests/browser/fixtures/buttonConsumers.html",
