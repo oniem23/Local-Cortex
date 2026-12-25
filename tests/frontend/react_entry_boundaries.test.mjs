@@ -1,17 +1,12 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { parseSync } from "vite";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
-const shared = [
-  "frontend/js/chat_model_catalog.mjs",
-  "frontend/js/markdown.mjs",
-  "frontend/js/ollama_install.mjs",
-  "frontend/js/runtime_diagnostics.mjs",
-];
+const shared = [];
 const relative = (file) => path.relative(root, file).split(path.sep).join("/");
 function dependencies(file) {
   const parsed = parseSync(file, readFileSync(file, "utf8"));
@@ -53,7 +48,7 @@ function resolve(from, specifier) {
   return candidate;
 }
 
-test("React entry's complete local import graph crosses frontend only through approved shared helpers", () => {
+test("React entry's complete local import graph stays inside React sources", () => {
   const visited = new Set(),
     external = new Set();
   function walk(file) {
@@ -77,36 +72,31 @@ test("React entry's complete local import graph crosses frontend only through ap
   assert.deepEqual([...external].sort(), [...shared].sort());
 });
 
-test("Shared helpers import and execute without DOM bootstrap or browser globals", async () => {
+test("Typed shared helpers execute without browser bootstrap", async () => {
   const previous = new Map();
   for (const key of ["document", "window"]) {
     previous.set(key, Object.getOwnPropertyDescriptor(globalThis, key));
     Object.defineProperty(globalThis, key, {
       configurable: true,
       get() {
-        throw new Error(`Shared helper attempted browser bootstrap: ${key}`);
+        throw new Error(`Unexpected browser bootstrap: ${key}`);
       },
     });
   }
   try {
-    const [catalog, markdown, install, diagnostics] = await Promise.all(
-      shared.map((file) => import(pathToFileURL(path.join(root, file)).href)),
+    const [catalog, markdown, install, diagnostics] = await Promise.all([
+      import("../../react/src/shared/chatModelCatalog.ts"),
+      import("../../react/src/shared/markdown.ts"),
+      import("../../react/src/shared/ollamaInstall.ts"),
+      import("../../react/src/shared/runtimeDiagnostics.ts"),
+    ]);
+    assert.equal(
+      catalog.buildSelectableChatModels([], [], [{ name: "synthetic-chat" }])[0].name,
+      "synthetic-chat",
     );
-    assert.deepEqual(
-      catalog
-        .buildSelectableChatModels([], [], [{ name: "synthetic-chat" }])
-        .map((item) => item.name),
-      ["synthetic-chat"],
-    );
-    const html = markdown.formatRichMessage("**Synthetic** <script>synthetic</script>");
-    assert.match(html, /<strong>Synthetic<\/strong>/);
-    assert(!html.includes("<script>"));
-    assert.deepEqual(install.parseOllamaInstallInput("synthetic-model"), {
-      model: "synthetic-model",
-      ignoredRun: false,
-    });
-    const record = diagnostics.runtimeDiagnostic("synthetic.event", {}, {});
-    assert.equal(record.event, "synthetic.event");
+    assert.equal(markdown.parseRichText("Synthetic <script>text</script>")[0].kind, "paragraph");
+    assert.equal(install.parseOllamaInstallInput("synthetic-model").model, "synthetic-model");
+    assert.equal(diagnostics.runtimeDiagnostic("synthetic.event").event, "synthetic.event");
   } finally {
     for (const [key, descriptor] of previous) {
       if (descriptor) Object.defineProperty(globalThis, key, descriptor);

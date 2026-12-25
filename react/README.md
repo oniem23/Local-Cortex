@@ -25,18 +25,18 @@ Production output is written to `react/dist/` and ignored by Git. After `npm run
 - `shared/`: API, storage and data types.
 
 React globally loads only `src/styles/tokens.css` and `base.css`; screen and
-component styles use CSS Modules. The local import graph permits only four
-DOM-independent shared modules from `frontend/js`: `markdown.mjs`,
-`chat_model_catalog.mjs`, `ollama_install.mjs`, and `runtime_diagnostics.mjs`.
-Their legacy callers still use them too. React wraps Markdown output with scoped
-classes; diagnostics emit only when explicitly called. Legacy DOM controllers and
-stylesheets are not loaded by the React entry. The shared favicon is bundled by Vite.
+component styles use CSS Modules. The complete local runtime import graph stays
+inside `react/src/`, enforced by `react_entry_boundaries.test.mjs`. Typed catalog,
+Ollama input parsing and diagnostic helpers live in `shared/`. Chat and RAG render
+typed Markdown blocks through `RichText.tsx` with React escaping and explicit
+code-copy callbacks. Legacy helper copies remain for the independent fallback.
+The shared favicon is bundled by Vite.
 
 The backend aliases `/ui/react`, `/ui/react/` and `/ui/react/index.html` redirect to
 `/ui/index.html` so direct HTML requests cannot skip its freshness check. Hashed
 assets stay under `/ui/react/assets/`. The Vite URL on the development port is
 unchanged. Explicit legacy remains supported for comparison and older deployments;
-removing `frontend/` would break both that fallback and the shared helpers.
+removing `frontend/` would break that fallback, legacy assembly and legacy tests.
 
 The structural migration is tracked in `docs/memory/react-structure-audit.md`. Confirmed browser/API scenarios and remaining runtime gaps are recorded in `docs/memory/react-migration.md`; structural completion does not prove complete engine parity. In particular, reconnect/cancel races, long running media tasks, mobile tool windows, model downloads, imports/exports and privileged MCP actions require validation before the React build replaces the released frontend.
 

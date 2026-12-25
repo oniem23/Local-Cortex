@@ -573,3 +573,12 @@ horizontal bounds и геометрия действий. `chat_layout.test.mjs`
 каталога. Chrome 1200/390 × light/dark, HTTP synthetic. Общий suite — 176 cases.
 Это geometry regression, не pixel-perfect screenshot review всех экранов и не
 engine verification. Markdown pipe tables остаются текстом существующего formatter.
+
+## Typed React helpers / rich text после R9
+
+Основной import graph замкнут на react/src; typed catalog/install/diagnostics/parser
+проверяются без browser bootstrap. React RichText заменяет HTML adapter в Chat/RAG.
+`tests/browser/rich_text.test.mjs` добавляет 8 actual-App Chrome cases (1200/390,
+light/dark): inert HTML/scripts, разрешённые ссылки, code copy и видимая ошибка
+clipboard. HTTP synthetic; 176 существующих cases и 8 новых запускаются отдельно.
+Полный frontend Node suite включает также legacy tests, потому что fallback сохранён.

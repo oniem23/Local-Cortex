@@ -1,3 +1,30 @@
+# Остаток legacy — 2026-12-25
+
+Прямые зависимости React от четырёх legacy helpers устранены: каталог моделей,
+парсер установки Ollama и allowlist диагностики имеют typed TS реализации в
+`react/src/shared/`; Markdown разбирается в typed blocks (`markdown.ts`) и
+выводится React-компонентом `RichText.tsx` в Chat/RAG без HTML injection.
+Граница imports теперь требует ноль файлов за пределами `react/src/`.
+Legacy copies сохранены для fallback и его потребителей; это не оставшиеся
+imperative controllers в основном React entry.
+
+Сверены конкретные различия действий/preferences: четыре expanded keys каталогов
+и ASR pipeline сохранены в SettingsDialog; jump control по-прежнему прокручивает
+вниз; legacy TTS provider selector был disabled/Piper-only. ASR history при открытии
+показывается и сворачивается после выбора по явному решению пользователя; TTS
+имеет другое начальное состояние history. В этой bounded сверке новых отсутствующих
+UI actions не подтверждено; полная engine/visual parity остаётся pending.
+
+Focused проверки: 23/23 (16 typed helpers, import boundary, 4 RAG lifecycle,
+2 actual React rich-text/security/copy cases). Rich text сравнивается с legacy
+на синтетических headings/lists/start numbers, CRLF, fences/unclosed streaming code,
+HTML, безопасных и опасных ссылках. Copy success/error проверяет React callbacks.
+RAG теперь также связывает code copy с React callback и выводит ошибку clipboard
+в существующий status; прежняя HTML-кнопка в React RAG не имела обработчика.
+Финальная интеграция: весь frontend Node suite 361/361 (включая legacy),
+176/176 прежних + 8/8 новых browser cases, UI backend contracts 12/12;
+types/build/fingerprint, memory map и форматирование проходят.
+
 # R9 — текущая сверка, 2026-12-25
 
 Текущие владельцы и уровни свидетельств сведены в [матрицу действий](#карта-функциональности).
@@ -760,7 +787,7 @@ retry после ошибки, отсутствие success старой опе�
 | Профили, выбор чата, создание, rename/delete, история | `frontend/js/profiles.js`, `frontend/js/sessions.js`, `frontend/js/events/navigation.js` | `react/src/components/Sidebar.tsx`, `react/src/features/chat/useChat.ts`, `react/src/features/settings/ProfileSettings.tsx`, `react/src/features/settings/SettingsDialog.tsx` | `/profiles`, `/profiles/{id}/preferences`, `/sessions`, `/sessions/{id}/messages`. Проверить изоляцию двух синтетических профилей и быстрые переходы при незавершённых запросах. | C; U scope guards; B profile return R6, settings lifecycle R7; L только R6 subset. |
 | Composer, Enter/Shift+Enter, отмена | `frontend/partials/chat-composer.html`, `frontend/js/composer.js`, `frontend/js/chat-send.js`, `frontend/js/events/composer.js` | `react/src/features/chat/ChatComposer.tsx`, `react/src/useAppController.ts`, `react/src/applicationActions.ts`, `react/src/features/chat/useChat.ts` | Controlled draft; блокировки busy/upload; `/chat/tasks`, scoped cancel. Проверить stop до получения task id и создание первого чата. | C; U scope/tasks; B lifecycle/early cancel R6; L только R6 subset. |
 | Поток ответа, восстановление незавершённой задачи, reasoning | `frontend/js/chat-tasks.js`, `frontend/js/messages.js`, `frontend/js/message-dialogs.js` | `react/src/features/chat/taskClient.ts`, `react/src/features/chat/useChat.ts`, `react/src/features/chat/MessageList.tsx`, `react/src/features/tools/ReasoningDialog.tsx` | SSE `status/model_selected/delta/reasoning/done/cancelled/error` вместе с poll; sequence и replay handling; повторная загрузка persisted messages. Проверить reconnect, дубликаты событий, reload и смену scope. | C; U transport/replay; B SSE/history/recovery R6; L только R6 subset. Full real-network reconnect pending. |
-| Markdown, code copy, ссылки доказательств, retry, scroll, waiting | `frontend/js/markdown.mjs`, `frontend/js/messages.js`, `frontend/js/layout.js`, `frontend/js/events/composer.js` | `react/src/features/chat/MessageList.tsx`, `react/src/shared/clipboard.ts` | Общий `formatRichMessage` из legacy; message/code copy, retry callback, jump вниз, waiting dots, блокировка служебного envelope. Проверить опасную разметку синтетическими строками, ошибки clipboard и scroll при streaming. | C; U rich text/typewriter; B layout R8. Clipboard failures/long-stream scroll matrix pending. |
+| Markdown, code copy, ссылки доказательств, retry, scroll, waiting | `frontend/js/markdown.mjs`, `frontend/js/messages.js`, `frontend/js/layout.js`, `frontend/js/events/composer.js` | `react/src/features/chat/MessageList.tsx`, `react/src/shared/clipboard.ts` | Typed `shared/markdown.ts` и React `shared/RichText.tsx`; message/code copy, retry callback, jump вниз, waiting dots, блокировка служебного envelope. Проверить опасную разметку синтетическими строками, ошибки clipboard и scroll при streaming. | C; U rich text/typewriter; B layout R8. Clipboard failures/long-stream scroll matrix pending. |
 | Выбор модели, Auto Router, Local Calculator, thinking | `frontend/js/model-catalog.js`, `frontend/js/model-picker.js`, `frontend/js/model_thinking.mjs`, `frontend/js/chat_model_catalog.mjs` | `react/src/features/chat/ChatHeader.tsx`, `react/src/features/chat/ThinkingControl.tsx`, `react/src/features/chat/useChat.ts`, `react/src/useAppController.ts`, `react/src/applicationActions.ts` | Общий `buildSelectableChatModels`; `/models`, `/model_settings`, сохранение модели сессии, условный `/models/preload`. Проверить отсутствие установленной LLM, специальные модели и overrides thinking. | C; U catalog/settings; B drafts R7/catalog layout R8. Real Auto Router/thinking matrix pending. |
 | Изображения: picker, paste/drop, preview, upload/remove, Vision | `frontend/js/chat-attachments.js`, `frontend/js/file-drop.js`, `frontend/js/events/composer.js` | `react/src/features/chat/useAttachments.ts`, `react/src/features/chat/ChatComposer.tsx`, `react/src/useAppController.ts`, `react/src/applicationActions.ts` | `/chat/attachments`, attachment ids в task; PNG/JPEG/WebP, профильные лимиты, abort/object URL cleanup. Проверить удаление во время upload и смену профиля/сессии. | C; U attachment policy; B actual App drop R6. Real upload/Vision/paste matrix pending. |
 | Поиск в базе через composer и ожидание/отмена | `frontend/js/knowledge-search.js`, `frontend/js/knowledge_search_client.mjs`, `frontend/js/knowledge_search_wait.mjs` | `react/src/useAppController.ts`, `react/src/applicationActions.ts`, `react/src/features/chat/useChat.ts`, `react/src/features/tools/ConfirmDialog.tsx` | `/chat/knowledge-search/tasks`, scoped poll/cancel, лимит 4000 символов, текст без изображений, восстановление запроса при отмене. Проверить завершение задачи при открытом окне ожидания. | C; U search wait/scope. Live search/wait/cancel browser parity pending. |
@@ -781,9 +808,9 @@ retry после ошибки, отсутствие success старой опе�
 
 ## Архитектурные границы и наблюдаемые различия
 
-- После A01 React entry импортирует глобально только `react/src/styles/tokens.css` и `react/src/styles/base.css`; стили экранов и компонентов находятся в `*.module.css`. `MessageList.tsx` использует чистый formatter `frontend/js/markdown.mjs`; `useChat.ts` и `SettingsDialog.tsx` — `frontend/js/chat_model_catalog.mjs`. Это намеренная зависимость от legacy-файлов: удалять весь `frontend/` сейчас нельзя. `frontend/js/app.js` и imperative DOM controllers React entry не загружает.
+- React entry импортирует глобально только `react/src/styles/tokens.css` и `react/src/styles/base.css`; стили экранов и компонентов находятся в `*.module.css`. Все локальные runtime imports остаются в `react/src/`; typed helpers и React RichText заменили четыре прежних прямых импорта frontend helpers. `frontend/` сохраняется для явного fallback, сборки legacy и legacy tests; удалять его без удаления этих потребителей нельзя.
 - Основное React-состояние находится в `useAppController.ts`, `useChat.ts`, feature hooks и компонентах; App только компонует интерфейс; Redux в текущей композиции не используется. `shared/types.ts` описывает границу данных; `shared/api.ts` выполняет fetch/JSON/FormData и передаёт `AbortSignal`.
-- `shared/storage.ts` сохраняет старые ключи profile/session/model/theme; sidebar использует `sidebar_open`, настройки — `localcortex_simple_settings_tab`. Это **не подтверждение переноса всех** legacy persistence keys: у `dev:frontend/js/constants.js` также есть collapsed/library/pipeline keys. Сверить каждый важный preference отдельно.
+- `shared/storage.ts` сохраняет старые ключи profile/session/model/theme; sidebar использует `sidebar_open`, настройки — `localcortex_simple_settings_tab`. `SettingsDialog.tsx` хранит четыре expanded keys chat/asr/tts library и ASR pipeline. ASR history намеренно открывается при показе инструмента, сворачивается после выбора; TTS history читает сохранённый ключ, но initial default отличается от legacy. Полная storage/browser matrix не объявляется.
 - Admin token кешируется в `sessionStorage` под `localcortex_admin_token`; privileged helper добавляет `X-LocalCortex-Admin-Token` и после первого 403 может запросить token заново. Реальные значения токенов в документ не включать.
 - Legacy `app.js` вызывает `offerEmbeddingSetup()` при bootstrap. React `EmbeddingSetupOffer.tsx` теперь предлагает настройку при пустом composer и отсутствии других окон, сохраняет старый ключ profile/model и запускает install только после подтверждения. Панель RAG открывается после принятия запроса установки; реальный download и браузерное предложение pending.
 - React `typewriter.ts`/`useTypewriter.ts` теперь отделяют authoritative text от отображаемой очереди: cadence 28ms, Unicode-aware adaptive chunks и final flush; reduced-motion/cancel/error показывают текст сразу. Очередь имеет unit-проверки; визуальное совпадение streaming ещё не подтверждено.

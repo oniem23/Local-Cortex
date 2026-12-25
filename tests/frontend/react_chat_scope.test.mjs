@@ -35,7 +35,7 @@ let source = stripTypeScriptTypes(
 source = source
   .replace(/from "react"/g, `from ${JSON.stringify(hooksUrl)}`)
   .replace(
-    /from "(?:\.\.\/\.\.\/shared\/(?:api|diagnostics|storage)|\.\/taskClient|\.\.\/\.\.\/\.\.\/\.\.\/frontend\/js\/chat_model_catalog\.mjs)"/g,
+    /from "(?:\.\.\/\.\.\/shared\/(?:api|diagnostics|storage|chatModelCatalog)|\.\/taskClient|\.\.\/\.\.\/\.\.\/\.\.\/frontend\/js\/chat_model_catalog\.mjs)"/g,
     `from ${JSON.stringify(fixturesUrl)}`,
   );
 const { useChat } = await import(dataModule(source));

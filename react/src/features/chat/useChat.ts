@@ -1,4 +1,4 @@
-import { buildSelectableChatModels } from "../../../../frontend/js/chat_model_catalog.mjs";
+import { buildSelectableChatModels } from "../../shared/chatModelCatalog";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, errorMessage, request, scopeQuery } from "../../shared/api";
 import { logDiagnostic } from "../../shared/diagnostics";

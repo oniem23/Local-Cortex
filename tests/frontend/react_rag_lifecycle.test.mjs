@@ -9,7 +9,7 @@ const moduleUrl = (code) => `data:text/javascript;base64,${Buffer.from(code).toS
 const fixturesUrl =
   moduleUrl(`export default new Proxy({}, {get:(_,key)=>key});export const Button="button";let handler;export const setRequest=fn=>handler=fn;export const request=(...args)=>handler(...args);
 export const Switch="input";export const jsx=(type,props,key)=>({type,props,key});export const jsxs=jsx;export const Fragment='fragment';
-export const FilePicker=()=>null;export const RagGeneration=()=>null;export const RagAuditPanel=()=>null;
+export const RichText=()=>null;export const FilePicker=()=>null;export const RagGeneration=()=>null;export const RagAuditPanel=()=>null;
 export const ragError=code=>code;export const errorMessage=e=>e.message;
 export const delay=(_ms,signal)=>new Promise((_resolve,reject)=>signal.addEventListener('abort',()=>reject(new DOMException('aborted','AbortError'))));`);
 const uploadUrl = moduleUrl(
@@ -25,10 +25,6 @@ let code = (
   )
 ).code;
 code = code
-  .replace(
-    'from "../../shared/richText"',
-    `from ${JSON.stringify(new URL("../../frontend/js/markdown.mjs", import.meta.url).href)}`,
-  )
   .replace('from "./ragUpload"', `from ${JSON.stringify(uploadUrl)}`)
   .replace(
     /from "react"/g,

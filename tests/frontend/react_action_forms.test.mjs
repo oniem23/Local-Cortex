@@ -96,7 +96,7 @@ test("Attachment removal renders through the real Button without submitting its 
 
 const featureHelpers = data(`export default new Proxy({}, {get:(_,key)=>key});
 export const Switch="input";export const FilePicker=()=>null;export const RagGeneration=()=>null;export const RagAuditPanel=()=>null;export const McpTechnicalDetails=()=>null;
-export const request=async()=>({});export const privilegedRequest=request;export const errorMessage=()=>"";export const ragError=()=>"";export const formatRichMessage=()=>"";export const delay=async()=>{};export const uploadRagBatches=async()=>({});`);
+export const request=async()=>({});export const privilegedRequest=request;export const errorMessage=()=>"";export const ragError=()=>"";export const RichText=()=>null;export const delay=async()=>{};export const uploadRagBatches=async()=>({});`);
 for (const [file, name, label] of [
   ["../../react/src/features/tools/RagTool.tsx", "RagTool", "Найти"],
   ["../../react/src/features/settings/PluginSettings.tsx", "PluginSettings", "Добавить MCP"],

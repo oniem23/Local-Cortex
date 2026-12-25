@@ -14,6 +14,21 @@ R0 не запускался отдельным повторным перено�
 завершён; runtime-пробелы перечислены в матрице миграции. Legacy сохраняется
 по решению A08.
 
+## Остаток legacy — прямые React dependencies устранены, 2026-12-25
+
+Последующая сверка подтвердила четыре прямых импорта pure JS helpers из frontend,
+а не четыре отсутствующих React экрана. Они заменены typed shared TS modules:
+`chatModelCatalog.ts`, `ollamaInstall.ts`, `runtimeDiagnostics.ts`, `markdown.ts`.
+`RichText.tsx` выводит текст/списки/код/разрешённые ссылки через React и владеет
+scoped CSS и copy callbacks; Chat/RAG больше не используют HTML injection.
+Удалены HTML adapter `richText.ts` и broad `*.mjs` declaration `markdown.d.ts`.
+Entry boundary теперь запрещает любой local import вне React sources.
+
+23 focused tests прошли (helpers/security/render/copy/boundary/RAG lifecycle).
+Legacy helpers и controllers остаются для fallback и существующих legacy tests;
+историческая таблица A08 ниже описывает состояние до этого follow-up.
+Action/preference сверка и ограничения parity — в текущем начале react-migration.md.
+
 ## A01 — завершено, 2026-12-20
 
 React больше не импортирует `frontend/css/style.css`; глобальный React stylesheet

@@ -5,7 +5,7 @@ import studio from "./RagTools.module.css";
 import fields from "../../components/Fields.module.css";
 import { Switch } from "../../components/Switch";
 import { FilePicker } from "../../components/FilePicker";
-import { formatRichMessage } from "../../shared/richText";
+import { RichText } from "../../shared/RichText";
 import { useEffect, useRef, useState } from "react";
 import { request } from "../../shared/api";
 import { errorMessage } from "./types";
@@ -540,10 +540,14 @@ export function RagTool({
                   tabIndex={0}
                   role="region"
                   aria-label="Текст найденного фрагмента"
-                  dangerouslySetInnerHTML={{
-                    __html: formatRichMessage(item.text || item.content || ""),
-                  }}
-                />
+                >
+                  <RichText
+                    text={item.text || item.content || ""}
+                    onCopyError={() => {
+                      if (scopeRef.current === scope) setStatus("Не удалось скопировать код.");
+                    }}
+                  />
+                </div>
                 {item.chunk_id != null && (
                   <a
                     data-control="button"

@@ -4,7 +4,7 @@ import styles from "./MessageList.module.css";
 import { useEffect, useRef, useState } from "react";
 import { useTypewriter } from "./useTypewriter";
 import { copyText } from "../../shared/clipboard";
-import { formatRichMessage } from "../../shared/richText";
+import { RichText } from "../../shared/RichText";
 import type { ChatAttachment, ChatMessage } from "../../shared/types";
 interface MessageListProps {
   messages: readonly ChatMessage[];
@@ -39,22 +39,10 @@ function RichMessage({
   onError: (message: string) => void;
 }) {
   const displayed = useTypewriter(text, active, interrupted);
-  const blocks: string[] = [];
-  const html = formatRichMessage(displayed, {
-    registerCodeBlock: (code: string) => blocks.push(code) - 1,
-  });
   return (
-    <div
-      className={styles["message-card__body"]}
-      dangerouslySetInnerHTML={{ __html: html }}
-      onClick={(event) => {
-        const button = (event.target as HTMLElement).closest<HTMLElement>("[data-code-copy-index]");
-        if (!button) return;
-        const code = blocks[Number(button.dataset.codeCopyIndex)];
-        if (code !== undefined)
-          void copyText(code).catch(() => onError("Не удалось скопировать код."));
-      }}
-    />
+    <div className={styles["message-card__body"]}>
+      <RichText text={displayed} onCopyError={() => onError("Не удалось скопировать код.")} />
+    </div>
   );
 }
 export function MessageList({

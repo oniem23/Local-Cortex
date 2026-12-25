@@ -1,4 +1,4 @@
-import { emitRuntimeDiagnostic } from "../../../frontend/js/runtime_diagnostics.mjs";
+import { emitRuntimeDiagnostic } from "./runtimeDiagnostics";
 import type { Profile } from "./types";
 export function logDiagnostic(
   event: string,

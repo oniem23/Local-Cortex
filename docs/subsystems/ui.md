@@ -1,5 +1,10 @@
 # Web UI
 
+После R9, 2026-12-25: четыре прямых legacy JS зависимости перенесены в typed TS
+модули React; Chat/RAG выводят Markdown через RichText без dangerouslySetInnerHTML.
+Main import graph теперь замкнут на react/src. Legacy helper copies остаются только
+для отдельного fallback; сведения R9 ниже отражают предыдущее состояние.
+
 R9 (2026-12-25): owner chain — `main.tsx` → `App` → `useAppController` +
 `ApplicationView` → `ApplicationWorkspace` / `ApplicationOverlays`.
 `applicationActions.ts` создаёт callbacks без собственного state; controller
