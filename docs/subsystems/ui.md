@@ -1,5 +1,11 @@
 # Web UI
 
+R8 (2026-12-25): владение CSS Modules экранов A01/A07 сохранено, global base/tokens
+и legacy CSS consumers не менялись. Новые actual-App layout regressions проверяют
+длинные записи ASR/TTS/RAG/Analytics и Chat/catalog, fullscreen/scroll/content bounds
+и геометрию действий в light/dark desktop/mobile. Production CSS менять не
+потребовалось; это ограниченная geometry-проверка с synthetic HTTP.
+
 R7 (2026-12-25): разделение inventory → scoped drafts → transfer из A06
 перепроверено tracked actual-App browser scenarios. Новых production изменений
 не потребовалось. Profile PATCH, autosave, ошибки/retry/reopen, model reset/switch,

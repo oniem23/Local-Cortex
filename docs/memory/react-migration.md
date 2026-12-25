@@ -1,5 +1,11 @@
 # React migration: карта и границы доказательств
 
+R8, 2026-12-25: существующие CSS Modules экранов сверены с владением R1;
+tracked actual-App synthetic HTTP подтверждает ограниченные layout-сценарии
+ASR/TTS/RAG/Settings/Analytics и Chat/каталога в Chrome desktop/mobile и
+light/dark. Legacy CSS и общие tokens сохранены. [Границы R8](react-structure-audit.md#r8--css-modules-экранов-по-разделам).
+Это не полная визуальная или engine parity.
+
 R7 settings regression, 2026-12-25: существующее разделение A06 сверено по
 inventory → scoped drafts → transfer без повторного переноса. Новый tracked
 `tests/browser/settings_lifecycle.test.mjs` выполняет actual App с synthetic HTTP:

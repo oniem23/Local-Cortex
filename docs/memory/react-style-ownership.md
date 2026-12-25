@@ -102,3 +102,8 @@ R5 (2026-12-24): Select/SidebarPanel/WindowShell imports сохранены бе
 переноса CSS. Tracked select/shell browser fixtures проверяют module isolation
 unscoped sentinels и вычисляемую portal geometry отдельно от статического
 оформления; две темы и 1200/390px. Explicit cross-module связи выше сохранены.
+
+R8 (2026-12-25): карта владельцев не изменилась. Browser layout suites screen_layout
+и chat_layout проверяют длинное содержимое и границы экранов с реальными modules.
+Ни одно legacy/global правило не удалялось: legacy entry сохраняет своих
+потребителей. Динамические геометрии и shared tokens сохранены.

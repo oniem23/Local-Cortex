@@ -563,3 +563,13 @@ scoped profile/model drafts (autosave, save failure/retry/reopen, reset/model sw
 late old-profile response), transfer preview scope/error/retry и выбранные export IDs.
 Общий browser suite — 152 cases. Import cleanup и export observation/cancel
 дополняют focused hook tests; реальные архивы и движки здесь не используются.
+
+## Screen layout — R8
+
+`screen_layout.test.mjs`: 16 actual-App cases ASR/TTS/RAG/Settings-Analytics,
+30 длинных synthetic entries; studio fullscreen, internal dialog scroll, content
+horizontal bounds и геометрия действий. `chat_layout.test.mjs` +
+`fixtures/chatLayoutApi.mjs`: 8 cases длинной истории/кода, composer и 18 строк
+каталога. Chrome 1200/390 × light/dark, HTTP synthetic. Общий suite — 176 cases.
+Это geometry regression, не pixel-perfect screenshot review всех экранов и не
+engine verification. Markdown pipe tables остаются текстом существующего formatter.
