@@ -193,7 +193,7 @@ A09 browser fixtures (`tests/browser/controls.test.mjs`, `application.test.mjs`)
 используют настоящие React primitives/CSS и App с synthetic HTTP:
 `npm run test:react:browser`. Это выбранные integration сценарии, а не
 подтверждение всех комбинаций props, live engines или полной доступности UI.
-Границы и запуск: [A09](../../../docs/memory/react-structure-audit.md#a09--завершено-2026-12-24),
+Границы и запуск: [A09](../../../docs/memory/react-migration.mdзавершено-2026-12-24),
 [TESTING](../../../docs/TESTING.md#react-browser-integration-a09).
 При добавлении публичного API обновите index, эту таблицу, примеры и связанные
 контракты; затронутые маршруты памяти ведёт `docs/memory/feature-map.json`.

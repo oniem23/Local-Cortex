@@ -37,7 +37,7 @@ The backend aliases `/ui/react`, `/ui/react/` and `/ui/react/index.html` redirec
 assets stay under `/ui/react/assets/`. The Vite URL on the development port is
 unchanged. Old legacy HTML URLs redirect to the guarded React document. Favicon and all runtime assets are React-owned; there is no frontend/ directory or legacy static mount.
 
-The structural migration is tracked in `docs/memory/react-structure-audit.md`. Confirmed browser/API scenarios and remaining runtime gaps are recorded in `docs/memory/react-migration.md`; structural completion does not prove complete engine parity. In particular, reconnect/cancel races, long running media tasks, mobile tool windows, model downloads, imports/exports and privileged MCP actions require validation before the React build replaces the released frontend.
+The structural migration is tracked in `docs/memory/react-migration.md`. Confirmed browser/API scenarios and remaining runtime gaps are recorded in `docs/memory/react-migration.md`; structural completion does not prove complete engine parity. In particular, reconnect/cancel races, long running media tasks, mobile tool windows, model downloads, imports/exports and privileged MCP actions require validation before the React build replaces the released frontend.
 
 ## Release distribution
 

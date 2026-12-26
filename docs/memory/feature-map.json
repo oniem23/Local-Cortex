@@ -147,7 +147,6 @@
         "docs/subsystems/ui.md",
         "docs/ARCHITECTURE.md",
         "docs/memory/react-migration.md",
-        "docs/memory/react-structure-audit.md",
         "docs/memory/react-style-ownership.md",
         "react/src/components/README.md",
         "docs/TESTING.md",
