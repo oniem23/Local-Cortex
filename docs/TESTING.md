@@ -615,3 +615,14 @@ Backend smoke с отдельными временными data/DB/log/RAG paths
 старые URL307, favicon200, legacy JS404. Browser suite использует synthetic HTTP
 и не доказывает работу всех реальных ASR/TTS/OCR/RAG engines. Ранее описанная
 live-проверка чата остаётся отдельным ограниченным свидетельством.
+
+
+Финальная проверка React-only сборки, 2026-12-26: настоящий Uvicorn/FastAPI
+обслуживает текущий `react/dist` в Chrome headless, 1200×900 и 390×900.
+На обоих размерах entry200, generated JS/CSS200, настройки открываются и
+закрываются, document horizontal overflow отсутствует, pageerror=0. Использованы
+отдельные временные data/DB/log/RAG paths и недоступный loopback engine endpoint;
+пользовательская БД и модели не менялись. Первая попытка smoke-run имела неоднозначный
+locator двух кнопок «Открыть настройки»; после указания topbar aria-label оба
+сценария прошли. Проверка не выполняла генерацию или загрузку моделей.
+Повторный targeted import graph/composition/style ownership suite — 7/7.
