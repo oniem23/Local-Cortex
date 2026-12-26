@@ -94,7 +94,8 @@ class CommitDataGateTests(unittest.TestCase):
             git("add", "data")
             original_run = subprocess.run
             with patch.object(
-                MODULE.subprocess, "run",
+                MODULE.subprocess,
+                "run",
                 side_effect=lambda command, **kwargs: original_run(command, cwd=root, **kwargs),
             ):
                 paths = MODULE.changed_paths(
@@ -107,7 +108,8 @@ class CommitDataGateTests(unittest.TestCase):
             git("rm", "-r", "data")
             git("commit", "-m", "remove synthetic runtime data")
             with patch.object(
-                MODULE.subprocess, "run",
+                MODULE.subprocess,
+                "run",
                 side_effect=lambda command, **kwargs: original_run(command, cwd=root, **kwargs),
             ):
                 paths = MODULE.changed_paths(

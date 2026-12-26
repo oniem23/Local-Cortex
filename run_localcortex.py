@@ -553,8 +553,12 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--no-browser", action="store_true", help="Do not open the UI in a browser")
     parser.add_argument("--no-reload", action="store_true", help="Run uvicorn without --reload")
-    parser.add_argument("--react-dev", action="store_true", help="Start backend and Vite with React hot reload")
-    parser.add_argument("--ui-port", type=int, default=5173, help="Vite port for --react-dev (strict)")
+    parser.add_argument(
+        "--react-dev", action="store_true", help="Start backend and Vite with React hot reload"
+    )
+    parser.add_argument(
+        "--ui-port", type=int, default=5173, help="Vite port for --react-dev (strict)"
+    )
     parser.add_argument(
         "--exec-backend",
         action="store_true",
@@ -608,13 +612,23 @@ def main() -> None:
         open_browser_delayed(ui_url)
     if args.react_dev:
         env = os.environ.copy()
-        env.update(PYTHONPATH=str(ROOT), LOCALCORTEX_HOST=args.host, LOCALCORTEX_PORT=str(actual_port),
-                   LOCALCORTEX_LAN_MODE="0" if is_loopback_bind_host(args.host) else "1",
-                   LOCALCORTEX_API_URL=f"http://127.0.0.1:{actual_port}")
+        env.update(
+            PYTHONPATH=str(ROOT),
+            LOCALCORTEX_HOST=args.host,
+            LOCALCORTEX_PORT=str(actual_port),
+            LOCALCORTEX_LAN_MODE="0" if is_loopback_bind_host(args.host) else "1",
+            LOCALCORTEX_API_URL=f"http://127.0.0.1:{actual_port}",
+        )
         if args.host not in ("0.0.0.0", "127.0.0.1", "localhost"):
             proxy_host = "[::1]" if args.host in ("::", "::1") else args.host
             env["LOCALCORTEX_API_URL"] = f"http://{proxy_host}:{actual_port}"
-        run_development(ROOT, build_backend_cmd(py, args.host, actual_port, not args.no_reload), env, args.host, args.ui_port)
+        run_development(
+            ROOT,
+            build_backend_cmd(py, args.host, actual_port, not args.no_reload),
+            env,
+            args.host,
+            args.ui_port,
+        )
         return
     start_backend(
         py,

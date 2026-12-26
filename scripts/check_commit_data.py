@@ -63,8 +63,14 @@ def changed_paths(args: argparse.Namespace) -> list[str]:
         cmd = ["git", "ls-tree", "-r", "--name-only", "-z", "HEAD"]
     else:
         cmd = [
-            "git", "log", "-m", "--format=", "--name-only", "-z",
-            "--diff-filter=ACMR", f"{args.range}..HEAD",
+            "git",
+            "log",
+            "-m",
+            "--format=",
+            "--name-only",
+            "-z",
+            "--diff-filter=ACMR",
+            f"{args.range}..HEAD",
         ]
     result = subprocess.run(cmd, check=True, capture_output=True, text=True)
     return sorted(set(path for path in result.stdout.split("\0") if path))

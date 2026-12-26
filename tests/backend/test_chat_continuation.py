@@ -119,14 +119,14 @@ class ChatContinuationTests(unittest.TestCase):
             self.assertEqual(provider.call_count, 1)
 
     def test_direct_vision_privacy_guard_covers_pass_boundary(self):
-        secret = "LOCALCORTEX_PRIVATE_CANARY_123456789"
-        messages = [{"role": "system", "content": secret}, {"role": "user", "content": "task"}]
+        canary = "LOCALCORTEX_PRIVATE_CANARY_123456789"
+        messages = [{"role": "system", "content": canary}, {"role": "user", "content": "task"}]
         for streaming in [False, True]:
             with self.subTest(streaming=streaming), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory)
                 outputs = [
-                    Result(secret[:18], done_reason="length"),
-                    Result(secret[18:], done_reason="stop"),
+                    Result(canary[:18], done_reason="length"),
+                    Result(canary[18:], done_reason="stop"),
                 ]
                 if streaming:
                     outputs = [
@@ -162,18 +162,18 @@ class ChatContinuationTests(unittest.TestCase):
                         json.loads(line)["text"]
                         for line in (root / "delta").read_text().splitlines()
                     )
-                    self.assertNotIn(secret, text)
+                    self.assertNotIn(canary, text)
 
     def test_privacy_guard_covers_pass_boundary_nonstream_and_stream(self):
-        secret = "LOCALCORTEX_PRIVATE_CANARY_123456789"
-        messages = [{"role": "system", "content": secret}]
+        canary = "LOCALCORTEX_PRIVATE_CANARY_123456789"
+        messages = [{"role": "system", "content": canary}]
         split = 18
         with patch.object(
             ollama_runtime,
             "chat_completion_result",
             side_effect=[
-                Result(secret[:split], done_reason="length"),
-                Result(secret[split:], done_reason="stop"),
+                Result(canary[:split], done_reason="length"),
+                Result(canary[split:], done_reason="stop"),
             ],
         ):
             with self.assertRaises(HTTPException) as caught:
@@ -181,8 +181,8 @@ class ChatContinuationTests(unittest.TestCase):
             self.assertEqual(caught.exception.detail["code"], "protected_prompt_literal_detected")
         for field in ["content", "reasoning"]:
             outputs = []
-            first = {field: secret[:split]}
-            second = {field: secret[split:]}
+            first = {field: canary[:split]}
+            second = {field: canary[split:]}
             if field == "reasoning":
                 first["content"] = "first"
                 second["content"] = " last"
@@ -199,7 +199,7 @@ class ChatContinuationTests(unittest.TestCase):
                         "model", messages, settings={}
                     ):
                         outputs.append(getattr(event, field))
-            self.assertNotIn(secret, "".join(outputs))
+            self.assertNotIn(canary, "".join(outputs))
 
     def test_worker_text_and_direct_vision_stream_and_nonstream(self):
         for vision in [False, True]:

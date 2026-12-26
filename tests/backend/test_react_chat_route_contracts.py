@@ -28,10 +28,12 @@ class ReactChatRouteContracts(unittest.TestCase):
         self.tasks = self.stack.enter_context(patch.object(routes, "chat_tasks"))
         self.tasks.get_chat_task.return_value = self.task
         self.tasks.read_chat_task_deltas.return_value = (
-            [{"sequence": 1, "text": "Synthetic answer"}], 1
+            [{"sequence": 1, "text": "Synthetic answer"}],
+            1,
         )
         self.tasks.read_chat_task_reasoning.return_value = (
-            [{"sequence": 1, "text": "Synthetic reasoning"}], 1
+            [{"sequence": 1, "text": "Synthetic reasoning"}],
+            1,
         )
         self.tasks.cancel_chat_task.return_value = {**self.task, "state": "cancelled"}
         # Any unplanned storage access fails instead of reaching user data.
@@ -81,9 +83,7 @@ class ReactChatRouteContracts(unittest.TestCase):
             bodies.append(response.text)
         self.assertEqual(bodies[0], bodies[1])
         payloads = [
-            json.loads(line[6:])
-            for line in bodies[0].splitlines()
-            if line.startswith("data: ")
+            json.loads(line[6:]) for line in bodies[0].splitlines() if line.startswith("data: ")
         ]
         self.assertEqual([item["sequence"] for item in payloads if "sequence" in item], [1, 1])
         for event in ["model_selected", "reasoning", "delta", "done"]:
@@ -139,12 +139,18 @@ class ReactChatRouteContracts(unittest.TestCase):
                 path.write_text("{}", encoding="utf-8")
                 files[kind + "_path"] = str(path)
             task = dict(
-                self.task, **files, state="streaming",
-                assistant_message_id=99, _process=process,
+                self.task,
+                **files,
+                state="streaming",
+                assistant_message_id=99,
+                _process=process,
             )
             foreign = dict(
-                self.task, id="other-synthetic-task", profile_id=8,
-                _process=other_process, state="streaming",
+                self.task,
+                id="other-synthetic-task",
+                profile_id=8,
+                _process=other_process,
+                state="streaming",
             )
             with (
                 patch.object(routes, "chat_tasks", real_tasks),
@@ -169,7 +175,8 @@ class ReactChatRouteContracts(unittest.TestCase):
         db = Mock()
         db.get_profile.return_value = {"id": 7, "is_active": 1, "preferences": {}}
         db.create_session.return_value = {
-            "id": "synthetic-new-chat", "model_name": "synthetic-model"
+            "id": "synthetic-new-chat",
+            "model_name": "synthetic-model",
         }
         db.effective_settings.return_value = {
             "effective": {"rag_enabled": False, "summary_memory_limit": 0, "mem_turns": 0}

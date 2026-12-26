@@ -12,7 +12,9 @@ router = APIRouter()
 
 
 @router.api_route("/ui/", methods=["GET", "HEAD"], include_in_schema=False, response_model=None)
-@router.api_route("/ui/index.html", methods=["GET", "HEAD"], include_in_schema=False, response_model=None)
+@router.api_route(
+    "/ui/index.html", methods=["GET", "HEAD"], include_in_schema=False, response_model=None
+)
 def document(request: Request) -> HTMLResponse | FileResponse:
     root = config.UI_DIR.parent
     react_entry = config.UI_DIR / "dist" / "index.html"

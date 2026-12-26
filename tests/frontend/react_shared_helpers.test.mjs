@@ -89,34 +89,34 @@ import {
   emitRuntimeDiagnostic,
 } from "../../react/src/shared/runtimeDiagnostics.ts";
 test("diagnostic allowlist excludes private bodies, prompts, warnings and exception text", () => {
-  const secret = "PRIVATE_CHAT_TEXT";
-  const error = Object.assign(new Error(secret), {
+  const canary = "PRIVATE_CHAT_TEXT";
+  const error = Object.assign(new Error(canary), {
     code: "chat_final_answer_incomplete",
     status: 502,
     payload: {
       detail: {
         code: "chat_final_answer_incomplete",
-        message: secret,
+        message: canary,
         done_reason: "length",
-        query: secret,
+        query: canary,
       },
     },
   });
   const d = runtimeDiagnostic(
     "chat.failed",
-    { profile_id: 3, thinking: "auto", output_tokens: 4096, query: secret },
+    { profile_id: 3, thinking: "auto", output_tokens: 4096, query: canary },
     {
       error,
       result: {
-        reply: secret,
-        results: [{ content: secret }],
-        warnings: [secret],
+        reply: canary,
+        results: [{ content: canary }],
+        warnings: [canary],
         semantic: { status: "ready", provider: "ollama", model: "embeddinggemma:latest" },
-        planner: { status: "unavailable", reason: "planner_response_incomplete", raw: secret },
+        planner: { status: "unavailable", reason: "planner_response_incomplete", raw: canary },
       },
     },
   );
-  assert.equal(JSON.stringify(d).includes(secret), false);
+  assert.equal(JSON.stringify(d).includes(canary), false);
   assert.equal(d.completion.token_budget_exhausted, true);
   assert.equal(d.error.code, "chat_final_answer_incomplete");
   assert.equal(d.planner.reason, "planner_response_incomplete");

@@ -99,8 +99,8 @@ class McpMailChatTests(unittest.TestCase):
         )
 
     def test_protected_literal_in_tool_argument_never_reaches_gateway(self):
-        secret = "LOCALCORTEX_INTERNAL_CANARY_123456789"
-        requested = call(SEARCH, {"mailbox": "INBOX", "text": secret})
+        canary = "LOCALCORTEX_INTERNAL_CANARY_123456789"
+        requested = call(SEARCH, {"mailbox": "INBOX", "text": canary})
         with (
             patch.object(ChatService, "_authorized_mail_tools", return_value=TOOLS),
             patch(
@@ -113,7 +113,7 @@ class McpMailChatTests(unittest.TestCase):
                 ChatService().chat_completion_result(
                     "model",
                     [
-                        {"role": "system", "content": secret},
+                        {"role": "system", "content": canary},
                         {"role": "user", "content": "check mail"},
                     ],
                     settings={},
@@ -123,10 +123,10 @@ class McpMailChatTests(unittest.TestCase):
         execute.assert_not_called()
 
     def test_protected_literal_in_intermediate_reasoning_is_blocked_before_reuse(self):
-        secret = "LOCALCORTEX_INTERNAL_CANARY_987654321"
+        canary = "LOCALCORTEX_INTERNAL_CANARY_987654321"
         requested = call(SEARCH, {"mailbox": "INBOX", "text": "invoice"})
         intermediate = ollama_runtime.ChatCompletionResult(
-            "planning", reasoning=secret, tool_calls=[requested]
+            "planning", reasoning=canary, tool_calls=[requested]
         )
         with (
             patch.object(ChatService, "_authorized_mail_tools", return_value=TOOLS),
@@ -140,7 +140,7 @@ class McpMailChatTests(unittest.TestCase):
                 ChatService().chat_completion_result(
                     "model",
                     [
-                        {"role": "system", "content": secret},
+                        {"role": "system", "content": canary},
                         {"role": "user", "content": "check mail"},
                     ],
                     settings={},

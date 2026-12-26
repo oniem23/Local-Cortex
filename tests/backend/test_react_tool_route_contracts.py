@@ -26,7 +26,9 @@ class ReactToolRouteContracts(unittest.TestCase):
             "processed_chunks": 2,
             "total_chunks": 9,
         }
-        self.stack.enter_context(patch.object(reindex_tasks, "_TASKS", {"synthetic-index": self.task}))
+        self.stack.enter_context(
+            patch.object(reindex_tasks, "_TASKS", {"synthetic-index": self.task})
+        )
         self.rag.status.side_effect = lambda profile_id, **kwargs: {
             "profile_id": profile_id,
             "embedding_generation": {"status": "reindex_required"},
@@ -44,30 +46,54 @@ class ReactToolRouteContracts(unittest.TestCase):
         self.assertEqual(owned.status_code, 200)
         self.assertEqual(owned.json()["processed_chunks"], 2)
         status = self.client.get("/rag/status", params={"profile_id": 7001}).json()
-        self.assertEqual(status["embedding_generation"]["operation"]["task_id"], self.task["task_id"])
+        self.assertEqual(
+            status["embedding_generation"]["operation"]["task_id"], self.task["task_id"]
+        )
         foreign = self.client.get("/rag/status", params={"profile_id": 7002}).json()
         self.assertIsNone(foreign["embedding_generation"]["operation"])
 
     def test_context_delete_requires_session_and_preserves_explicit_scope(self):
         self.rag.delete_context_source.return_value = {"deleted": ["transcript:91"]}
-        incomplete = self.client.delete("/rag/contexts", params={"profile_id": 7001, "source_id": "transcript:91"})
+        incomplete = self.client.delete(
+            "/rag/contexts", params={"profile_id": 7001, "source_id": "transcript:91"}
+        )
         self.assertEqual(incomplete.status_code, 422)
         self.rag.delete_context_source.assert_not_called()
-        result = self.client.delete("/rag/contexts", params={"profile_id": 7001, "session_id": "synthetic-chat", "source_id": "transcript:91"})
+        result = self.client.delete(
+            "/rag/contexts",
+            params={
+                "profile_id": 7001,
+                "session_id": "synthetic-chat",
+                "source_id": "transcript:91",
+            },
+        )
         self.assertEqual(result.status_code, 200)
-        self.rag.delete_context_source.assert_called_once_with(7001, "synthetic-chat", "transcript:91")
+        self.rag.delete_context_source.assert_called_once_with(
+            7001, "synthetic-chat", "transcript:91"
+        )
 
     def test_tts_accepted_result_can_be_recovered_from_global_history(self):
         record = {"id": "synthetic-speech", "status": "queued", "text": "Synthetic speech"}
         self.tts.start_generation.return_value = record
-        generated = self.client.post("/tts/generate", json={"text": "Synthetic speech", "voice_id": "synthetic-voice", "provider": "piper"})
+        generated = self.client.post(
+            "/tts/generate",
+            json={"text": "Synthetic speech", "voice_id": "synthetic-voice", "provider": "piper"},
+        )
         self.assertEqual(generated.status_code, 202)
         self.assertEqual(generated.json()["id"], record["id"])
-        self.tts.start_generation.assert_called_once_with(text="Synthetic speech", voice_id="synthetic-voice", provider="piper")
-        completed = {**record, "status": "completed", "base_output_url": "/tts/output/synthetic-speech"}
+        self.tts.start_generation.assert_called_once_with(
+            text="Synthetic speech", voice_id="synthetic-voice", provider="piper"
+        )
+        completed = {
+            **record,
+            "status": "completed",
+            "base_output_url": "/tts/output/synthetic-speech",
+        }
         self.tts.get_history_item.return_value = completed
         self.tts.list_history.return_value = [completed]
-        self.assertEqual(self.client.get("/tts/history/synthetic-speech").json()["status"], "completed")
+        self.assertEqual(
+            self.client.get("/tts/history/synthetic-speech").json()["status"], "completed"
+        )
         self.assertEqual(self.client.get("/tts/history").json()["items"][0]["id"], record["id"])
 
     def test_chat_and_vision_exports_require_scope_and_forward_edited_text(self):

@@ -1,4 +1,5 @@
 """Synthetic release archives: no project runtime or user files are packaged."""
+
 import hashlib
 import json
 import tempfile
@@ -23,11 +24,12 @@ class ReactReleaseContracts(unittest.TestCase):
                 with ZipFile(target, "w") as archive:
                     archive.writestr(f"Local-Cortex-test/{source_path}", "Synthetic source")
 
-        with patch.object(release, "ROOT", root), patch.object(
-            release.shutil, "which", return_value="npm"
-        ), patch.object(release.subprocess, "check_output", side_effect=output), patch.object(
-            release.subprocess, "run", side_effect=run
-        ) as runner:
+        with (
+            patch.object(release, "ROOT", root),
+            patch.object(release.shutil, "which", return_value="npm"),
+            patch.object(release.subprocess, "check_output", side_effect=output),
+            patch.object(release.subprocess, "run", side_effect=run) as runner,
+        ):
             result = release.package_release("test", root / "out")
             return result, runner.call_args_list
 
