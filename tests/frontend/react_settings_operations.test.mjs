@@ -19,6 +19,7 @@ const compiled = (
 const state = {busy: false, status: ''};
 const busy = false;
 const operationRunning = {current: false};
+const actionScope = {current: {id: 7001, tab: "asr", revision: 0}};
 const transferView = {current: {open: true, revision: 0}};
 const setBusy = value => state.busy = value;
 const setStatus = value => state.status = value;

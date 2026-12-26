@@ -75,6 +75,7 @@ export interface ModelLibraryProps {
   onDownload?(id: string): void;
   onDelete?(id: string): void;
   onUpdate?(id: string): void;
+  onCheckUpdate?(id: string): void;
   onPreview?(id: string): void;
 }
 const categories: Record<string, string> = {
@@ -99,6 +100,7 @@ export function ModelLibrary({
   onDownload,
   onDelete,
   onUpdate,
+  onCheckUpdate,
   onPreview,
 }: ModelLibraryProps) {
   const [query, setQuery] = useState("");
@@ -222,6 +224,16 @@ export function ModelLibrary({
                             onClick={() => onPreview(id)}
                           >
                             Превью
+                          </Button>
+                        )}
+                        {local && onCheckUpdate && (
+                          <Button
+                            variant="ghost"
+                            disabled={busy || downloading}
+                            type="button"
+                            onClick={() => onCheckUpdate(id)}
+                          >
+                            Проверить обновления
                           </Button>
                         )}
                         {local && ready && onUpdate && (

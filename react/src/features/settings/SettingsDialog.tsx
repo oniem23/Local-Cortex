@@ -413,12 +413,18 @@ export function SettingsDialog({
     }
     return () => controller.abort();
   }, [open, tab]);
+  const actionScope = useRef({ id, tab, revision: 0 });
+  if (actionScope.current.id !== id || actionScope.current.tab !== tab)
+    actionScope.current = { id, tab, revision: actionScope.current.revision + 1 };
   const run = async (operation: () => Promise<void | string>) => {
     if (operationRunning.current) return;
     operationRunning.current = true;
     const revision = transferView.current.revision;
+    const scope = actionScope.current;
     const currentView = () =>
-      transferView.current.open && transferView.current.revision === revision;
+      transferView.current.open &&
+      transferView.current.revision === revision &&
+      actionScope.current.revision === scope.revision;
     setBusy(true);
     setStatus("Выполняется…");
     try {
@@ -590,6 +596,45 @@ export function SettingsDialog({
     void refresh().catch((error) => setInventoryError(errorMessage(error)));
     return "Задача загрузки принята.";
   };
+  const checkAsrUpdate = (target: string) =>
+    void run(async () => {
+      const revision = transferView.current.revision;
+      const scope = actionScope.current;
+      const result = await request<{
+        status?: string;
+        message?: string;
+        update_available?: boolean;
+        prepare_required?: boolean;
+        local_revision?: string;
+        remote_revision?: string;
+      }>(`/whisper/models/update-check/${encodeURIComponent(target)}`);
+      if (
+        !transferView.current.open ||
+        transferView.current.revision !== revision ||
+        actionScope.current.revision !== scope.revision
+      )
+        return;
+      const message = [
+        target,
+        result.message ||
+          (result.update_available
+            ? "Доступно обновление."
+            : result.status === "up_to_date"
+              ? "Модель актуальна."
+              : "Проверка завершена."),
+        result.status,
+        result.local_revision && `Локальная ревизия: ${result.local_revision}`,
+        result.remote_revision && `Удалённая ревизия: ${result.remote_revision}`,
+      ]
+        .filter(Boolean)
+        .join(" · ");
+      if (result.prepare_required) {
+        const accepted = await performModelAction("asr", "download", target);
+        return `${message} · ${accepted || "Подготовка запущена."}`;
+      }
+      await loadAsr();
+      return message;
+    });
   const modelAction = (
     kind: "chat" | "vision" | "asr" | "tts",
     action: "download" | "update" | "delete",
@@ -997,6 +1042,7 @@ export function SettingsDialog({
       }
       onDownload={(target) => modelAction(kind, "download", target)}
       onUpdate={(target) => modelAction(kind, "update", target)}
+      onCheckUpdate={kind === "asr" ? checkAsrUpdate : undefined}
       onDelete={(target) => modelAction(kind, "delete", target)}
     />
   );

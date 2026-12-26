@@ -167,6 +167,8 @@
         "tests/frontend/react_entry_boundaries.test.mjs",
         "tests/frontend/react_shared_helpers.test.mjs",
         "tests/browser/rich_text.test.mjs",
+        "tests/browser/analytics_parity.test.mjs",
+        "tests/browser/asr_update_check.test.mjs",
         "tests/frontend/react_library_api.test.mjs",
         "tests/types/tsconfig.ui.json",
         "tests/types/ui-api.tsx",

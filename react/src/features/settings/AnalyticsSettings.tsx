@@ -157,6 +157,11 @@ export function AnalyticsSettings({ profiles }: AnalyticsSettingsProps) {
       <p className={[typography["inline-status"]].join(" ")} role="status">
         {status}
       </p>
+      <p className={typography["subtle"]}>
+        Вызовов: {format(usage.totals?.requests)}. С данными:{" "}
+        {format(usage.totals?.reported_requests)}; без счётчика:{" "}
+        {format(usage.totals?.unreported_requests)}.
+      </p>
       <div className={[analyticsStyles["analytics-metrics"]].join(" ")}>
         {metrics.map(([key, title]) => (
           <div className={[analyticsStyles["analytics-metric"]].join(" ")} key={key}>
@@ -218,24 +223,35 @@ export function AnalyticsSettings({ profiles }: AnalyticsSettingsProps) {
                   </span>
                 </div>
                 {group.rows?.length ? (
-                  <table className={[analyticsStyles["analytics-table"]].join(" ")}>
-                    <thead>
-                      <tr>
-                        <th scope="col">Название</th>
-                        <th scope="col">Вызовы</th>
-                        <th scope="col">Токены</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {group.rows.map((row, index) => (
-                        <tr key={index}>
-                          <td>{format(row[group.key])}</td>
-                          <td>{format(row.requests)}</td>
-                          <td>{format(row.total_tokens)}</td>
+                  <div
+                    className={analyticsStyles["analytics-table-wrap"]}
+                    tabIndex={0}
+                    role="region"
+                    aria-label={`Таблица: ${group.title}`}
+                  >
+                    <table className={[analyticsStyles["analytics-table"]].join(" ")}>
+                      <thead>
+                        <tr>
+                          <th scope="col">Название</th>
+                          {metrics.map(([key, title]) => (
+                            <th scope="col" key={key}>
+                              {title}
+                            </th>
+                          ))}
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody>
+                        {group.rows.map((row, index) => (
+                          <tr key={index}>
+                            <th scope="row">{format(row[group.key])}</th>
+                            {metrics.map(([key]) => (
+                              <td key={key}>{format(row[key])}</td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 ) : (
                   <p
                     className={[typography["subtle"], analyticsStyles["analytics-empty"]].join(" ")}
