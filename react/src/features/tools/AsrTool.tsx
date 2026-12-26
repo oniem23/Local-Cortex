@@ -97,7 +97,7 @@ export function AsrTool({
     () => writeStored(storageKeys.asrHistoryCollapsed, historyCollapsed ? "1" : ""),
     [historyCollapsed],
   );
-  const [, setActivity] = useState<"transcribe" | "analysis" | null>(null);
+  const [activity, setActivity] = useState<"transcribe" | "analysis" | null>(null);
   const [textSearch, setTextSearch] = useState("");
   const [analysisMode, setAnalysisMode] = useState<"summary" | "smart_summary" | "full">(() => {
     const saved = readStored(storageKeys.asrAnalysisMode);
@@ -657,6 +657,9 @@ export function AsrTool({
             event.target.value = "";
           }}
         />
+        <p className={typography["inline-status"]} role="status">
+          {activity === "transcribe" ? `Идёт транскрибация… ${status}` : status}
+        </p>
         {sourceFile && (
           <section className={studio["react-asr-source"]}>
             <strong>{sourceFile.name}</strong>
@@ -757,9 +760,6 @@ export function AsrTool({
             Остановить
           </Button>
         )}
-        <p className={typography["inline-status"]} role="status">
-          {status}
-        </p>
       </aside>
       <section data-tool-editor className={studio["react-tool-editor"]}>
         <label className={fields["field"]}>

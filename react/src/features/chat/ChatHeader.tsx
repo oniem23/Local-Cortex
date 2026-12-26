@@ -48,16 +48,14 @@ export function ChatHeader({
           className={styles["icon-button"]}
           id="toggleSidebarButton"
           type="button"
-          aria-label="Открыть список диалогов"
+          aria-label={sidebarOpen ? "Свернуть список диалогов" : "Открыть список диалогов"}
           aria-controls="sidebar"
           aria-expanded={sidebarOpen}
           title={sidebarOpen ? "Свернуть список диалогов" : "Открыть список диалогов"}
           onClick={onSidebarToggle}
         >
           <svg className={styles["sidebar-toggle-icon"]} viewBox="0 0 24 24" aria-hidden="true">
-            <rect x="3" y="4" width="18" height="16" rx="3" />
-            <path d="M9 4v16" />
-            <path d={sidebarOpen ? "m16 9-3 3 3 3" : "m13 9 3 3-3 3"} />
+            <path d="M4 6h16M4 12h16M4 18h16" />
           </svg>
         </Button>
         <div className={styles["topbar__titles"]}>

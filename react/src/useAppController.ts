@@ -401,7 +401,12 @@ export function useAppController() {
       onAsrFileConsumed: actions.asrFileConsumed,
       profileId: chat.profileId,
       sessionId: chat.sessionId,
-      onClose: actions.closeTool,
+      onClose: () => {
+        if (tool === "asr" || tool === "tts")
+          setVisitedTools((previous) => previous.filter((item) => item !== tool));
+        actions.closeTool();
+      },
+      onMinimize: actions.closeTool,
       onTextReady: actions.acceptToolText,
       onSendText: canSend ? actions.sendToolText : undefined,
       preferences: activeProfile?.preferences as ToolPreferences | undefined,

@@ -158,13 +158,7 @@ __pycache__/
 *.sqlite3-wal
 *.sqlite3-shm
 app/db/**
-!app/db/**/
-!app/db/**/.gitkeep
-!app/db/.gitkeep
 app/data/**
-!app/data/**/
-!app/data/**/.gitkeep
-!app/data/.gitkeep
 *.local*-models
 tmp_logs/**
 !tmp_logs/.gitkeep

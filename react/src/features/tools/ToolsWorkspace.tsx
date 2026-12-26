@@ -15,6 +15,7 @@ export interface ToolsWorkspaceProps extends TextToolProps {
   profileId: number | null;
   sessionId: string | null;
   onClose: () => void;
+  onMinimize: () => void;
   visionSource?: VisionRagSource;
   onContextSaved?: (transcript: ToolTranscript) => void;
   latestAssistantText?: string;
@@ -37,6 +38,7 @@ export function ToolsWorkspace({
   profileId,
   sessionId,
   onClose,
+  onMinimize,
   onTextReady,
   onSendText,
   visionSource,
@@ -63,7 +65,12 @@ export function ToolsWorkspace({
       windowKey={activeTool === "asr" || activeTool === "tts" ? activeTool : undefined}
       title={activeTool ? titles[activeTool] : "Инструменты"}
       eyebrow="localCortex"
-      onClose={onClose}
+      onClose={() => {
+        if (activeTool === "asr" || activeTool === "tts")
+          setVisited((previous) => previous.filter((tool) => tool !== activeTool));
+        onClose();
+      }}
+      onMinimize={onMinimize}
       backdropId={
         activeTool === "ocr" ? "ocrBackdrop" : activeTool === "rag" ? "ragBackdrop" : undefined
       }

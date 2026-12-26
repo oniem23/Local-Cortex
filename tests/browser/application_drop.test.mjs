@@ -56,6 +56,7 @@ browserTest(
     await nav.getByRole("button", { name: /ASR Studio/ }).click();
     assert.equal(await editor.inputValue(), "Synthetic retained ASR draft");
     await studio.getByRole("button", { name: "Закрыть", exact: true }).click();
+    assert.equal(await nav.getByRole("button", { name: /ASR Studio/ }).count(), 0);
     if (
       width === 390 &&
       (await page.locator("#toggleSidebarButton").getAttribute("aria-expanded")) === "true"
@@ -71,9 +72,11 @@ browserTest(
     await rag.waitFor();
     await rag.getByRole("button", { name: "Закрыть", exact: true }).click();
     const tools = await dock(page);
-    assert.equal(await tools.getByRole("button").count(), 2);
-    assert(await tools.getByRole("button", { name: /ASR Studio/ }).isVisible());
+    assert.equal(await tools.getByRole("button").count(), 1);
     assert(await tools.getByRole("button", { name: /TTS Studio/ }).isVisible());
+    await tools.getByRole("button", { name: /TTS Studio/ }).click();
+    await tts.getByRole("button", { name: "Закрыть", exact: true }).click();
+    assert.equal(await tools.getByRole("button", { name: /TTS Studio/ }).count(), 0);
     assert.deepEqual(api.unexpected, []);
   },
 );

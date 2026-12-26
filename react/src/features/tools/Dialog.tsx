@@ -8,6 +8,7 @@ export function Dialog({
   title,
   eyebrow,
   onClose,
+  onMinimize,
   children,
   className = "",
   open = true,
@@ -17,6 +18,7 @@ export function Dialog({
   title: string;
   eyebrow?: string;
   onClose: () => void;
+  onMinimize?: () => void;
   children: ReactNode;
   className?: string;
   open?: boolean;
@@ -45,7 +47,7 @@ export function Dialog({
       panelRef={panel}
       className={className}
       onClose={onClose}
-      onMinimize={windowKey ? onClose : undefined}
+      onMinimize={windowKey ? onMinimize : undefined}
     >
       <div
         ref={body}
