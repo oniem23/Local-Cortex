@@ -22,7 +22,7 @@ def resolve_path(raw: str | None, fallback: Path) -> Path:
     return path.resolve()
 
 
-UI_DIR = PROJECT_ROOT / "frontend"
+UI_DIR = PROJECT_ROOT / "react"
 PROMPTS_DIR = PROJECT_ROOT / "backend" / "prompts"
 DATA_DIR = resolve_path(os.getenv("LOCALCORTEX_DATA_DIR"), PROJECT_ROOT / "data")
 LOG_DIR = resolve_path(os.getenv("LOCALCORTEX_LOG_DIR"), PROJECT_ROOT / ".temporary" / "logs")

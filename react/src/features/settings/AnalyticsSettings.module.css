@@ -1,0 +1,191 @@
+.analytics-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+.analytics-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+}
+
+.analytics-metric {
+  display: grid;
+  gap: 6px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-elevated);
+}
+
+.analytics-metric span {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.analytics-metric strong {
+  font-size: 20px;
+}
+
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.analytics-table th,
+.analytics-table td {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--border);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.analytics-table th:first-child,
+.analytics-table td:first-child {
+  text-align: left;
+}
+
+.analytics-breakdown {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-elevated);
+}
+
+.analytics-breakdown h4 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.analytics-breakdown {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--bg-elevated);
+  overflow: hidden;
+}
+
+.analytics-breakdown > summary {
+  padding: 14px 16px;
+  cursor: pointer;
+  min-height: 48px;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+.analytics-breakdown .analytics-table {
+  margin: 0;
+  min-width: 850px;
+  font-size: 13px;
+}
+.analytics-breakdown .analytics-table th,
+.analytics-breakdown .analytics-table td {
+  padding: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.analytics-breakdown .analytics-table th:first-child,
+.analytics-breakdown .analytics-table td:first-child {
+  min-width: 160px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.analytics-breakdown .analytics-table th {
+  position: sticky;
+  top: 0;
+  background: var(--bg-elevated);
+  color: var(--text-muted);
+  z-index: 1;
+}
+.analytics-breakdown .analytics-table tbody tr:nth-child(even) {
+  background: rgba(127, 127, 127, 0.05);
+}
+@media (max-width: 480px) {
+  .analytics-breakdown .analytics-table th,
+  .analytics-breakdown .analytics-table td {
+    padding: 10px 6px;
+  }
+}
+
+.analytics-report-heading,
+.analytics-breakdown-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.analytics-report-heading h4,
+.analytics-breakdown-heading h5 {
+  margin: 0;
+}
+.analytics-explorer {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 16px;
+  min-width: 0;
+}
+.analytics-view-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-self: start;
+}
+.analytics-view-nav > [role="tab"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+}
+.analytics-view-count {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.analytics-report-panel {
+  height: 420px;
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.analytics-report-panel .analytics-breakdown {
+  overflow: visible;
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.analytics-breakdown-heading {
+  padding: 16px;
+}
+.analytics-empty {
+  padding: 0 16px 16px;
+}
+@media (max-width: 700px) {
+  .analytics-explorer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .analytics-view-nav {
+    flex-direction: row;
+    flex-wrap: nowrap;
+  }
+  .analytics-report-panel {
+    height: 360px;
+  }
+}
+
+.analytics-report-panel:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: -2px;
+}
+
+.analytics-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+}

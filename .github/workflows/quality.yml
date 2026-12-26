@@ -66,7 +66,9 @@ jobs:
           python scripts/quality_python.py
 
       - name: Audit installed Python dependencies
-        run: python -m pip_audit
+        # Temporary exception: Pillow has no released fix for CVE-2026-137940.
+        # Remove when the pinned Pillow release contains the upstream fix.
+        run: python -m pip_audit --ignore-vuln CVE-2026-137940
 
       - name: Scan tracked working tree for new secrets
         run: |
@@ -114,8 +116,8 @@ jobs:
       - name: Run static and UI checks
         run: |
           python -m compileall -q backend tests tools scripts run_localcortex.py setup/internal
-          node --check frontend/js/app.js
-          node tests/frontend/markdown_rendering.test.mjs
+          npm run react:build
+          npm run test:react:types
           node --test tests/frontend/*.test.mjs
           for script in setup/setup_linux.sh setup/internal/bootstrap.sh setup/internal/start.sh start_linux.sh setup/internal/setup_whisper_cpp_macos.sh; do
             bash -n "$script"

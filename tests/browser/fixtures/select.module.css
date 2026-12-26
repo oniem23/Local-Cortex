@@ -1,0 +1,29 @@
+.root {
+  padding: 16px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.host {
+  position: fixed;
+  bottom: 16px;
+  left: 16px;
+  width: min(320px, calc(100vw - 32px));
+}
+.scroll {
+  height: 180px;
+  overflow: auto;
+  padding: 8px;
+  border: 1px solid var(--border);
+}
+.spacer {
+  height: 180px;
+}
+.field {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}

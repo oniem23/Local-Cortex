@@ -371,14 +371,13 @@ class RuntimeSecurityTestCase(unittest.TestCase):
         self.assertNotIn(task_id, chat_routes._CHAT_TASK_EVENT_CONNECTIONS)
 
     def test_ui_keeps_admin_token_session_only_and_scopes_task_requests(self) -> None:
-        frontend_js = Path(__file__).parents[2] / "frontend" / "js"
-        script = "\n".join(
-            path.read_text(encoding="utf-8") for path in sorted(frontend_js.rglob("*.js"))
-        )
-        self.assertIn("window.sessionStorage.setItem(ADMIN_TOKEN_SESSION_KEY, token)", script)
-        self.assertNotIn("window.localStorage.setItem(ADMIN_TOKEN_SESSION_KEY", script)
-        self.assertIn("[ADMIN_TOKEN_HEADER]: token", script)
-        self.assertIn("function chatTaskScopedUrl", script)
+        frontend = Path(__file__).parents[2] / "react" / "src"
+        api = (frontend / "shared" / "api.ts").read_text(encoding="utf-8")
+        task_client = (frontend / "features" / "chat" / "taskClient.ts").read_text(encoding="utf-8")
+        self.assertIn("sessionStorage.setItem(ADMIN_TOKEN_KEY, token)", api)
+        self.assertNotIn("localStorage.setItem(ADMIN_TOKEN_KEY", api)
+        self.assertIn('"X-LocalCortex-Admin-Token": token', api)
+        self.assertIn("scopeQuery(task.profile_id, task.session_id)", task_client)
 
     def test_monitor_timeout_terminates_process_and_removes_partial_artifacts(self) -> None:
         task_id = "timeout-task"

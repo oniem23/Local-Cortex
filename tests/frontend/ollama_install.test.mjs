@@ -1,12 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { isOllamaModelRef, parseOllamaInstallInput } from "../../frontend/js/ollama_install.mjs";
+import { isOllamaModelRef, parseOllamaInstallInput } from "../../react/src/shared/ollamaInstall.ts";
 
 test("accepts a model identifier and a single Ollama pull command", () => {
   assert.equal(parseOllamaInstallInput("qwen2.5:7b-instruct").model, "qwen2.5:7b-instruct");
   assert.equal(parseOllamaInstallInput("ollama pull gpt-oss:20b").model, "gpt-oss:20b");
-  assert.equal(parseOllamaInstallInput("ollama pull hf.co/user/model:Q4_K_M").model, "hf.co/user/model:Q4_K_M");
+  assert.equal(
+    parseOllamaInstallInput("ollama pull hf.co/user/model:Q4_K_M").model,
+    "hf.co/user/model:Q4_K_M",
+  );
 });
 
 test("accepts the common pull/run snippet but only returns pull model and marks run ignored", () => {

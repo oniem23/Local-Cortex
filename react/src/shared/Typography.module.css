@@ -1,0 +1,73 @@
+.eyebrow {
+  margin: 0 0 6px;
+  color: var(--text-soft);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.subtle {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+[data-rag-generation] .subtle {
+  margin: 0;
+}
+
+.inline-status {
+  min-height: 18px;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.inline-status--success {
+  color: #a3dfbf;
+}
+
+.inline-status--warning {
+  color: #f2cb90;
+}
+
+.inline-status--error {
+  color: #f0b4b4;
+}
+
+[data-model-transfer-uploads] .subtle {
+  margin: 0;
+}
+
+body:global(.theme-light) .inline-status--success {
+  border-color: rgba(22, 163, 74, 0.18);
+  color: #15803d;
+}
+
+body:global(.theme-light) .inline-status--warning {
+  border-color: rgba(183, 121, 31, 0.18);
+  color: #a16207;
+}
+
+body:global(.theme-light) .inline-status--error {
+  color: #be123c;
+}
+
+@media (max-width: 768px), (max-width: 960px) and (max-height: 480px) {
+  [data-window-kind="tts"] .inline-status,
+  [data-window-kind="tts"] .subtle {
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 640px) {
+  .subtle {
+    font-size: 12px;
+  }
+}
+[data-rag-search-section] > summary > .subtle,
+[data-rag-search-result] > summary > .subtle {
+  margin-left: 12px;
+  font-weight: 400;
+  font-size: 12px;
+}

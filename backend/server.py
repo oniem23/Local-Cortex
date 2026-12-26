@@ -66,7 +66,13 @@ app.include_router(mcp.router)
 
 app.include_router(ui.router)
 
-app.mount("/ui", StaticFiles(directory=config.UI_DIR, html=True), name="ui")
+# Serve only generated React assets. The directory is created
+# by npm run react:build and may not exist on a fresh checkout.
+app.mount(
+    "/ui/react",
+    StaticFiles(directory=config.UI_DIR / "dist", check_dir=False),
+    name="react",
+)
 
 
 @app.middleware("http")
@@ -81,4 +87,4 @@ async def disable_ui_cache(request: Request, call_next):
 
 @app.get("/", include_in_schema=False)
 def root():
-    return RedirectResponse(url="/ui/gui_html.html")
+    return RedirectResponse(url="/ui/index.html")

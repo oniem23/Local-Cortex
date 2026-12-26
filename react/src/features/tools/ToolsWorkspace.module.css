@@ -1,0 +1,12 @@
+@container (min-width: 800px) {
+  .asrWorkspace {
+    height: 100%;
+  }
+}
+
+.ocrPanel {
+  background: var(--tool-window-bg);
+}
+.ocrPanel > header {
+  background: var(--tool-window-header-bg);
+}

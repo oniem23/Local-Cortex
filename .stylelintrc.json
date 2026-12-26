@@ -8,7 +8,12 @@
     "media-query-no-invalid": true,
     "no-invalid-double-slash-comments": true,
     "property-no-unknown": true,
-    "selector-pseudo-class-no-unknown": true,
+    "selector-pseudo-class-no-unknown": [
+      true,
+      {
+        "ignorePseudoClasses": ["global", "local"]
+      }
+    ],
     "selector-pseudo-element-no-unknown": true,
     "string-no-newline": true,
     "unit-no-unknown": true

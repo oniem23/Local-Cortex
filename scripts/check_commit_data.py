@@ -30,8 +30,11 @@ def suspicious(path: str) -> bool:
     parts = PurePosixPath(normalized).parts
     name = parts[-1] if parts else ""
     lower = name.casefold()
-    if any(normalized == root or normalized.startswith(root + "/") for root in DATA_ROOTS):
-        return name not in ALLOW_IN_DATA
+    for root in DATA_ROOTS:
+        if normalized == root or normalized.startswith(root + "/"):
+            if root in {"rag_sources", "app/data", "app/db", "data"}:
+                return True
+            return name not in ALLOW_IN_DATA
     if PurePosixPath(lower).suffix in SENSITIVE_SUFFIXES:
         return True
     export_suffixes = {".html", ".json", ".jsonl", ".zip", ".txt", ".pdf", ".docx"}
@@ -55,13 +58,22 @@ def suspicious(path: str) -> bool:
 
 def changed_paths(args: argparse.Namespace) -> list[str]:
     if args.staged:
-        cmd = ["git", "diff", "--cached", "--name-only", "--diff-filter=ACMR"]
+        cmd = ["git", "diff", "--cached", "--name-only", "-z", "--diff-filter=ACMR"]
     elif args.full_tree:
-        cmd = ["git", "ls-tree", "-r", "--name-only", "HEAD"]
+        cmd = ["git", "ls-tree", "-r", "--name-only", "-z", "HEAD"]
     else:
-        cmd = ["git", "diff", "--name-only", "--diff-filter=ACMR", f"{args.range}...HEAD"]
+        cmd = [
+            "git",
+            "log",
+            "-m",
+            "--format=",
+            "--name-only",
+            "-z",
+            "--diff-filter=ACMR",
+            f"{args.range}..HEAD",
+        ]
     result = subprocess.run(cmd, check=True, capture_output=True, text=True)
-    return sorted(set(result.stdout.splitlines()))
+    return sorted(set(path for path in result.stdout.split("\0") if path))
 
 
 def main() -> int:

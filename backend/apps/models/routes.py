@@ -15,6 +15,6 @@ def list_models():
     return model_service.list_models()
 
 
-@router.delete("/models/{model_name}")
+@router.delete("/models/{model_name:path}")
 def delete_model(model_name: str):
     return model_service.delete_model(model_name)

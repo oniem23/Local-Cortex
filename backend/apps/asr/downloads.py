@@ -325,7 +325,7 @@ def _ensure_whisper_cpp_runtime_files(task_id: str, model: str, *, force: bool =
         task_id,
         state="running",
         message=f"{reason}. Это может занять несколько минут.",
-        percent=100.0,
+        percent=None,
         warnings=list(status.get("warnings") or []),
     )
 
@@ -334,6 +334,7 @@ def _ensure_whisper_cpp_runtime_files(task_id: str, model: str, *, force: bool =
         "WHISPER_CPP_DIR": str(config.SETTINGS.whisper_cpp_models_dir),
         "WHISPER_CPP_MODEL_FILE": str(whisper_cpp_model_path(model)),
         "WHISPER_CPP_ENABLE_COREML": "1" if config.SETTINGS.whisper_cpp_download_coreml else "0",
+        "WHISPER_CPP_UPDATE_SOURCE": "1" if force else "0",
     }
     try:
         subprocess.run(

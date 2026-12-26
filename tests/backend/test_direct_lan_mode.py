@@ -105,7 +105,7 @@ class DirectLanModeTests(unittest.TestCase):
 
         self.assertIn("without application-wide authentication or TLS", output.getvalue())
         self.assertIn("read and change localCortex data", output.getvalue())
-        self.assertIn("http://192.168.1.42:8123/ui/gui_html.html", output.getvalue())
+        self.assertIn("http://192.168.1.42:8123/ui/index.html", output.getvalue())
 
     def test_loopback_warning_does_not_claim_network_access(self) -> None:
         output = io.StringIO()
@@ -126,7 +126,7 @@ class DirectLanModeTests(unittest.TestCase):
             with patch("backend.api.meta.detect_private_lan_ipv4", return_value="192.168.1.42"):
                 items = meta.get_network_address_items()
 
-        self.assertEqual(items[0]["url"], "http://192.168.1.42:8123/ui/gui_html.html")
+        self.assertEqual(items[0]["url"], "http://192.168.1.42:8123/ui/index.html")
         self.assertFalse(items[0]["trusted"])
         self.assertIn("без TLS и общей авторизации", items[0]["detail"])
 
