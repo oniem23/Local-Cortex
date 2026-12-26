@@ -74,10 +74,12 @@ venv/bin/python -m uvicorn backend.server:app --host 127.0.0.1 --port 8000 --log
 
 Ручной аналог dependency/security checks из корня проекта (после setup):
 
+CI временно исключает только CVE-2026-137940 в Pillow 13.0.0: исправленный релиз ещё не опубликован. Уязвимость относится к операциям ImageMath; прямых вызовов ImageMath в коде проекта не найдено. После выхода исправленного Pillow нужно обновить зависимость и удалить исключение.
+
 ```bash
 venv/bin/python -m pip install ".[quality]"
 venv/bin/python -m pip check
-venv/bin/python -m pip_audit
+venv/bin/python -m pip_audit --ignore-vuln CVE-2026-137940
 venv/bin/bandit -r backend -ll -iii
 git ls-files -z --cached --others --exclude-standard | xargs -0 venv/bin/detect-secrets-hook --no-verify --json --baseline .secrets.baseline
 ```
