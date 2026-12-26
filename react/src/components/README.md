@@ -219,9 +219,8 @@ Space, disabled fieldset и focus-visible проверяются реальны�
 При временном native disabled во время сохранения фокус может уйти; автоматическое
 восстановление — отдельная политика потребителя, а не обещание примитива.
 
-Legacy fallback использует отдельный `frontend/css/components/selection.css`:
-только `body[data-legacy-ui] .legacy-switch`. Model export не получает этот класс,
-его checkbox остаётся нативным. React этот stylesheet не импортирует.
+С 2026-12-26 legacy fallback и его selection stylesheet удалены.
+Checkbox и Switch используют только собственные React CSS Modules.
 
 ## Навигация и потребители Tabs — R4
 

@@ -66,15 +66,13 @@ app.include_router(mcp.router)
 
 app.include_router(ui.router)
 
-# Mount generated assets before the legacy /ui directory. The directory is created
+# Serve only generated React assets. The directory is created
 # by npm run react:build and may not exist on a fresh checkout.
 app.mount(
     "/ui/react",
-    StaticFiles(directory=config.UI_DIR.parent / "react" / "dist", check_dir=False),
+    StaticFiles(directory=config.UI_DIR / "dist", check_dir=False),
     name="react",
 )
-
-app.mount("/ui", StaticFiles(directory=config.UI_DIR, html=True), name="ui")
 
 
 @app.middleware("http")

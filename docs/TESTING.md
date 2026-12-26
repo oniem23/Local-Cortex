@@ -153,7 +153,7 @@ venv/bin/python -m unittest discover -s tests -t . -p 'test_*.py' -v
 | Cross-domain RAG retrieval baseline, metadata-only | `venv/bin/python -m unittest tests.backend.test_rag_retrieval_eval -v` |
 | Retrieval-to-answer contour, follow-up/profile policy и summary snapshot quality | `venv/bin/python -m unittest tests.backend.test_chat_rag_answer_quality tests.backend.test_chat_memory_boundary -v` |
 | Versioned RAG embedding provider, atomic/background reindex, status и rollback | `venv/bin/python -m unittest tests.backend.test_rag_embeddings -v` |
-| RAG reindex UI lifecycle contract | `node --test tests/frontend/rag_reindex_ui.test.mjs` |
+| RAG reindex UI lifecycle contract | `node --test tests/frontend/react_rag_lifecycle.test.mjs` |
 | Live-model harness contract без загрузки модели | `venv/bin/python -m unittest tests.security.test_live_llm_security_harness -v` |
 | Profile/session isolation, completed-turn history и summary-memory boundary | `venv/bin/python -m unittest tests.backend.test_chat_memory_boundary tests.security.test_context_isolation tests.backend.test_chat_attachments tests.backend.test_chat_rag tests.backend.test_vision_rag -v` |
 | Runtime authorization, ownership, redaction, limits и cleanup | `venv/bin/python -m unittest tests.security.test_runtime_security -v` |
@@ -170,17 +170,17 @@ venv/bin/python -m unittest discover -s tests -t . -p 'test_*.py' -v
 | Plugin Registry | `venv/bin/python -m unittest tests.backend.test_plugin_registry -v` |
 | MCP: административная авторизация, хранение и границы metadata discovery | `venv/bin/python -m unittest tests.backend.test_mcp_client -v` |
 | MCP: искусственный loopback HTTP/SSE сервер, совместимость и отсутствие выполнения | `venv/bin/python -m unittest tests.backend.test_mcp_http_wire -v` |
-| MCP: явные действия UI, CRUD и безопасное отображение метаданных | `node --test tests/frontend/mcp_ui.test.mjs` |
+| MCP: явные действия UI, CRUD и безопасное отображение метаданных | `node --test tests/frontend/react_plugins_scope.test.mjs` |
 | MCP: разрешения профиля, запрет записи и строгие аргументы чтения | `venv/bin/python -m unittest tests.backend.test_mcp_mail_gateway -v` |
 | MCP: tool loop, защищённые данные и интеграция CHAT | `venv/bin/python -m unittest tests.backend.test_mcp_mail_chat tests.backend.test_mcp_mail_e2e -v` |
 | MCP: отдельные права записи, одноразовое подтверждение, elicitation и неопределённый исход | `venv/bin/python -m unittest tests.backend.test_mcp_mail_write -v` |
 | MCP: намерение пользователя, подготовка изменения и сквозное подтверждение через API | `venv/bin/python -m unittest tests.backend.test_mcp_write_chat tests.backend.test_mcp_write_e2e -v` |
-| MCP: права записи, предпросмотр, подтверждение и смена контекста в интерфейсе | `node --test tests/frontend/mcp_write_ui.test.mjs` |
-| MCP: команда интерфейса без обращения к модели | `node --test tests/frontend/mcp_commands.test.mjs` |
+| MCP: права записи, предпросмотр, подтверждение и смена контекста в интерфейсе | `node --test tests/frontend/react_plugins_scope.test.mjs` |
+| MCP: команда интерфейса без обращения к модели | `node --test tests/frontend/react_api_errors.test.mjs` |
 | Model installation state | `venv/bin/python -m unittest tests.backend.test_model_install_state -v` |
 | Ollama pull API/CLI compatibility | `venv/bin/python -m unittest tests.backend.test_ollama_pull -v` |
 | Ollama model-reference input validation | `venv/bin/python -m unittest tests.backend.test_ollama_model_ref_validation -v` |
-| Ollama installer parser, custom chat-model discovery and UI contract | `node --test tests/frontend/chat_model_catalog.test.mjs tests/frontend/ollama_install.test.mjs tests/frontend/ollama_install_ui.test.mjs` |
+| Ollama installer parser, custom chat-model discovery and UI contract | `node --test tests/frontend/chat_model_catalog.test.mjs tests/frontend/ollama_install.test.mjs` |
 | Model export/import bundle | `venv/bin/python -m unittest tests.backend.test_model_transfer_manifest tests.backend.test_model_transfer_inventory tests.backend.test_model_transfer_export tests.backend.test_model_transfer_import -v` |
 
 Tests используют `unittest`; отдельные cases создают temporary SQLite/files и patch внешние процессы. Перед live-запуском всё равно проверяйте конкретный test body на обращение к локальным моделям/CLI.
@@ -259,14 +259,14 @@ Smoke считается пройденным, если `/health` возвращ
 Static UI contract для attachment composer, Vision tab и explicit RAG export:
 
 ```bash
-node tests/frontend/chat_attachments_ui.test.mjs
-node tests/frontend/chat_reasoning_ui.test.mjs
+node tests/frontend/react_attachments_policy.test.mjs
+node tests/frontend/react_thinking_refresh.test.mjs
 ```
 
 System Settings model-transfer contract:
 
 ```bash
-node tests/frontend/model_transfer_ui.test.mjs
+node tests/frontend/react_model_transfer.test.mjs
 ```
 
 ### Direct LAN
@@ -333,7 +333,7 @@ Model-transfer tests используют только temporary synthetic files
 
 ## UI regression
 
-`node --test tests/frontend/model_thinking_ui.test.mjs tests/frontend/chat_reasoning_ui.test.mjs tests/frontend/chat_model_catalog.test.mjs` checks named-level and boolean metadata, custom installed models, explicit/unknown unsupported states, settings/header synchronization, and unchanged token budgets. Full frontend checks use `node --test tests/frontend/*.test.mjs`.
+`node --test tests/frontend/model_thinking_ui.test.mjs tests/frontend/react_thinking_refresh.test.mjs tests/frontend/chat_model_catalog.test.mjs` checks named-level and boolean metadata, custom installed models, explicit/unknown unsupported states, settings/header synchronization, and unchanged token budgets. Full frontend checks use `node --test tests/frontend/*.test.mjs`.
 
 `chat_reasoning_ui.test.mjs` also guards the Chat/LLM model library's installed/available grouping, single primary action, accessible secondary-action disclosure, and dark/light row styling hooks.
 
@@ -581,4 +581,37 @@ engine verification. Markdown pipe tables остаются текстом сущ
 `tests/browser/rich_text.test.mjs` добавляет 8 actual-App Chrome cases (1200/390,
 light/dark): inert HTML/scripts, разрешённые ссылки, code copy и видимая ошибка
 clipboard. HTTP synthetic; 176 существующих cases и 8 новых запускаются отдельно.
-Полный frontend Node suite включает также legacy tests, потому что fallback сохранён.
+Это исторический результат до удаления fallback; актуальный набор описан ниже.
+
+
+## React-only переход — 2026-12-26
+
+`frontend/` и assembler удалены. Тесты, загружавшие старые DOM-контроллеры через
+VM, удалены вместе с implementation; это не подтверждение эквивалентности каждого
+старого assertion. Для актуального UI используются следующие контракты:
+
+| Область | Актуальные проверки |
+| --- | --- |
+| Чат, stream/cancel/reconnect, профиль, вложения | `react_chat_scope`, `react_chat_task_transport`, `react_attachments_policy`; browser `chat_lifecycle`, `application_drop` |
+| ASR/TTS/OCR/voice | `react_asr_lifecycle`, `react_tts_lifecycle`, `react_ocr_lifecycle`, `react_voice_lifecycle`; browser `asr_update_check`, `screen_layout` |
+| RAG, пакеты upload, ожидание | `react_rag_lifecycle`, `react_rag_batches`, `react_search_wait`; browser `screen_layout` |
+| MCP настройки и ошибки API | `react_plugins_scope`, `react_api_errors`; backend/security MCP tests сохранены без изменений |
+| Каталоги, Thinking, transfer | `react_catalog_downloads`, `react_thinking_refresh`, `react_settings_*`, `react_model_export_hook`; browser `settings_lifecycle` |
+| Rich text и диагностика | typed TS helpers + synthetic `tests/fixtures/react_rich_text.json`, `react_diagnostics.json`; browser `rich_text` |
+
+Имена `react_*` в таблице — файлы `tests/frontend/<имя>.test.mjs`.
+Pure catalog/install/diagnostics tests сохранены и импортируют TS. Golden fixtures
+созданы из синтетических входов, не из пользовательских документов.
+
+Проверено после удаления: `node --test tests/frontend/*.test.mjs` — 215/215;
+UI entry/document — 10/10; launcher/runtime — 6/6; synthetic release archive — 5/5;
+setup launcher — 3/3. Полный browser suite — 192/192 (1200/390, light/dark). `npm run check`, `npm run test:react:types` и React build проходят.
+`lint:js` проверяет TS строгим TypeScript compiler, ESLint — оставшиеся MJS/config;
+Stylelint понимает CSS Modules `:global`/`:local`. Полный backend/security CI не
+перезапускался: ранее отложенные кандидаты secrets review не изменены.
+Python Ruff в текущем окружении недоступен; его прохождение не заявляется.
+
+Backend smoke с отдельными временными data/DB/log/RAG paths подтверждает React200,
+старые URL307, favicon200, legacy JS404. Browser suite использует synthetic HTTP
+и не доказывает работу всех реальных ASR/TTS/OCR/RAG engines. Ранее описанная
+live-проверка чата остаётся отдельным ограниченным свидетельством.

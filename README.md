@@ -169,8 +169,8 @@ Launcher сравнивает хеши исходников с `react/dist/sourc
 
 При прямом запуске uvicorn устаревшая/отсутствующая сборка в source checkout
 возвращает явную страницу HTTP 503 с командами запуска. HTML React отдаётся
-с `Cache-Control: no-store`; резервный интерфейс доступен явно по
-`/ui/legacy.html`. Backend-адреса `/ui/react`, `/ui/react/` и
+с `Cache-Control: no-store`. Legacy frontend удалён; старые ссылки
+`/ui/legacy.html` и `/ui/gui_html.html` перенаправляются в React. Backend-адреса `/ui/react`, `/ui/react/` и
 `/ui/react/index.html` перенаправляются на `/ui/index.html` и проходят ту же проверку
 свежести. Это не меняет Vite URL на отдельном dev-порту. Уже открытый production
 tab обновите после пересборки.

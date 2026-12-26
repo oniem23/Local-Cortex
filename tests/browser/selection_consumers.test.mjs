@@ -132,33 +132,3 @@ browserTest(
     assert.deepEqual(api.unexpected, []);
   },
 );
-
-browserTest(
-  "Legacy preference CSS is scoped and leaves model export selection native",
-  async ({ page, baseURL }) => {
-    await page.goto(`${baseURL}/tests/browser/fixtures/legacySelection.html`);
-    const frame = page.frameLocator('iframe[title="Legacy selection"]');
-    const toggle = frame.locator("#streamingEnabledToggle");
-    await page.waitForFunction(() => {
-      const el = document
-        .querySelector("iframe")
-        .contentDocument?.querySelector("#streamingEnabledToggle");
-      return el && getComputedStyle(el).appearance === "none";
-    });
-    const style = await shape(toggle);
-    assert.equal(style.width, 42);
-    assert.equal(style.height, 22);
-    await toggle.press("Space");
-    assert(await toggle.isChecked());
-    assert.equal((await shape(toggle)).outline, "solid");
-    await frame.locator("#modelExportBackdrop").evaluate((el) => (el.hidden = false));
-    const all = frame.locator("#selectAllModelExportInput");
-    const box = await shape(all);
-    assert(["auto", "checkbox"].includes(box.appearance));
-    assert.equal(box.width, box.height);
-    assert.equal(box.pseudo, "none");
-    assert.notEqual(await all.getAttribute("role"), "switch");
-    await frame.locator("body").evaluate((el) => el.removeAttribute("data-legacy-ui"));
-    assert(["auto", "checkbox"].includes((await shape(toggle)).appearance));
-  },
-);

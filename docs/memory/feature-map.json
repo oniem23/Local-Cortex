@@ -68,13 +68,12 @@
     },
     {
       "id": "ui",
-      "task": "Интерфейс, React, legacy fallback и миграция",
+      "task": "Интерфейс React/TypeScript, компоненты и React-only запуск",
       "entrypoints": [
         "backend/api/ui.py",
         "backend/server.py"
       ],
       "dependencies": [
-        "frontend/js/app.js",
         "react/src/features/chat/taskClient.ts",
         "react/src/features/settings/SettingsDialog.tsx",
         "react/src/features/settings/settingsDraft.ts",
@@ -82,16 +81,8 @@
         "react/src/features/tools/TtsTool.tsx",
         "react/src/features/settings/modelOperations.ts",
         "react/src/features/settings/SettingsDownloads.tsx",
-        "frontend/js/ollama_install.mjs",
-        "frontend/js/markdown.mjs",
-        "frontend/js/chat_model_catalog.mjs",
-        "frontend/js/runtime_diagnostics.mjs",
         "react/src/shared/diagnostics.ts",
         "react/index.html",
-        "frontend/index.html",
-        "frontend/css/components/selection.css",
-        "frontend/js/plugins.js",
-        "frontend/js/mcp_settings.mjs",
         "react/src/components/Select.tsx",
         "react/src/components/Sidebar.tsx",
         "react/src/features/chat/ChatComposer.tsx",
@@ -149,7 +140,8 @@
         "react/src/applicationActions.ts",
         "react/src/ApplicationWorkspace.tsx",
         "react/src/ApplicationWorkspace.module.css",
-        "react/src/ApplicationOverlays.tsx"
+        "react/src/ApplicationOverlays.tsx",
+        "react/public/favicon.svg"
       ],
       "docs": [
         "docs/subsystems/ui.md",
@@ -196,7 +188,6 @@
         "tests/browser/button_consumers.test.mjs",
         "tests/browser/selection_consumers.test.mjs",
         "tests/browser/settings_lifecycle.test.mjs",
-        "tests/browser/fixtures/legacySelection.tsx",
         "tests/browser/fixtures/buttonConsumers.tsx",
         "tests/browser/fixtures/buttonConsumers.html",
         "tests/browser/application.test.mjs",
@@ -206,7 +197,6 @@
         "tests/backend/test_react_tool_route_contracts.py",
         "tests/backend/test_react_model_transfer_contracts.py",
         "tests/backend/test_react_settings_contracts.py",
-        "tests/frontend/markdown_rendering.test.mjs",
         "tests/frontend/react_chat_task_transport.test.mjs",
         "tests/frontend/react_chat_scope.test.mjs",
         "tests/frontend/react_chat_usage_scope.test.mjs",
@@ -253,7 +243,9 @@
         "tests/frontend/react_tabs.test.mjs",
         "tests/helpers/react_tabs_fixture.mjs",
         "tests/frontend/react_app_controller.test.mjs",
-        "tests/frontend/react_application_composition.test.mjs"
+        "tests/frontend/react_application_composition.test.mjs",
+        "tests/backend/test_react_release_contracts.py",
+        "tests/frontend/react_rag_batches.test.mjs"
       ]
     },
     {

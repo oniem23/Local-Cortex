@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 import test from "node:test";
 
@@ -272,7 +273,9 @@ test("typed diagnostics reject malformed nested fields and unsafe numeric/tag va
 });
 
 test("typed diagnostic snapshots preserve the legacy allowlist for task and search envelopes", async () => {
-  const { runtimeDiagnostic: legacy } = await import("../../frontend/js/runtime_diagnostics.mjs");
+  const snapshots = JSON.parse(
+    await readFile(new URL("../fixtures/react_diagnostics.json", import.meta.url), "utf8"),
+  );
   const cases = [
     {},
     {
@@ -306,14 +309,14 @@ test("typed diagnostic snapshots preserve the legacy allowlist for task and sear
       }),
     },
   ];
-  for (const data of cases) {
+  for (const [index, data] of cases.entries()) {
     const context = {
       profile_id: 1,
       session_id: "session-0",
       thinking: "auto",
       output_tokens: 200,
     };
-    const { timestamp: _legacyTime, ...expected } = legacy("chat.completed", context, data);
+    const expected = snapshots[index];
     const { timestamp: _typedTime, ...actual } = runtimeDiagnostic("chat.completed", context, data);
     assert.deepEqual(actual, expected);
   }

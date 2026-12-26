@@ -53,6 +53,8 @@ def package_release(version: str, output_dir: Path) -> Path:
             check=True,
         )
         with ZipFile(temporary_archive, "a", compression=ZIP_DEFLATED) as archive:
+            if any(name.startswith(f"{prefix}/frontend/") for name in archive.namelist()):
+                raise RuntimeError("Legacy frontend files must not be included in React releases.")
             if any(name.startswith(f"{prefix}/react/dist/") for name in archive.namelist()):
                 raise RuntimeError("Generated react/dist assets must not be tracked in Git.")
             for path in sorted(dist.rglob("*")):

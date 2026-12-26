@@ -8,7 +8,7 @@ import shutil
 import subprocess
 import time
 
-SOURCE_ROOTS = ("react/src", "react/public", "frontend/js", "frontend/css", "frontend/assets", "react/index.html", "react/vite.config.ts", "react/sourceFingerprint.mjs", "react/tsconfig.json", "package.json", "package-lock.json")
+SOURCE_ROOTS = ("react/src", "react/public", "react/index.html", "react/vite.config.ts", "react/sourceFingerprint.mjs", "react/tsconfig.json", "package.json", "package-lock.json")
 
 def source_fingerprint(root: Path) -> dict[str, str]:
     files = {}
@@ -27,6 +27,9 @@ def ui_is_fresh(root: Path) -> bool:
         return False
 
 def prepare_ui(root: Path) -> None:
+    if not (root / "react/src").is_dir() and (root / "react/dist/index.html").is_file():
+        print("[i] Using prebuilt React distribution (no frontend sources).", flush=True)
+        return
     if ui_is_fresh(root):
         print("[i] React build matches current sources.", flush=True)
         return

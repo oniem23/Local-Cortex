@@ -1,0 +1,46 @@
+[
+  {
+    "text": "# Synthetic heading\n\n- First\n- Second\n\n```html\n<span class=\"untrusted\">text</span>\n```",
+    "html": "<div class=\"message-md-heading message-md-heading--1\">Synthetic heading</div><ul class=\"message-md-list message-md-list--unordered\"><li>First</li><li>Second</li></ul>\n      <div class=\"message-md-codeblock\">\n        <div class=\"message-md-codeblock__toolbar\">\n          <span class=\"message-md-codeblock__lang\">html</span>\n          <button class=\"message-md-codeblock__copy\" type=\"button\" data-code-copy-index=\"-1\">Копировать код</button>\n        </div>\n        <pre class=\"message-md-codeblock__pre\"><code>&lt;span class=&quot;untrusted&quot;&gt;text&lt;/span&gt;</code></pre>\n      </div>\n    "
+  },
+  {
+    "text": "1. **First**\n\n- nested\n\n2. **Second**\n\n3. third",
+    "html": "<ol class=\"message-md-list message-md-list--ordered\"><li><strong>First</strong></li></ol><ul class=\"message-md-list message-md-list--unordered\"><li>nested</li></ul><ol class=\"message-md-list message-md-list--ordered\" start=\"2\"><li><strong>Second</strong></li></ol><ol class=\"message-md-list message-md-list--ordered\" start=\"3\"><li>third</li></ol>"
+  },
+  {
+    "text": "paragraph\nline two\n\n## Heading\n### Three\n###### Four",
+    "html": "<p class=\"message-md-paragraph\">paragraph<br />line two</p><div class=\"message-md-heading message-md-heading--2\">Heading</div><div class=\"message-md-heading message-md-heading--3\">Three</div><div class=\"message-md-heading message-md-heading--4\">Four</div>"
+  },
+  {
+    "text": "````text\n<script>bad()</script>\n```\n[quoted](https://example.invalid)\n````\n[Local](/rag/evidence/1?profile_id=2&session_id=s)",
+    "html": "\n      <div class=\"message-md-codeblock\">\n        <div class=\"message-md-codeblock__toolbar\">\n          <span class=\"message-md-codeblock__lang\">text</span>\n          <button class=\"message-md-codeblock__copy\" type=\"button\" data-code-copy-index=\"-1\">Копировать код</button>\n        </div>\n        <pre class=\"message-md-codeblock__pre\"><code>&lt;script&gt;bad()&lt;/script&gt;\n```\n[quoted](https://example.invalid)</code></pre>\n      </div>\n    <p class=\"message-md-paragraph\"><a href=\"/rag/evidence/1?profile_id=2&amp;session_id=s\" target=\"_blank\" rel=\"noopener noreferrer\">Local</a></p>"
+  },
+  {
+    "text": "```js\n  const value = 2;\n\n",
+    "html": "\n      <div class=\"message-md-codeblock\">\n        <div class=\"message-md-codeblock__toolbar\">\n          <span class=\"message-md-codeblock__lang\">js</span>\n          <button class=\"message-md-codeblock__copy\" type=\"button\" data-code-copy-index=\"-1\">Копировать код</button>\n        </div>\n        <pre class=\"message-md-codeblock__pre\"><code>  const value = 2;</code></pre>\n      </div>\n    "
+  },
+  {
+    "text": "<img src=x onerror=\"bad()\"><script>bad()</script> **bold** `code`",
+    "html": "<p class=\"message-md-paragraph\">&lt;img src=x onerror=&quot;bad()&quot;&gt;&lt;script&gt;bad()&lt;/script&gt; <strong>bold</strong> <code>code</code></p>"
+  },
+  {
+    "text": "[Safe](https://example.invalid/a?x=1&y=2) [Bad](javascript:alert(1)) [Bad](https://user@example.invalid)",
+    "html": "<p class=\"message-md-paragraph\"><a href=\"https://example.invalid/a?x=1&amp;y=2\" target=\"_blank\" rel=\"noopener noreferrer\">Safe</a> [Bad](javascript:alert(1)) [Bad](https://user@example.invalid)</p>"
+  },
+  {
+    "text": "[Bad](https://example.invalid\\@evil.invalid) [Bad](//example.invalid) [Bad](/admin)",
+    "html": "<p class=\"message-md-paragraph\">[Bad](https://example.invalid\\@evil.invalid) [Bad](//example.invalid) [Bad](/admin)</p>"
+  },
+  {
+    "text": "",
+    "html": ""
+  },
+  {
+    "text": " \r\n",
+    "html": ""
+  },
+  {
+    "text": "Привет **мир**\r\n`hello`",
+    "html": "<p class=\"message-md-paragraph\">Привет <strong>мир</strong><br /><code>hello</code></p>"
+  }
+]

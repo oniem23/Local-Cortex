@@ -4,9 +4,6 @@ import { resolve, relative } from "node:path";
 export const sourceRoots = [
   "react/src",
   "react/public",
-  "frontend/js",
-  "frontend/css",
-  "frontend/assets",
   "react/index.html",
   "react/vite.config.ts",
   "react/sourceFingerprint.mjs",

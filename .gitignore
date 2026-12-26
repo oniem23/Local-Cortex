@@ -187,7 +187,6 @@ tmp_logs/**
 
 # Keep project structure with .gitkeep files
 !app/.gitkeep
-!frontend/.gitkeep
 !models/.gitkeep
 !models/**/.gitkeep
 !hf_cache/.gitkeep

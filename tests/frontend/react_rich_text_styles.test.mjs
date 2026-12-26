@@ -6,7 +6,7 @@ import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { preprocessCSS, resolveConfig, transformWithOxc } from "vite";
-import { formatRichMessage } from "../../frontend/js/markdown.mjs";
+
 const require = createRequire(import.meta.url);
 const data = (code) => `data:text/javascript;base64,${Buffer.from(code).toString("base64")}`;
 const stylesheet = new URL("../../react/src/shared/RichText.module.css", import.meta.url);
@@ -56,23 +56,13 @@ function unscoped(html) {
     html = html.replaceAll(scoped, original);
   return html;
 }
-test("React rich text preserves legacy dialect and scoped classes without HTML injection", () => {
-  const corpus = [
-    '# Synthetic heading\n\n- First\n- Second\n\n```html\n<span class="untrusted">text</span>\n```',
-    "1. **First**\n\n- nested\n\n2. **Second**\n\n3. third",
-    "paragraph\nline two\n\n## Heading\n### Three\n###### Four",
-    "````text\n<script>bad()</script>\n```\n[quoted](https://example.invalid)\n````\n[Local](/rag/evidence/1?profile_id=2&session_id=s)",
-    "```js\n  const value = 2;\n\n",
-    '<img src=x onerror="bad()"><script>bad()</script> **bold** `code`',
-    "[Safe](https://example.invalid/a?x=1&y=2) [Bad](javascript:alert(1)) [Bad](https://user@example.invalid)",
-    "[Bad](https://example.invalid\\@evil.invalid) [Bad](//example.invalid) [Bad](/admin)",
-    "",
-    " \r\n",
-    "Привет **мир**\r\n`hello`",
-  ];
-  for (const text of corpus)
-    assert.equal(normalize(unscoped(render(text))), normalize(formatRichMessage(text)), text);
-  const html = render(corpus[0]);
+test("React rich text preserves the golden dialect and scoped classes without HTML injection", async () => {
+  const corpus = JSON.parse(
+    await readFile(new URL("../fixtures/react_rich_text.json", import.meta.url), "utf8"),
+  );
+  for (const { text, html } of corpus)
+    assert.equal(normalize(unscoped(render(text))), normalize(html), text);
+  const html = render(corpus[0].text);
   for (const match of html.matchAll(/class="([^"]+)"/g))
     for (const name of match[1].split(/\s+/))
       assert.ok(Object.values(css.modules).includes(name), name);
