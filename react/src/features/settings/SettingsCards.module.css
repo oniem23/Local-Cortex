@@ -1,0 +1,42 @@
+.info-card {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+}
+
+.info-card__label {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.info-card code {
+  overflow-wrap: anywhere;
+  color: #d8e8ff;
+}
+
+.chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+:global(#settingsBackdrop) .info-card {
+  border-radius: 10px;
+  background: rgba(22, 30, 40, 0.72);
+}
+
+body:global(.theme-light) .info-card,
+body:global(.theme-light) :global(#settingsBackdrop) .info-card {
+  background: rgba(255, 255, 255, 0.58);
+  border-color: rgba(31, 41, 55, 0.06);
+  box-shadow:
+    0 14px 38px rgba(31, 41, 55, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+body:global(.theme-light) .info-card code {
+  color: #4c3edb;
+}

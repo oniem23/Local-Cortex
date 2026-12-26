@@ -20,6 +20,7 @@ from typing import Dict, Iterable
 from urllib.parse import urlsplit
 
 from backend.core.networking import detect_private_lan_ipv4, is_loopback_bind_host
+from scripts.react_runtime import prepare_ui, run_development
 
 
 ROOT = Path(__file__).resolve().parent
@@ -444,7 +445,7 @@ def build_ui_url(host: str, port: int) -> str:
     browser_host = "127.0.0.1" if host in {"0.0.0.0", "::"} else host
     if browser_host == "::1":
         browser_host = "[::1]"
-    return f"http://{browser_host}:{port}/ui/gui_html.html"
+    return f"http://{browser_host}:{port}/ui/index.html"
 
 
 def report_access_mode(host: str, port: int) -> None:
@@ -466,7 +467,7 @@ def report_access_mode(host: str, port: int) -> None:
         else detect_private_lan_ipv4()
     )
     if lan_ip:
-        print(f"[i] LAN UI URL: http://{lan_ip}:{port}/ui/gui_html.html")
+        print(f"[i] LAN UI URL: http://{lan_ip}:{port}/ui/index.html")
     else:
         print(
             "[i] Private LAN IPv4 was not detected; use this computer's private IPv4 address on your other device."
@@ -553,6 +554,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--no-browser", action="store_true", help="Do not open the UI in a browser")
     parser.add_argument("--no-reload", action="store_true", help="Run uvicorn without --reload")
     parser.add_argument(
+        "--react-dev", action="store_true", help="Start backend and Vite with React hot reload"
+    )
+    parser.add_argument(
+        "--ui-port", type=int, default=5173, help="Vite port for --react-dev (strict)"
+    )
+    parser.add_argument(
         "--exec-backend",
         action="store_true",
         help="Replace the current process with uvicorn after bootstrap",
@@ -568,6 +575,11 @@ def main() -> None:
     print(f"[i] Whisper models dir: {WHISPER_DIR}")
     print(f"[i] whisper.cpp models dir: {WHISPER_CPP_DIR}")
     os.chdir(ROOT)
+
+    if args.react_dev and args.exec_backend:
+        raise SystemExit("--react-dev cannot be combined with --exec-backend")
+    if not args.react_dev:
+        prepare_ui(ROOT)
 
     py = ensure_venv()
     install_requirements(py)
@@ -592,10 +604,32 @@ def main() -> None:
         port_file.parent.mkdir(parents=True, exist_ok=True)
         port_file.write_text(str(actual_port), encoding="utf-8")
     ui_url = build_ui_url(args.host, actual_port)
+    if args.react_dev:
+        ui_url = build_ui_url(args.host, args.ui_port).replace("/ui/index.html", "/ui/react/")
     report_access_mode(args.host, actual_port)
     print(f"[i] UI URL: {ui_url}")
     if not args.no_browser:
         open_browser_delayed(ui_url)
+    if args.react_dev:
+        env = os.environ.copy()
+        env.update(
+            PYTHONPATH=str(ROOT),
+            LOCALCORTEX_HOST=args.host,
+            LOCALCORTEX_PORT=str(actual_port),
+            LOCALCORTEX_LAN_MODE="0" if is_loopback_bind_host(args.host) else "1",
+            LOCALCORTEX_API_URL=f"http://127.0.0.1:{actual_port}",
+        )
+        if args.host not in ("0.0.0.0", "127.0.0.1", "localhost"):
+            proxy_host = "[::1]" if args.host in ("::", "::1") else args.host
+            env["LOCALCORTEX_API_URL"] = f"http://{proxy_host}:{actual_port}"
+        run_development(
+            ROOT,
+            build_backend_cmd(py, args.host, actual_port, not args.no_reload),
+            env,
+            args.host,
+            args.ui_port,
+        )
+        return
     start_backend(
         py,
         host=args.host,

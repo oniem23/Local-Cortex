@@ -1,0 +1,22 @@
+.settings-tabs {
+  display: flex;
+  gap: 8px;
+  padding: 12px 22px;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+}
+
+@media (max-width: 768px), (max-width: 960px) and (max-height: 480px) {
+  :global(#settingsBackdrop) .settings-tabs {
+    gap: 8px;
+    padding: 10px calc(14px + var(--safe-area-right)) 10px calc(14px + var(--safe-area-left));
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+
+  :global(#settingsBackdrop) .settings-tabs::-webkit-scrollbar {
+    display: none;
+  }
+}

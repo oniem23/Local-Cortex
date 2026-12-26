@@ -1,0 +1,13 @@
+.keep-alive-control {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(104px, 0.36fr);
+  gap: 10px;
+  min-width: 0;
+}
+
+@media (max-width: 768px), (max-width: 960px) and (max-height: 480px) {
+  :global(#settingsBackdrop) .keep-alive-control {
+    grid-template-columns: minmax(0, 1fr) minmax(92px, 112px);
+    gap: 8px;
+  }
+}

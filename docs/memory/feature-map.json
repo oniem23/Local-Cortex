@@ -1,0 +1,365 @@
+{
+  "version": 1,
+  "routes": [
+    {
+      "id": "runtime",
+      "task": "Запуск приложения, сервер, сеть и UI",
+      "entrypoints": [
+        "run_localcortex.py",
+        "backend/server.py",
+        "backend/api/ui.py"
+      ],
+      "dependencies": [
+        "backend/core/config.py"
+      ],
+      "docs": [
+        "docs/ARCHITECTURE.md",
+        "docs/subsystems/networking.md"
+      ],
+      "tests": [
+        "tests/setup/test_launcher_ollama_start.py",
+        "tests/backend/test_ui_document.py"
+      ]
+    },
+    {
+      "id": "chat",
+      "task": "Чат, генерация, поток, история и маршрутизация моделей",
+      "entrypoints": [
+        "backend/apps/chat/routes.py"
+      ],
+      "dependencies": [
+        "backend/apps/chat/service.py",
+        "backend/apps/chat/services/model_router.py",
+        "backend/apps/chat/tasks.py",
+        "backend/storage/db.py"
+      ],
+      "docs": [
+        "docs/subsystems/backend.md",
+        "docs/subsystems/providers.md"
+      ],
+      "tests": [
+        "tests/backend/test_model_router.py",
+        "tests/backend/test_chat_memory_boundary.py",
+        "tests/backend/test_chat_continuation.py"
+      ]
+    },
+    {
+      "id": "rag",
+      "task": "Поиск знаний, источники, индексация и retrieval",
+      "entrypoints": [
+        "backend/apps/rag/routes.py",
+        "backend/apps/chat/routes.py"
+      ],
+      "dependencies": [
+        "backend/apps/rag/retrieval.py",
+        "backend/apps/rag/service.py",
+        "backend/apps/rag/embeddings.py",
+        "backend/apps/chat/services/knowledge_search.py"
+      ],
+      "docs": [
+        "docs/subsystems/rag.md",
+        "docs/subsystems/telegram_export_search_spec.md"
+      ],
+      "tests": [
+        "tests/backend/test_knowledge_search.py",
+        "tests/backend/test_rag_embeddings.py",
+        "tests/backend/test_chat_rag.py"
+      ]
+    },
+    {
+      "id": "ui",
+      "task": "Интерфейс React/TypeScript, компоненты и React-only запуск",
+      "entrypoints": [
+        "backend/api/ui.py",
+        "backend/server.py"
+      ],
+      "dependencies": [
+        "react/src/features/chat/taskClient.ts",
+        "react/src/features/settings/SettingsDialog.tsx",
+        "react/src/features/settings/settingsDraft.ts",
+        "react/src/features/tools/AsrTool.tsx",
+        "react/src/features/tools/TtsTool.tsx",
+        "react/src/features/settings/modelOperations.ts",
+        "react/src/features/settings/SettingsDownloads.tsx",
+        "react/src/shared/diagnostics.ts",
+        "react/index.html",
+        "react/src/components/Select.tsx",
+        "react/src/components/Sidebar.tsx",
+        "react/src/features/chat/ChatComposer.tsx",
+        "react/src/features/tools/VoiceModelMenu.tsx",
+        "react/src/shared/popupPosition.ts",
+        "react/src/shared/menuKeyboard.ts",
+        "run_localcortex.py",
+        "scripts/react_runtime.py",
+        "react/vite.config.ts",
+        "react/sourceFingerprint.mjs",
+        "react/src/features/chat/ChatUsage.tsx",
+        "react/src/features/tools/VoiceRecorder.tsx",
+        "react/src/features/tools/RagTool.tsx",
+        "react/src/features/settings/AnalyticsSettings.tsx",
+        "react/src/shared/api.ts",
+        "backend/apps/asr/downloads.py",
+        "setup/internal/setup_whisper_cpp_macos.sh",
+        "react/src/shared/storage.ts",
+        "react/src/components/SidebarPanel.tsx",
+        "react/src/components/index.ts",
+        "react/src/components/ToastStack.tsx",
+        "react/src/components/FilePicker.tsx",
+        "react/src/components/WindowShell.tsx",
+        "react/src/useAppController.ts",
+        "react/src/ApplicationView.tsx",
+        "react/src/features/settings/useSettingsInventory.ts",
+        "react/src/features/settings/useProfilePreferencesSave.ts",
+        "react/src/features/settings/useSettingsDrafts.ts",
+        "react/src/features/settings/settingsModelPersistence.ts",
+        "react/src/features/settings/useModelExportTask.ts",
+        "react/src/features/settings/useSettingsModelDrafts.ts",
+        "react/src/features/settings/settingsFormValues.ts",
+        "react/src/features/settings/useSettingsTransfer.ts",
+        "react/src/features/settings/SettingsTransfer.tsx",
+        "react/src/styles/tokens.css",
+        "react/src/styles/base.css",
+        "react/src/components/Select.module.css",
+        "react/src/features/settings/SettingsDownloads.module.css",
+        "react/src/features/tools/ConfirmDialog.tsx",
+        "react/src/shared/Controls.module.css",
+        "react/src/shared/markdown.ts",
+        "react/src/shared/RichText.tsx",
+        "react/src/shared/chatModelCatalog.ts",
+        "react/src/shared/ollamaInstall.ts",
+        "react/src/shared/runtimeDiagnostics.ts",
+        "react/src/shared/RichText.module.css",
+        "react/src/components/Checkbox.tsx",
+        "react/src/components/Checkbox.module.css",
+        "react/src/components/Switch.tsx",
+        "react/src/components/Switch.module.css",
+        "react/src/components/Button.tsx",
+        "react/src/components/Button.module.css",
+        "react/src/components/Tabs.tsx",
+        "react/src/components/Tabs.module.css",
+        "react/src/applicationActions.ts",
+        "react/src/ApplicationWorkspace.tsx",
+        "react/src/ApplicationWorkspace.module.css",
+        "react/src/ApplicationOverlays.tsx",
+        "react/public/favicon.svg"
+      ],
+      "docs": [
+        "docs/subsystems/ui.md",
+        "docs/ARCHITECTURE.md",
+        "docs/memory/react-migration.md",
+        "docs/memory/react-style-ownership.md",
+        "react/src/components/README.md",
+        "docs/TESTING.md",
+        "react/README.md"
+      ],
+      "tests": [
+        "tests/backend/test_ui_document.py",
+        "tests/backend/test_ui_entry_contracts.py",
+        "tests/frontend/react_entry_boundaries.test.mjs",
+        "tests/frontend/react_shared_helpers.test.mjs",
+        "tests/browser/rich_text.test.mjs",
+        "tests/browser/analytics_parity.test.mjs",
+        "tests/browser/asr_update_check.test.mjs",
+        "tests/frontend/react_library_api.test.mjs",
+        "tests/types/tsconfig.ui.json",
+        "tests/types/ui-api.tsx",
+        "tests/browser/harness.mjs",
+        "tests/browser/screen_layout.test.mjs",
+        "tests/browser/chat_layout.test.mjs",
+        "tests/browser/fixtures/chatLayoutApi.mjs",
+        "tests/browser/controls.test.mjs",
+        "tests/browser/chat_lifecycle.test.mjs",
+        "tests/browser/fixtures/chatLifecycleApi.mjs",
+        "tests/browser/application_drop.test.mjs",
+        "tests/browser/select.test.mjs",
+        "tests/browser/shells.test.mjs",
+        "tests/browser/fixtures/select.html",
+        "tests/browser/fixtures/select.tsx",
+        "tests/browser/fixtures/select.module.css",
+        "tests/browser/fixtures/shells.html",
+        "tests/browser/fixtures/shells.tsx",
+        "tests/browser/fixtures/shells.module.css",
+        "tests/browser/tabs.test.mjs",
+        "tests/browser/tab_consumers.test.mjs",
+        "tests/browser/fixtures/tabs.tsx",
+        "tests/browser/fixtures/tabs.module.css",
+        "tests/browser/fixtures/tabs.html",
+        "tests/browser/button_consumers.test.mjs",
+        "tests/browser/selection_consumers.test.mjs",
+        "tests/browser/settings_lifecycle.test.mjs",
+        "tests/browser/fixtures/buttonConsumers.tsx",
+        "tests/browser/fixtures/buttonConsumers.html",
+        "tests/browser/application.test.mjs",
+        "tests/browser/fixtures/controls.tsx",
+        "tests/browser/fixtures/applicationApi.mjs",
+        "tests/backend/test_react_chat_route_contracts.py",
+        "tests/backend/test_react_tool_route_contracts.py",
+        "tests/backend/test_react_model_transfer_contracts.py",
+        "tests/backend/test_react_settings_contracts.py",
+        "tests/frontend/react_chat_task_transport.test.mjs",
+        "tests/frontend/react_chat_scope.test.mjs",
+        "tests/frontend/react_chat_usage_scope.test.mjs",
+        "tests/frontend/react_thinking_refresh.test.mjs",
+        "tests/frontend/react_settings_inventory.test.mjs",
+        "tests/frontend/react_settings_operations.test.mjs",
+        "tests/frontend/react_settings_loading.test.mjs",
+        "tests/frontend/react_settings_transfer_hook.test.mjs",
+        "tests/frontend/react_model_export_hook.test.mjs",
+        "tests/frontend/react_settings_drafts_hook.test.mjs",
+        "tests/frontend/react_settings_inventory_hook.test.mjs",
+        "tests/frontend/react_settings_model_persistence.test.mjs",
+        "tests/frontend/react_settings_draft.test.mjs",
+        "tests/frontend/react_analytics_scope.test.mjs",
+        "tests/frontend/react_embedding_offer.test.mjs",
+        "tests/frontend/react_select_keyboard.test.mjs",
+        "tests/frontend/react_dialog_keyboard.test.mjs",
+        "tests/frontend/react_file_drop.test.mjs",
+        "tests/frontend/react_typewriter.test.mjs",
+        "tests/frontend/react_asr_lifecycle.test.mjs",
+        "tests/frontend/react_attachments_policy.test.mjs",
+        "tests/frontend/react_rag_lifecycle.test.mjs",
+        "tests/frontend/react_tts_lifecycle.test.mjs",
+        "tests/frontend/react_voice_lifecycle.test.mjs",
+        "tests/frontend/react_context_export.test.mjs",
+        "tests/frontend/react_ocr_lifecycle.test.mjs",
+        "tests/frontend/react_model_transfer.test.mjs",
+        "tests/frontend/react_plugins_scope.test.mjs",
+        "tests/frontend/react_search_wait.test.mjs",
+        "tests/backend/test_react_model_inventory_contracts.py",
+        "tests/frontend/react_catalog_downloads.test.mjs",
+        "tests/frontend/react_popup_position.test.mjs",
+        "tests/backend/test_react_runtime.py",
+        "tests/backend/test_react_usage_contracts.py",
+        "tests/frontend/react_api_errors.test.mjs",
+        "tests/backend/test_whisper_setup_offline.py",
+        "tests/frontend/react_sidebar_panel.test.mjs",
+        "tests/frontend/react_window_shell.test.mjs",
+        "tests/frontend/react_style_ownership.test.mjs",
+        "tests/frontend/react_rich_text_styles.test.mjs",
+        "tests/frontend/react_selection_controls.test.mjs",
+        "tests/frontend/react_button.test.mjs",
+        "tests/frontend/react_action_forms.test.mjs",
+        "tests/frontend/react_tabs.test.mjs",
+        "tests/helpers/react_tabs_fixture.mjs",
+        "tests/frontend/react_app_controller.test.mjs",
+        "tests/frontend/react_application_composition.test.mjs",
+        "tests/backend/test_react_release_contracts.py",
+        "tests/frontend/react_rag_batches.test.mjs"
+      ]
+    },
+    {
+      "id": "asr",
+      "task": "Распознавание речи, модели и обработка транскрипта",
+      "entrypoints": [
+        "backend/apps/asr/routes.py",
+        "backend/apps/asr/pipeline_routes.py"
+      ],
+      "dependencies": [
+        "backend/apps/asr/models_routes.py"
+      ],
+      "docs": [
+        "docs/subsystems/providers.md"
+      ],
+      "tests": [
+        "tests/backend/test_asr_transcription.py",
+        "tests/backend/test_asr_tasks.py",
+        "tests/backend/test_pipeline_memory.py"
+      ]
+    },
+    {
+      "id": "tts_ocr",
+      "task": "Генерация речи и распознавание текста на изображениях",
+      "entrypoints": [
+        "backend/apps/tts/router.py",
+        "backend/apps/ocr/routes.py"
+      ],
+      "dependencies": [
+        "backend/apps/tts/audio_postprocess.py"
+      ],
+      "docs": [
+        "docs/subsystems/providers.md"
+      ],
+      "tests": [
+        "tests/backend/test_tts_routes.py",
+        "tests/backend/test_ocr_service.py"
+      ]
+    },
+    {
+      "id": "profiles",
+      "task": "Профили и настройки",
+      "entrypoints": [
+        "backend/apps/profiles/routes.py",
+        "backend/apps/profiles/criteria_routes.py"
+      ],
+      "dependencies": [
+        "backend/storage/db.py"
+      ],
+      "docs": [
+        "docs/subsystems/backend.md"
+      ],
+      "tests": [
+        "tests/security/test_context_isolation.py",
+        "tests/backend/test_chat_memory_boundary.py"
+      ]
+    },
+    {
+      "id": "plugins_mcp",
+      "task": "Плагины и MCP подключения приложения",
+      "entrypoints": [
+        "backend/apps/plugins/routes.py",
+        "backend/apps/mcp_client/routes.py"
+      ],
+      "dependencies": [
+        "backend/apps/chat/services/tool_orchestrator.py"
+      ],
+      "docs": [
+        "docs/subsystems/plugins.md",
+        "docs/subsystems/mcp.md"
+      ],
+      "tests": [
+        "tests/backend/test_plugin_registry.py",
+        "tests/backend/test_mcp_client.py",
+        "tests/backend/test_mcp_write_e2e.py"
+      ]
+    },
+    {
+      "id": "models",
+      "task": "Модели и импорт или экспорт моделей",
+      "entrypoints": [
+        "backend/apps/models/routes.py",
+        "backend/apps/model_transfer/router.py"
+      ],
+      "dependencies": [
+        "backend/apps/models/download_routes.py",
+        "backend/apps/model_transfer/inventory.py",
+        "react/src/features/settings/modelOperations.ts"
+      ],
+      "docs": [
+        "docs/subsystems/providers.md"
+      ],
+      "tests": [
+        "tests/backend/test_model_transfer_import.py",
+        "tests/backend/test_model_transfer_export.py",
+        "tests/backend/test_react_model_inventory_contracts.py"
+      ]
+    },
+    {
+      "id": "repo_safety",
+      "task": "Безопасность репозитория и публикация",
+      "entrypoints": [
+        "scripts/setup_repo_safety.py",
+        "scripts/check_commit_data.py"
+      ],
+      "dependencies": [
+        "scripts/scoped_push_gate.py"
+      ],
+      "docs": [
+        "docs/repo-safety.md"
+      ],
+      "tests": [
+        "tests/security/test_repo_safety_hooks.py",
+        "tests/security/test_commit_data_gate.py"
+      ]
+    }
+  ]
+}

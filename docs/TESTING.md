@@ -74,10 +74,12 @@ venv/bin/python -m uvicorn backend.server:app --host 127.0.0.1 --port 8000 --log
 
 Ручной аналог dependency/security checks из корня проекта (после setup):
 
+CI временно исключает только CVE-2026-137940 в Pillow 13.0.0: исправленный релиз ещё не опубликован. Уязвимость относится к операциям ImageMath; прямых вызовов ImageMath в коде проекта не найдено. После выхода исправленного Pillow нужно обновить зависимость и удалить исключение.
+
 ```bash
 venv/bin/python -m pip install ".[quality]"
 venv/bin/python -m pip check
-venv/bin/python -m pip_audit
+venv/bin/python -m pip_audit --ignore-vuln CVE-2026-137940
 venv/bin/bandit -r backend -ll -iii
 git ls-files -z --cached --others --exclude-standard | xargs -0 venv/bin/detect-secrets-hook --no-verify --json --baseline .secrets.baseline
 ```
@@ -153,7 +155,7 @@ venv/bin/python -m unittest discover -s tests -t . -p 'test_*.py' -v
 | Cross-domain RAG retrieval baseline, metadata-only | `venv/bin/python -m unittest tests.backend.test_rag_retrieval_eval -v` |
 | Retrieval-to-answer contour, follow-up/profile policy и summary snapshot quality | `venv/bin/python -m unittest tests.backend.test_chat_rag_answer_quality tests.backend.test_chat_memory_boundary -v` |
 | Versioned RAG embedding provider, atomic/background reindex, status и rollback | `venv/bin/python -m unittest tests.backend.test_rag_embeddings -v` |
-| RAG reindex UI lifecycle contract | `node --test tests/frontend/rag_reindex_ui.test.mjs` |
+| RAG reindex UI lifecycle contract | `node --test tests/frontend/react_rag_lifecycle.test.mjs` |
 | Live-model harness contract без загрузки модели | `venv/bin/python -m unittest tests.security.test_live_llm_security_harness -v` |
 | Profile/session isolation, completed-turn history и summary-memory boundary | `venv/bin/python -m unittest tests.backend.test_chat_memory_boundary tests.security.test_context_isolation tests.backend.test_chat_attachments tests.backend.test_chat_rag tests.backend.test_vision_rag -v` |
 | Runtime authorization, ownership, redaction, limits и cleanup | `venv/bin/python -m unittest tests.security.test_runtime_security -v` |
@@ -170,17 +172,17 @@ venv/bin/python -m unittest discover -s tests -t . -p 'test_*.py' -v
 | Plugin Registry | `venv/bin/python -m unittest tests.backend.test_plugin_registry -v` |
 | MCP: административная авторизация, хранение и границы metadata discovery | `venv/bin/python -m unittest tests.backend.test_mcp_client -v` |
 | MCP: искусственный loopback HTTP/SSE сервер, совместимость и отсутствие выполнения | `venv/bin/python -m unittest tests.backend.test_mcp_http_wire -v` |
-| MCP: явные действия UI, CRUD и безопасное отображение метаданных | `node --test tests/frontend/mcp_ui.test.mjs` |
+| MCP: явные действия UI, CRUD и безопасное отображение метаданных | `node --test tests/frontend/react_plugins_scope.test.mjs` |
 | MCP: разрешения профиля, запрет записи и строгие аргументы чтения | `venv/bin/python -m unittest tests.backend.test_mcp_mail_gateway -v` |
 | MCP: tool loop, защищённые данные и интеграция CHAT | `venv/bin/python -m unittest tests.backend.test_mcp_mail_chat tests.backend.test_mcp_mail_e2e -v` |
 | MCP: отдельные права записи, одноразовое подтверждение, elicitation и неопределённый исход | `venv/bin/python -m unittest tests.backend.test_mcp_mail_write -v` |
 | MCP: намерение пользователя, подготовка изменения и сквозное подтверждение через API | `venv/bin/python -m unittest tests.backend.test_mcp_write_chat tests.backend.test_mcp_write_e2e -v` |
-| MCP: права записи, предпросмотр, подтверждение и смена контекста в интерфейсе | `node --test tests/frontend/mcp_write_ui.test.mjs` |
-| MCP: команда интерфейса без обращения к модели | `node --test tests/frontend/mcp_commands.test.mjs` |
+| MCP: права записи, предпросмотр, подтверждение и смена контекста в интерфейсе | `node --test tests/frontend/react_plugins_scope.test.mjs` |
+| MCP: команда интерфейса без обращения к модели | `node --test tests/frontend/react_api_errors.test.mjs` |
 | Model installation state | `venv/bin/python -m unittest tests.backend.test_model_install_state -v` |
 | Ollama pull API/CLI compatibility | `venv/bin/python -m unittest tests.backend.test_ollama_pull -v` |
 | Ollama model-reference input validation | `venv/bin/python -m unittest tests.backend.test_ollama_model_ref_validation -v` |
-| Ollama installer parser, custom chat-model discovery and UI contract | `node --test tests/frontend/chat_model_catalog.test.mjs tests/frontend/ollama_install.test.mjs tests/frontend/ollama_install_ui.test.mjs` |
+| Ollama installer parser, custom chat-model discovery and UI contract | `node --test tests/frontend/chat_model_catalog.test.mjs tests/frontend/ollama_install.test.mjs` |
 | Model export/import bundle | `venv/bin/python -m unittest tests.backend.test_model_transfer_manifest tests.backend.test_model_transfer_inventory tests.backend.test_model_transfer_export tests.backend.test_model_transfer_import -v` |
 
 Tests используют `unittest`; отдельные cases создают temporary SQLite/files и patch внешние процессы. Перед live-запуском всё равно проверяйте конкретный test body на обращение к локальным моделям/CLI.
@@ -259,14 +261,14 @@ Smoke считается пройденным, если `/health` возвращ
 Static UI contract для attachment composer, Vision tab и explicit RAG export:
 
 ```bash
-node tests/frontend/chat_attachments_ui.test.mjs
-node tests/frontend/chat_reasoning_ui.test.mjs
+node tests/frontend/react_attachments_policy.test.mjs
+node tests/frontend/react_thinking_refresh.test.mjs
 ```
 
 System Settings model-transfer contract:
 
 ```bash
-node tests/frontend/model_transfer_ui.test.mjs
+node tests/frontend/react_model_transfer.test.mjs
 ```
 
 ### Direct LAN
@@ -333,7 +335,7 @@ Model-transfer tests используют только temporary synthetic files
 
 ## UI regression
 
-`node --test tests/frontend/model_thinking_ui.test.mjs tests/frontend/chat_reasoning_ui.test.mjs tests/frontend/chat_model_catalog.test.mjs` checks named-level and boolean metadata, custom installed models, explicit/unknown unsupported states, settings/header synchronization, and unchanged token budgets. Full frontend checks use `node --test tests/frontend/*.test.mjs`.
+`node --test tests/frontend/model_thinking_ui.test.mjs tests/frontend/react_thinking_refresh.test.mjs tests/frontend/chat_model_catalog.test.mjs` checks named-level and boolean metadata, custom installed models, explicit/unknown unsupported states, settings/header synchronization, and unchanged token budgets. Full frontend checks use `node --test tests/frontend/*.test.mjs`.
 
 `chat_reasoning_ui.test.mjs` also guards the Chat/LLM model library's installed/available grouping, single primary action, accessible secondary-action disclosure, and dark/light row styling hooks.
 
@@ -423,3 +425,206 @@ Live inference, чистая установка системных зависи�
 После разделения моделей тесты проверяют прежние HTTP-контракты и возможности Ollama через модули, которые ими владеют (`inventory`, `ollama_runtime`, `ollama_storage`, `downloads`). Изоляционный fixture настроек копирует только необходимые Python-исходники и каталоги моделей, без моделей и пользовательских файлов.
 
 Проверка 2026-12-12 после этого этапа: полный изолированный Python-набор — 730 тестов, 6 пропусков; JavaScript — 163 без ошибок. Первый прогон выявил отсутствие новых каталогов Python в изоляционном fixture runtime paths; fixture дополнен, полный повторный прогон прошёл. Ruff/Bandit и web quality проходят. Браузерный smoke через настоящий backend с временной БД и синтетическими fetch-ответами подтвердил сборку HTML, загрузку 20 CSS imports и переключение LLM/Vision/ASR/TTS без ошибок JavaScript. Live inference и физический перенос моделей не выполнялись.
+
+## React browser integration (A09)
+
+Из корня после `npm ci`:
+
+```sh
+npm run test:react:browser
+```
+
+Команда использует установленный Google Chrome в headless-режиме. Если Chrome
+не установлен, можно явно выбрать управляемый Chromium:
+
+```sh
+npx playwright install chromium
+BROWSER_CHANNEL=chromium npm run test:react:browser
+```
+
+Для собственного browser executable задайте `BROWSER_EXECUTABLE_PATH`. На Windows
+переменные задаются средствами используемой оболочки. Отсутствие браузера завершает
+проверку ошибкой; тесты не пропускаются автоматически. Браузер не скачивается при
+обычном запуске тестов. Playwright закреплён в devDependencies/lockfile и не входит
+в production bundle.
+
+`tests/browser/harness.mjs` поднимает временный loopback Vite server, создаёт
+изолированный browser context для каждого сценария и закрывает ресурсы после
+проверки. Четыре комбинации: 1200/390px × light/dark. Страница primitives импортирует
+настоящие React/ReactDOM, public library и CSS Modules. Application fixture монтирует
+настоящий `react/src/main.tsx`; подмены JSX runtime, компонентов и CSS exports нет.
+HTTP фиксируется synthetic fixture: пользовательская БД, модели и движки не нужны.
+Неописанные fetch/xhr в consumer tests дают 501 и проваливают проверку.
+
+Покрытие: Button submit/default/disabled/ref и native validation; Checkbox
+indeterminate/select-all, Switch и disabled fieldset; Select label/aria-labelledby,
+keyboard/disabled/portal closing; Tabs focus/disabled skip/panel/draft retention.
+App consumers проверяют export selection/pending guards/POST payload, settings
+keyboard/autosave draft preservation и ChatComposer click/Enter/menu requests.
+Отправка чата получает явную synthetic ошибку: проверяется submit/error recovery,
+а не реальная generation/SSE. В каждом case проверяются uncaught JS errors и
+horizontal document overflow.
+
+`node --test tests/frontend/react_*.test.mjs` остаётся отдельной быстрой командой.
+Её hook/transpile fixtures проверяют ограниченные функции и callbacks; они сами
+по себе не подтверждают DOM, native browser behavior или CSS cascade. Browser
+suite дополняет их, не заменяя backend API и настоящие engine проверки. Общий CI
+и отложенные secret candidates этим этапом не изменяются.
+
+## Публичный UI API и TypeScript (A10)
+
+```sh
+npm run test:react:types
+node --test tests/frontend/react_library_api.test.mjs
+```
+
+Первая команда компилирует `tests/types/ui-api.tsx` против настоящего публичного
+`components/index.ts`: валидные props/ref/event types должны компилироваться,
+`@ts-expect-error` фиксирует отклонение неверных variants, отсутствующих обязательных
+props и неподдерживаемых multiple/size у popup Select. Вторая проверяет явный
+экспортный каталог, наличие документации и правила imports. Это проверки API,
+не замена browser suite. Native Select change event дополнительно проверен в
+настоящем браузере через currentTarget/nativeEvent/preventDefault/stopPropagation.
+
+## Button consumers — R2
+
+`tests/browser/button_consumers.test.mjs` добавляет 12 cases (3 сценария × четыре
+комбинации темы/ширины) к A09 suite. Реальные WindowShell/FilePicker внутри формы
+проверяются на отсутствие submit у действий; chooser получает синтетические файлы.
+Consumer pending использует disabled/aria-busy и mutation lock; кнопка не имитирует
+владение async task. Проверяются размеры, native ref/keyboard/focus. Actual App
+Analytics проверяет ровно один HTTP GET на refresh click/Enter/Space и reset.
+HTTP synthetic; ни браузерный микрофон, ни движки не запускаются. Всего suite
+содержит 28 случаев: `npm run test:react:browser`.
+
+## Checkbox/Switch consumers — R3
+
+`tests/browser/selection_consumers.test.mjs` добавляет 16 cases в light/dark ×
+1200/390: native checkbox geometry/indeterminate/labels/Space, Switch checked focus
+и disabled fieldset, пустой model export, label/Space и pending PATCH настроек.
+Другой тест использует настоящие legacy HTML fragments и CSS внутри iframe:
+preference получает switch-оформление, export остаётся checkbox; без body marker
+switch-правило не применяется. Legacy bootstrap/worker в iframe не запускается,
+его обработчики этим тестом не подтверждаются. Backend assembly проверяется
+`tests/backend/test_ui_document.py`, включая роли/классы control markers.
+Общий browser suite — 44 cases; HTTP и файлы синтетические.
+
+## Tabs navigation — R4
+
+`tests/browser/tabs.test.mjs` добавляет 8 cases для actual public Tabs/TabPanel:
+links/roving, disabled/removal/all-disabled, horizontal/vertical local scroll,
+controlled value, mounted draft и отсутствие submit формы. Fixture содержит
+настоящий внешний scroll container, чтобы обнаруживать ошибочный scrollIntoView.
+`tests/browser/tab_consumers.test.mjs` добавляет 8 actual App cases Settings/
+Analytics/ASR: клавиатура и aria, mobile strip scroll, выбранная панель при
+refresh/filter/orientation resize, draft DOM identity и minimize/reopen. HTTP
+synthetic, реальные ASR/LLM worker не используются. Общий browser suite — 60 cases.
+
+## Select и оболочки — R5
+
+`tests/browser/select.test.mjs` добавляет 16 cases для actual public Select и
+Settings/Analytics: portal, aria links, Escape/Tab/outside/selection focus, disabled
+updates/fieldset/optgroup, all-disabled/removal, no submit, длинный list scroll,
+viewport/anchor geometry и anchor clipping. `tests/browser/shells.test.mjs`
+добавляет 16 cases для SidebarPanel/WindowShell и main sidebar actual App:
+slots/hidden/inert/keyboard/draft, mobile opener, fullscreen bounds, backdrop и
+minimize/reopen. Выполняются обе темы × desktop/mobile через общий harness.
+Unscoped sentinels проверяют отсутствие утечки module CSS. Общий browser suite —
+92 cases. Runtime/CSS unchanged; mock только HTTP, настоящие движки не запускаются.
+WindowShell сам не реализует Escape/focus trap: ответственность consumer hooks;
+Settings Select отдельно проверяет, что Escape popup не закрывает dialog.
+
+## App lifecycle — R6
+
+`tests/browser/chat_lifecycle.test.mjs` использует actual App/EventSource/fetch и
+synthetic `fixtures/chatLifecycleApi.mjs`. Покрывает stream→persisted history,
+cancel success/failure/retry/resume, native SSE reconnect/replayed sequence dedup,
+broken SSE→poll snapshot, initial accepted history503, late old-profile poll,
+profile return и session/model PATCH. `application_drop.test.mjs` проверяет настоящий
+DOM DataTransfer + synthetic files/HTTP: upload/remove scope, mixed rejection,
+media confirm/dismiss, ASR draft minimize/reopen и studio-only dock. 44 новых cases,
+полный browser suite — 136; обе темы × 1200/390. React suite — 180 tests.
+
+Отдельная live-проверка 2026-12-25: Chrome 1200×900/dark, реальный backend и локальная
+qwen2.5:3b-instruct. Использованы отдельный Ollama loopback port и `LOCALCORTEX_DATA_DIR`,
+`LOCALCORTEX_DB_PATH`, `LOCALCORTEX_LOG_DIR`, `LOCALCORTEX_RAG_SOURCE_DIR`
+во временной синтетической области (рабочая БД не открывалась); `LOCAL_BASE_URL`
+и `OLLAMA_HOST` указывали на отдельную Ollama, скачиваний
+не было. В браузере проверены send/nonempty persisted response, offline/online
+сразу после acceptance, profile switch/return/Stop с cancelled server state. Все три
+сценария прошли, pageerror отсутствовали. Runtime данные и одноразовый runner не
+включаются в Git; это дополнительное scoped evidence, не автоматический тест для
+всех установок. Backend protocol подтверждают `test_react_chat_route_contracts.py`
+(7 synthetic route cases); unit/браузер/live результаты различаются явно.
+
+## Settings lifecycle — R7
+
+`tests/browser/settings_lifecycle.test.mjs`: 16 actual App cases с synthetic HTTP,
+Chrome 1200/390 × light/dark. Отдельно проверены inventory revisions при reopen,
+scoped profile/model drafts (autosave, save failure/retry/reopen, reset/model switch,
+late old-profile response), transfer preview scope/error/retry и выбранные export IDs.
+Общий browser suite — 152 cases. Import cleanup и export observation/cancel
+дополняют focused hook tests; реальные архивы и движки здесь не используются.
+
+## Screen layout — R8
+
+`screen_layout.test.mjs`: 16 actual-App cases ASR/TTS/RAG/Settings-Analytics,
+30 длинных synthetic entries; studio fullscreen, internal dialog scroll, content
+horizontal bounds и геометрия действий. `chat_layout.test.mjs` +
+`fixtures/chatLayoutApi.mjs`: 8 cases длинной истории/кода, composer и 18 строк
+каталога. Chrome 1200/390 × light/dark, HTTP synthetic. Общий suite — 176 cases.
+Это geometry regression, не pixel-perfect screenshot review всех экранов и не
+engine verification. Markdown pipe tables остаются текстом существующего formatter.
+
+## Typed React helpers / rich text после R9
+
+Основной import graph замкнут на react/src; typed catalog/install/diagnostics/parser
+проверяются без browser bootstrap. React RichText заменяет HTML adapter в Chat/RAG.
+`tests/browser/rich_text.test.mjs` добавляет 8 actual-App Chrome cases (1200/390,
+light/dark): inert HTML/scripts, разрешённые ссылки, code copy и видимая ошибка
+clipboard. HTTP synthetic; 176 существующих cases и 8 новых запускаются отдельно.
+Это исторический результат до удаления fallback; актуальный набор описан ниже.
+
+
+## React-only переход — 2026-12-26
+
+`frontend/` и assembler удалены. Тесты, загружавшие старые DOM-контроллеры через
+VM, удалены вместе с implementation; это не подтверждение эквивалентности каждого
+старого assertion. Для актуального UI используются следующие контракты:
+
+| Область | Актуальные проверки |
+| --- | --- |
+| Чат, stream/cancel/reconnect, профиль, вложения | `react_chat_scope`, `react_chat_task_transport`, `react_attachments_policy`; browser `chat_lifecycle`, `application_drop` |
+| ASR/TTS/OCR/voice | `react_asr_lifecycle`, `react_tts_lifecycle`, `react_ocr_lifecycle`, `react_voice_lifecycle`; browser `asr_update_check`, `screen_layout` |
+| RAG, пакеты upload, ожидание | `react_rag_lifecycle`, `react_rag_batches`, `react_search_wait`; browser `screen_layout` |
+| MCP настройки и ошибки API | `react_plugins_scope`, `react_api_errors`; backend/security MCP tests сохранены без изменений |
+| Каталоги, Thinking, transfer | `react_catalog_downloads`, `react_thinking_refresh`, `react_settings_*`, `react_model_export_hook`; browser `settings_lifecycle` |
+| Rich text и диагностика | typed TS helpers + synthetic `tests/fixtures/react_rich_text.json`, `react_diagnostics.json`; browser `rich_text` |
+
+Имена `react_*` в таблице — файлы `tests/frontend/<имя>.test.mjs`.
+Pure catalog/install/diagnostics tests сохранены и импортируют TS. Golden fixtures
+созданы из синтетических входов, не из пользовательских документов.
+
+Проверено после удаления: `node --test tests/frontend/*.test.mjs` — 215/215;
+UI entry/document — 10/10; launcher/runtime — 6/6; synthetic release archive — 5/5;
+setup launcher — 3/3. Полный browser suite — 192/192 (1200/390, light/dark). `npm run check`, `npm run test:react:types` и React build проходят.
+`lint:js` проверяет TS строгим TypeScript compiler, ESLint — оставшиеся MJS/config;
+Stylelint понимает CSS Modules `:global`/`:local`. Полный backend/security CI не
+перезапускался: ранее отложенные кандидаты secrets review не изменены.
+Python Ruff в текущем окружении недоступен; его прохождение не заявляется.
+
+Backend smoke с отдельными временными data/DB/log/RAG paths подтверждает React200,
+старые URL307, favicon200, legacy JS404. Browser suite использует synthetic HTTP
+и не доказывает работу всех реальных ASR/TTS/OCR/RAG engines. Ранее описанная
+live-проверка чата остаётся отдельным ограниченным свидетельством.
+
+
+Финальная проверка React-only сборки, 2026-12-26: настоящий Uvicorn/FastAPI
+обслуживает текущий `react/dist` в Chrome headless, 1200×900 и 390×900.
+На обоих размерах entry200, generated JS/CSS200, настройки открываются и
+закрываются, document horizontal overflow отсутствует, pageerror=0. Использованы
+отдельные временные data/DB/log/RAG paths и недоступный loopback engine endpoint;
+пользовательская БД и модели не менялись. Первая попытка smoke-run имела неоднозначный
+locator двух кнопок «Открыть настройки»; после указания topbar aria-label оба
+сценария прошли. Проверка не выполняла генерацию или загрузку моделей.
+Повторный targeted import graph/composition/style ownership suite — 7/7.

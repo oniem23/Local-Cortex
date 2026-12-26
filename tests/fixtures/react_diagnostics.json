@@ -1,0 +1,297 @@
+[
+  {
+    "schema_version": 1,
+    "event": "chat.completed",
+    "profile_id": 1,
+    "session_id": "session-0",
+    "task_id": null,
+    "model": null,
+    "requested_thinking": "auto",
+    "effective_thinking": null,
+    "native_thinking": null,
+    "reasoning_present": null,
+    "configured_budgets": {
+      "output_tokens": 200,
+      "thinking_tokens": null,
+      "provider_num_predict": null,
+      "timeout_seconds": null
+    },
+    "completion": {
+      "state": null,
+      "done_reason": null,
+      "eval_count": null,
+      "budget_failure_stage": null,
+      "token_budget_exhausted": null
+    },
+    "error": {
+      "code": null,
+      "type": null,
+      "http_status": null
+    },
+    "planner": {
+      "status": null,
+      "model": null,
+      "reason": null
+    },
+    "embedding": {
+      "status": null,
+      "provider": null,
+      "model": null
+    },
+    "rag_context_enabled": null,
+    "chat_retrieval": {
+      "status": null,
+      "strategy": null,
+      "chunks_used": null,
+      "context_chars": null
+    },
+    "strategy": null,
+    "result_count": null,
+    "warning_count": null,
+    "limits": {
+      "top_k": null,
+      "max_context_chars": null,
+      "indexed_chunks": null,
+      "max_topics": null,
+      "max_candidates_per_query": null,
+      "max_retrieval_queries": null,
+      "retrieval_queries": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "event": "chat.completed",
+    "profile_id": 1,
+    "session_id": "session-0",
+    "task_id": "task-1",
+    "model": "local:latest",
+    "requested_thinking": "auto",
+    "effective_thinking": false,
+    "native_thinking": null,
+    "reasoning_present": null,
+    "configured_budgets": {
+      "output_tokens": 100,
+      "thinking_tokens": null,
+      "provider_num_predict": null,
+      "timeout_seconds": null
+    },
+    "completion": {
+      "state": "completed",
+      "done_reason": "stop",
+      "eval_count": 21,
+      "budget_failure_stage": null,
+      "token_budget_exhausted": false
+    },
+    "error": {
+      "code": null,
+      "type": null,
+      "http_status": null
+    },
+    "planner": {
+      "status": null,
+      "model": null,
+      "reason": null
+    },
+    "embedding": {
+      "status": null,
+      "provider": null,
+      "model": null
+    },
+    "rag_context_enabled": null,
+    "chat_retrieval": {
+      "status": null,
+      "strategy": null,
+      "chunks_used": null,
+      "context_chars": null
+    },
+    "strategy": null,
+    "result_count": null,
+    "warning_count": null,
+    "limits": {
+      "top_k": null,
+      "max_context_chars": null,
+      "indexed_chunks": null,
+      "max_topics": null,
+      "max_candidates_per_query": null,
+      "max_retrieval_queries": null,
+      "retrieval_queries": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "event": "chat.completed",
+    "profile_id": 1,
+    "session_id": "session-0",
+    "task_id": null,
+    "model": null,
+    "requested_thinking": "auto",
+    "effective_thinking": null,
+    "native_thinking": null,
+    "reasoning_present": null,
+    "configured_budgets": {
+      "output_tokens": 200,
+      "thinking_tokens": null,
+      "provider_num_predict": null,
+      "timeout_seconds": null
+    },
+    "completion": {
+      "state": null,
+      "done_reason": "length",
+      "eval_count": null,
+      "budget_failure_stage": "incomplete_answer",
+      "token_budget_exhausted": true
+    },
+    "error": {
+      "code": "chat_final_answer_incomplete",
+      "type": null,
+      "http_status": null
+    },
+    "planner": {
+      "status": null,
+      "model": null,
+      "reason": null
+    },
+    "embedding": {
+      "status": null,
+      "provider": null,
+      "model": null
+    },
+    "rag_context_enabled": null,
+    "chat_retrieval": {
+      "status": null,
+      "strategy": null,
+      "chunks_used": null,
+      "context_chars": null
+    },
+    "strategy": null,
+    "result_count": null,
+    "warning_count": null,
+    "limits": {
+      "top_k": null,
+      "max_context_chars": null,
+      "indexed_chunks": null,
+      "max_topics": null,
+      "max_candidates_per_query": null,
+      "max_retrieval_queries": null,
+      "retrieval_queries": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "event": "chat.completed",
+    "profile_id": 1,
+    "session_id": "session-1",
+    "task_id": null,
+    "model": null,
+    "requested_thinking": "auto",
+    "effective_thinking": null,
+    "native_thinking": null,
+    "reasoning_present": null,
+    "configured_budgets": {
+      "output_tokens": 200,
+      "thinking_tokens": null,
+      "provider_num_predict": null,
+      "timeout_seconds": null
+    },
+    "completion": {
+      "state": null,
+      "done_reason": null,
+      "eval_count": null,
+      "budget_failure_stage": null,
+      "token_budget_exhausted": null
+    },
+    "error": {
+      "code": null,
+      "type": null,
+      "http_status": null
+    },
+    "planner": {
+      "status": null,
+      "model": null,
+      "reason": null
+    },
+    "embedding": {
+      "status": "ready",
+      "provider": null,
+      "model": "local:latest"
+    },
+    "rag_context_enabled": null,
+    "chat_retrieval": {
+      "status": null,
+      "strategy": null,
+      "chunks_used": null,
+      "context_chars": null
+    },
+    "strategy": "hybrid_v2",
+    "result_count": 1,
+    "warning_count": 1,
+    "limits": {
+      "top_k": 4,
+      "max_context_chars": null,
+      "indexed_chunks": null,
+      "max_topics": null,
+      "max_candidates_per_query": null,
+      "max_retrieval_queries": null,
+      "retrieval_queries": null
+    }
+  },
+  {
+    "schema_version": 1,
+    "event": "chat.completed",
+    "profile_id": 1,
+    "session_id": "session-0",
+    "task_id": null,
+    "model": null,
+    "requested_thinking": "auto",
+    "effective_thinking": null,
+    "native_thinking": null,
+    "reasoning_present": null,
+    "configured_budgets": {
+      "output_tokens": 200,
+      "thinking_tokens": null,
+      "provider_num_predict": null,
+      "timeout_seconds": null
+    },
+    "completion": {
+      "state": null,
+      "done_reason": null,
+      "eval_count": null,
+      "budget_failure_stage": null,
+      "token_budget_exhausted": null
+    },
+    "error": {
+      "code": "service_unavailable",
+      "type": "Error",
+      "http_status": 503
+    },
+    "planner": {
+      "status": null,
+      "model": null,
+      "reason": null
+    },
+    "embedding": {
+      "status": null,
+      "provider": null,
+      "model": null
+    },
+    "rag_context_enabled": null,
+    "chat_retrieval": {
+      "status": null,
+      "strategy": null,
+      "chunks_used": null,
+      "context_chars": null
+    },
+    "strategy": null,
+    "result_count": null,
+    "warning_count": null,
+    "limits": {
+      "top_k": null,
+      "max_context_chars": null,
+      "indexed_chunks": null,
+      "max_topics": null,
+      "max_candidates_per_query": null,
+      "max_retrieval_queries": null,
+      "retrieval_queries": null
+    }
+  }
+]

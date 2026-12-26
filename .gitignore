@@ -158,13 +158,7 @@ __pycache__/
 *.sqlite3-wal
 *.sqlite3-shm
 app/db/**
-!app/db/**/
-!app/db/**/.gitkeep
-!app/db/.gitkeep
 app/data/**
-!app/data/**/
-!app/data/**/.gitkeep
-!app/data/.gitkeep
 *.local*-models
 tmp_logs/**
 !tmp_logs/.gitkeep
@@ -187,7 +181,6 @@ tmp_logs/**
 
 # Keep project structure with .gitkeep files
 !app/.gitkeep
-!frontend/.gitkeep
 !models/.gitkeep
 !models/**/.gitkeep
 !hf_cache/.gitkeep
@@ -208,3 +201,6 @@ tmp_logs/**
 
 # Legacy local task artifacts
 /temporary/
+
+# React build output
+/react/dist/

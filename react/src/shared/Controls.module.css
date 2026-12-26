@@ -1,0 +1,179 @@
+@value root as button, ghost as button--ghost from "../components/Button.module.css";
+@value field as sharedField from "../components/Fields.module.css";
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+[data-model-title-line] .status-badge {
+  min-height: 20px;
+  padding: 0 7px;
+  font-size: 10px;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.status-badge--success {
+  border-color: rgba(76, 175, 131, 0.28);
+  color: #b8e2cc;
+}
+
+.status-badge--warning {
+  border-color: rgba(211, 164, 88, 0.28);
+  color: #f2cb90;
+}
+
+.status-badge--muted,
+.status-badge--configured,
+.status-badge--missing {
+  border-color: rgba(148, 163, 184, 0.28);
+  color: var(--text-muted);
+  background: rgba(148, 163, 184, 0.06);
+}
+
+.status-badge--active {
+  border-color: rgba(124, 92, 255, 0.42);
+  color: #dce8ff;
+}
+
+.status-badge--selected {
+  border-color: rgba(96, 165, 250, 0.34);
+  color: #bfdbfe;
+  background: rgba(96, 165, 250, 0.08);
+}
+
+.status-badge--recommended {
+  border-color: rgba(76, 175, 131, 0.26);
+  color: #b8e2cc;
+  background: rgba(76, 175, 131, 0.08);
+}
+
+.status-badge--experimental {
+  border-color: rgba(139, 92, 246, 0.3);
+  color: #d8c8ff;
+  background: rgba(124, 92, 255, 0.1);
+}
+
+.status-badge--heavy {
+  border-color: rgba(211, 164, 88, 0.3);
+  color: #f2cb90;
+  background: rgba(211, 164, 88, 0.08);
+}
+
+.status-badge--code {
+  border-color: rgba(96, 165, 250, 0.3);
+  color: #bfdbfe;
+  background: rgba(96, 165, 250, 0.08);
+}
+
+.status-badge--utility,
+.status-badge--router {
+  border-color: rgba(148, 163, 184, 0.32);
+  color: #dbe4ef;
+  background: rgba(148, 163, 184, 0.08);
+}
+
+.button-row--end {
+  justify-content: flex-end;
+}
+
+:global(body.theme-light) .status-badge {
+  background: rgba(255, 255, 255, 0.58);
+  border-color: rgba(31, 41, 55, 0.07);
+  color: var(--text);
+  box-shadow: 0 12px 30px rgba(31, 41, 55, 0.06);
+}
+
+:global(body.theme-light) .status-badge--success {
+  border-color: rgba(22, 163, 74, 0.18);
+  color: #15803d;
+}
+
+:global(body.theme-light) .status-badge--active {
+  border-color: rgba(124, 92, 255, 0.28);
+  color: #5f3fe3;
+  background: rgba(124, 92, 255, 0.08);
+}
+
+:global(body.theme-light) .status-badge--warning {
+  border-color: rgba(183, 121, 31, 0.18);
+  color: #a16207;
+}
+
+:global(body.theme-light) .status-badge--recommended {
+  border-color: rgba(22, 163, 74, 0.18);
+  color: #15803d;
+  background: rgba(22, 163, 74, 0.075);
+}
+
+:global(body.theme-light) .status-badge--experimental {
+  border-color: rgba(124, 92, 255, 0.22);
+  color: #5f3fe3;
+  background: rgba(124, 92, 255, 0.08);
+}
+
+:global(body.theme-light) .status-badge--heavy {
+  border-color: rgba(183, 121, 31, 0.18);
+  color: #a16207;
+  background: rgba(183, 121, 31, 0.075);
+}
+
+:global(body.theme-light) .status-badge--code {
+  border-color: rgba(37, 99, 235, 0.18);
+  color: #1d4ed8;
+  background: rgba(37, 99, 235, 0.075);
+}
+
+:global(body.theme-light) .status-badge--utility,
+:global(body.theme-light) .status-badge--router {
+  border-color: rgba(71, 85, 105, 0.18);
+  color: #475569;
+  background: rgba(71, 85, 105, 0.07);
+}
+
+@media (max-width: 768px), (max-width: 960px) and (max-height: 480px) {
+  :global(#settingsBackdrop) .button-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+    gap: 8px;
+  }
+
+  :global(#settingsBackdrop) .status-badge {
+    min-height: 30px;
+    white-space: normal;
+  }
+
+  [data-window-kind="asr"] .button-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+    gap: 8px;
+  }
+}
+
+[data-tool-editor] .button-row,
+[data-tool-controls] .button-row,
+[data-tool-history] .button-row {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+[data-tool-editor] .button-row > .sharedField,
+[data-tool-controls] .button-row > .sharedField {
+  flex: 1 1 120px;
+  min-width: 0;
+}
+
+[data-asr-layout] [data-tool-editor] > .button-row {
+  align-items: end;
+}
