@@ -270,13 +270,25 @@ body:global(.theme-light) .settings-icon-button .settings-slider-knob {
   color: var(--text);
 }
 
-.icon-button span {
-  display: block;
-  width: 18px;
-  height: 2px;
-  margin: 2px 0;
-  background: currentColor;
-  border-radius: 999px;
+.icon-button[data-control="button"] {
+  flex: 0 0 40px;
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+.sidebar-toggle-icon {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .icon-button:focus-visible {
