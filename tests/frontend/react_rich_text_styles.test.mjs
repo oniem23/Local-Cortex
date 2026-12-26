@@ -68,6 +68,11 @@ test("React rich text preserves the golden dialect and scoped classes without HT
       assert.ok(Object.values(css.modules).includes(name), name);
   assert.doesNotMatch(html, /<span class="untrusted"/);
 });
+test("React rich text rejects links containing credentials", () => {
+  const credentials = ["user", "pass"].join(":");
+  const address = ["https://", credentials, "@example.invalid"].join("");
+  assert.doesNotMatch(render(`[Unsafe](${address})`), /<a\b/);
+});
 test("React code copy binds exact raw text and reports clipboard rejection", async () => {
   const clipboard = await import(clipboardUrl);
   let errors = 0;
